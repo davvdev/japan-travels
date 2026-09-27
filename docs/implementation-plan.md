@@ -91,19 +91,19 @@ The first release prioritizes dependable privacy, a fast photo workflow, and sim
 
 The initial stack is intentionally conventional and can be changed before application scaffolding begins.
 
-| Concern | Proposed choice | Responsibility |
-| --- | --- | --- |
-| Web application | Next.js with TypeScript | Server-rendered visitor pages, admin UI, route handlers |
-| Hosting | Vercel | Preview and production deployments |
-| Database | Supabase Postgres | Content, roles, subscriptions, polls, audit records |
-| Authentication | Supabase Auth | Admin invitations and passwordless email login |
-| Photo storage | Private Supabase Storage buckets | Temporary uploads and optimized derivatives |
-| Image processing | Node runtime using Sharp plus an EXIF parser | Orientation, resizing, thumbnails, metadata removal |
-| Map and geocoding | Mapbox | Map display, manual place search, reverse city lookup |
-| Publication email | Resend | New-post notifications and unsubscribe mail flow |
-| Video | YouTube embeds | Version 1 video delivery |
-| Testing | Vitest and Playwright | Unit, integration, and end-to-end coverage |
-| CI | GitHub Actions | Type checks, linting, tests, and production build |
+| Concern           | Proposed choice                              | Responsibility                                          |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------- |
+| Web application   | Next.js with TypeScript                      | Server-rendered visitor pages, admin UI, route handlers |
+| Hosting           | Vercel                                       | Preview and production deployments                      |
+| Database          | Supabase Postgres                            | Content, roles, subscriptions, polls, audit records     |
+| Authentication    | Supabase Auth                                | Admin invitations and passwordless email login          |
+| Photo storage     | Private Supabase Storage buckets             | Temporary uploads and optimized derivatives             |
+| Image processing  | Node runtime using Sharp plus an EXIF parser | Orientation, resizing, thumbnails, metadata removal     |
+| Map and geocoding | Mapbox                                       | Map display, manual place search, reverse city lookup   |
+| Publication email | Resend                                       | New-post notifications and unsubscribe mail flow        |
+| Video             | YouTube embeds                               | Version 1 video delivery                                |
+| Testing           | Vitest and Playwright                        | Unit, integration, and end-to-end coverage              |
+| CI                | GitHub Actions                               | Type checks, linting, tests, and production build       |
 
 Important architectural rules:
 
@@ -118,28 +118,28 @@ Important architectural rules:
 
 ### Visitor routes
 
-| Route | Purpose |
-| --- | --- |
-| `/login` | Request an email sign-in link for an invited account |
-| `/auth/callback` | Complete invitation or sign-in |
-| `/` | Recent updates, Japan map, and any active poll |
-| `/journal` | Reverse-chronological published posts |
-| `/journal/[postSlug]` | Full post with anchored location sections |
-| `/places` | Searchable/listed place index |
-| `/places/[placeSlug]` | Place overview and all relevant story sections |
-| `/polls` | Open and archived polls |
-| `/settings` | Notification preference and sign-out |
+| Route                 | Purpose                                              |
+| --------------------- | ---------------------------------------------------- |
+| `/login`              | Request an email sign-in link for an invited account |
+| `/auth/callback`      | Complete invitation or sign-in                       |
+| `/`                   | Recent updates, Japan map, and any active poll       |
+| `/journal`            | Reverse-chronological published posts                |
+| `/journal/[postSlug]` | Full post with anchored location sections            |
+| `/places`             | Searchable/listed place index                        |
+| `/places/[placeSlug]` | Place overview and all relevant story sections       |
+| `/polls`              | Open and archived polls                              |
+| `/settings`           | Notification preference and sign-out                 |
 
 ### Administrator routes
 
-| Route | Purpose |
-| --- | --- |
-| `/admin` | Drafts, recent publications, upload status, and active poll |
-| `/admin/posts/new` | Start a post and batch upload media |
-| `/admin/posts/[id]` | Edit, preview, publish, or unpublish |
-| `/admin/places` | Review, merge, and edit curated places |
-| `/admin/invitations` | Invite, resend, revoke, and inspect access |
-| `/admin/polls` | Create, close, archive, and inspect polls |
+| Route                | Purpose                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `/admin`             | Drafts, recent publications, upload status, and active poll |
+| `/admin/posts/new`   | Start a post and batch upload media                         |
+| `/admin/posts/[id]`  | Edit, preview, publish, or unpublish                        |
+| `/admin/places`      | Review, merge, and edit curated places                      |
+| `/admin/invitations` | Invite, resend, revoke, and inspect access                  |
+| `/admin/polls`       | Create, close, archive, and inspect polls                   |
 
 ## 5. Data model
 

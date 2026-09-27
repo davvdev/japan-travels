@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js output
+.next/
+out/
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# Local tooling
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Vercel project linkage
+.vercel/
+
