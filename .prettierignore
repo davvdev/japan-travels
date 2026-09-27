@@ -1,0 +1,8 @@
+# Generated and maintained by Next.js.
+next-env.d.ts
+
+# Build and test output.
+.next/
+coverage/
+playwright-report/
+test-results/
