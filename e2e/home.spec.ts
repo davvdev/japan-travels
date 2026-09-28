@@ -1,12 +1,41 @@
 import { expect, test } from '@playwright/test';
 
-test('shows the Phase 0 travel-journal shell', async ({ page }) => {
+test('requires an invitation before showing the journal', async ({ page }) => {
   await page.goto('/');
 
   await expect(page).toHaveTitle(/Japan Travels/);
   await expect(
-    page.getByRole('heading', { name: 'Stories from the road, kept close.' }),
+    page.getByRole('heading', { name: 'Welcome back.' }),
   ).toBeVisible();
-  await expect(page.getByText('Private journal')).toBeVisible();
-  await expect(page.getByText('Foundation in progress')).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(
+    page.getByText('There is no public registration.'),
+  ).toBeVisible();
+});
+
+test('rejects direct public account creation', async ({
+  request,
+  isMobile,
+}) => {
+  test.skip(Boolean(isMobile), 'The auth API boundary only needs one request.');
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey) {
+    throw new Error('The local Supabase URL and publishable key are required.');
+  }
+
+  const response = await request.post(`${supabaseUrl}/auth/v1/otp`, {
+    data: { email: 'uninvited@example.test' },
+    headers: {
+      apikey: publishableKey,
+      Authorization: `Bearer ${publishableKey}`,
+    },
+  });
+
+  expect(response.status()).toBe(422);
+  await expect(response.json()).resolves.toMatchObject({
+    msg: 'Signups not allowed for this instance',
+  });
 });

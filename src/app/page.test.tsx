@@ -1,11 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import HomePage from './page';
+import { HomeContent } from '@/components/home-content';
 
 describe('HomePage', () => {
   it('introduces the private travel journal and its core navigation concepts', () => {
-    render(<HomePage />);
+    render(
+      <HomeContent
+        email="friend@example.com"
+        role="visitor"
+        signOutAction={async () => undefined}
+      />,
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -21,6 +27,9 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'A small vote among friends' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Signed in as friend@example.com'),
     ).toBeInTheDocument();
   });
 });

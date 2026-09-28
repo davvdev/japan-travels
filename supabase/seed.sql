@@ -1,0 +1,3 @@
+-- Intentionally empty. Login-capable local users are created through the Auth
+-- admin API so invite emails and confirmation behavior are exercised honestly.
+-- Run `npm run local:bootstrap-admin` after creating `.env.local`.

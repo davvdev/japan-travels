@@ -8,6 +8,13 @@ on:
 permissions:
   contents: read
 
+env:
+  NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-publishable-key
+  SUPABASE_SECRET_KEY: ci-secret-key
+  ADMIN_EMAIL: admin@example.test
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -30,7 +37,7 @@ jobs:
 
   browser-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -47,5 +54,34 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Start local Supabase
+        run: |
+          docker network create \
+            -o com.docker.network.bridge.host_binding_ipv4=127.0.0.1 \
+            japan-travels-ci
+          npx supabase start --network-id japan-travels-ci
+          npx supabase status -o json | node --input-type=module -e '
+            import fs from "node:fs";
+            const status = JSON.parse(fs.readFileSync(0, "utf8"));
+            const variables = {
+              NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
+              NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY,
+              SUPABASE_SECRET_KEY: status.SECRET_KEY,
+            };
+            for (const [name, value] of Object.entries(variables)) {
+              process.stdout.write(`${name}=${value}\n`);
+            }
+          ' >> "$GITHUB_ENV"
+
+      - name: Verify database policies
+        run: npx supabase test db --network-id japan-travels-ci
+
+      - name: Bootstrap local administrator
+        run: npm run local:bootstrap-admin
+
       - name: Run browser tests
         run: npm run test:e2e
+
+      - name: Stop local Supabase
+        if: always()
+        run: npx supabase stop --no-backup

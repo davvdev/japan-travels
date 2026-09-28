@@ -6,7 +6,7 @@ The site will combine a location-based map with a chronological journal. Posts m
 
 ## Status
 
-Phase 0: engineering foundation and initial visual direction.
+Phase 1: local identity, invitations, and privacy boundary.
 
 The current interface is a design study using a pastel, minimalist Japanese-inspired system. It is intentionally easy to revise once real travel photography and content are available.
 
@@ -14,11 +14,36 @@ See [the implementation plan](docs/implementation-plan.md) for the agreed scope,
 
 ## Local development
 
-Requirements: Node.js 24 LTS and npm.
+Requirements: Node.js 24 LTS, npm, and rootless Podman. The repository launcher
+forces every published Supabase port onto `127.0.0.1` and verifies the result
+before reporting success. CI uses the equivalent loopback-only Docker network.
 
 ```bash
 npm ci
+cp .env.example .env.local
+npm run local:start
+# Copy the publishable and secret keys from `npm run local:status` into .env.local.
+npm run local:bootstrap-admin
 npm run dev
+```
+
+Open Mailpit, select the message for `admin@example.test`, and follow its link
+to sign in. Local email is captured on this computer and is never delivered to
+the internet.
+
+Local service interfaces:
+
+- Application: http://localhost:3000
+- Supabase Studio: http://127.0.0.1:54323
+- Captured email (Mailpit): http://127.0.0.1:54324
+
+Useful local-stack commands:
+
+```bash
+npm run local:status
+npm run test:db
+npm run local:reset
+npm run local:stop
 ```
 
 Run the complete quality suite with:

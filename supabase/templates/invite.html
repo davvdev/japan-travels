@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <body style="font-family: sans-serif; color: #26332f">
+    <h2>You have been invited to Japan Travels</h2>
+    <p>
+      This is a private travel journal shared with a small group of friends and
+      family.
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite"
+      >
+        Accept your invitation
+      </a>
+    </p>
+    <p>This one-time link expires in one hour.</p>
+  </body>
+</html>

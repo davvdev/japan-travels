@@ -1,4 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadEnvFile } from 'node:process';
+
+try {
+  loadEnvFile('.env.local');
+} catch (error) {
+  if (
+    !(error instanceof Error) ||
+    !('code' in error) ||
+    error.code !== 'ENOENT'
+  ) {
+    throw error;
+  }
+}
 
 export default defineConfig({
   testDir: './e2e',
@@ -7,7 +20,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
   },
   projects: [
@@ -21,8 +34,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run start -- --hostname 127.0.0.1',
-    url: 'http://127.0.0.1:3000',
+    command: 'npm run build && npm run start',
+    url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

@@ -121,7 +121,7 @@ Important architectural rules:
 | Route                 | Purpose                                              |
 | --------------------- | ---------------------------------------------------- |
 | `/login`              | Request an email sign-in link for an invited account |
-| `/auth/callback`      | Complete invitation or sign-in                       |
+| `/auth/confirm`       | Complete invitation or sign-in                       |
 | `/`                   | Recent updates, Japan map, and any active poll       |
 | `/journal`            | Reverse-chronological published posts                |
 | `/journal/[postSlug]` | Full post with anchored location sections            |

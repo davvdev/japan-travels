@@ -24,6 +24,18 @@ Variables prefixed with `NEXT_PUBLIC_` are included in browser bundles and must 
 - Local server: `npm run dev`.
 - Full verification: `npm run check` and `npm run test:e2e`.
 
+## Local services
+
+Supabase Postgres, Auth, private Storage, Studio, and Mailpit run locally in
+rootless Podman. Use `npm run local:start` to start them and
+`npm run local:status` to retrieve the local keys. The launcher rewrites and
+then verifies every published port as loopback-only before reporting success.
+
+After adding those keys to `.env.local`, run `npm run local:bootstrap-admin`.
+The synthetic `admin@example.test` invitation appears only in Mailpit at
+http://127.0.0.1:54324. `npm run local:reset` recreates the local database from
+migrations; it must never be pointed at a hosted environment.
+
 ## Provider separation
 
 Create independent provider projects or keys for preview and production. Restrict browser tokens by allowed origin and API scope. Rotate any value that is accidentally printed, committed, or exposed to an unintended environment.

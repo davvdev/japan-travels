@@ -41,6 +41,21 @@ a {
   color: inherit;
 }
 
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(145, 162, 125, 0.55);
+  outline-offset: 3px;
+}
+
 .site-shell {
   width: min(100%, 1500px);
   min-height: 100vh;
@@ -114,6 +129,50 @@ a {
   border-radius: 50%;
   background: var(--matcha-deep);
   box-shadow: 0 0 0 4px rgba(145, 162, 125, 0.16);
+}
+
+.account-nav,
+.admin-header nav {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.account-nav > a,
+.admin-header nav > a {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.account-nav > a:hover,
+.admin-header nav > a:hover {
+  color: var(--ink);
+}
+
+.account-nav form,
+.admin-header form,
+.table-actions form {
+  margin: 0;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.text-button:hover {
+  color: var(--ink);
+}
+
+.text-button--danger {
+  color: #9b565d;
 }
 
 .hero {
@@ -440,6 +499,345 @@ h1 {
   margin: 0;
 }
 
+.auth-shell {
+  display: grid;
+  min-height: 100vh;
+  padding: 32px;
+  place-items: center;
+  background:
+    radial-gradient(
+      circle at 17% 16%,
+      rgba(237, 203, 209, 0.68),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 84% 82%,
+      rgba(200, 210, 184, 0.72),
+      transparent 34%
+    );
+}
+
+.auth-card {
+  width: min(100%, 560px);
+  padding: clamp(36px, 7vw, 72px);
+  border: 1px solid var(--line);
+  border-radius: 180px 180px 18px 18px;
+  background: rgba(250, 247, 240, 0.88);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.auth-card__mark {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.5);
+  font-family: var(--serif);
+  font-size: 1.25rem;
+}
+
+.auth-card .eyebrow {
+  margin-bottom: 14px;
+}
+
+.auth-card h1 {
+  margin-bottom: 22px;
+  font-size: clamp(2.8rem, 8vw, 4.6rem);
+  line-height: 1;
+}
+
+.auth-card__lede {
+  margin: 0 auto;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 34px;
+  text-align: left;
+}
+
+.auth-form label,
+.invite-form label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-form input,
+.invite-form input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(38, 51, 47, 0.18);
+  border-radius: 8px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.auth-form input::placeholder,
+.invite-form input::placeholder {
+  color: #8d9691;
+}
+
+.primary-button {
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  color: var(--paper);
+  background: var(--ink);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-button:hover {
+  background: #354640;
+}
+
+.auth-card__footnote {
+  margin: 24px auto 0;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.notice {
+  max-width: 760px;
+  margin: 26px auto 0;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.notice--success {
+  border-color: rgba(91, 118, 76, 0.22);
+  background: rgba(200, 210, 184, 0.5);
+}
+
+.notice--error {
+  border-color: rgba(155, 86, 93, 0.22);
+  background: rgba(237, 203, 209, 0.5);
+}
+
+.admin-shell {
+  width: min(100%, 1380px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 56px clamp(24px, 7vw, 96px) 96px;
+}
+
+.admin-header {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 54px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-header .eyebrow {
+  margin-bottom: 16px;
+}
+
+.admin-header h1 {
+  margin-bottom: 18px;
+  font-size: clamp(3rem, 7vw, 6.5rem);
+}
+
+.admin-header p:last-child {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.admin-header--compact h1 {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 54px;
+}
+
+.admin-card {
+  min-height: 260px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 48px 8px;
+  background: rgba(255, 255, 255, 0.42);
+  text-decoration: none;
+}
+
+a.admin-card:hover {
+  background: rgba(204, 222, 231, 0.46);
+}
+
+.admin-card span {
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.admin-card h2 {
+  margin: 92px 0 12px;
+  font-size: 2rem;
+}
+
+.admin-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.admin-card--muted {
+  opacity: 0.66;
+}
+
+.admin-shell > .notice {
+  max-width: none;
+  margin: 28px 0 0;
+}
+
+.invite-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(420px, 1fr);
+  gap: 64px;
+  align-items: end;
+  margin-top: 54px;
+  padding: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px 10px 56px 10px;
+  background: rgba(204, 222, 231, 0.42);
+}
+
+.invite-panel .eyebrow {
+  margin-bottom: 12px;
+}
+
+.invite-panel h2 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.invite-panel p:last-child {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.invite-form {
+  display: grid;
+  gap: 10px;
+}
+
+.invite-form > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.invitation-list {
+  margin-top: 86px;
+}
+
+.section-heading--small {
+  margin-bottom: 32px;
+}
+
+.section-heading--small h2 {
+  font-size: clamp(2.2rem, 4vw, 4rem);
+}
+
+.empty-state {
+  padding: 48px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.invitation-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.invitation-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.invitation-table th,
+.invitation-table td {
+  padding: 18px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.invitation-table th {
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.invitation-table td {
+  font-size: 0.84rem;
+}
+
+.invitation-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.invitation-table td small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+}
+
+.status-tag {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: var(--sky);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.status-tag--accepted {
+  background: var(--matcha);
+}
+
+.status-tag--revoked,
+.status-tag--expired {
+  background: var(--sakura);
+}
+
+.table-actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
 @media (max-width: 980px) {
   .hero {
     grid-template-columns: 1fr;
@@ -472,6 +870,15 @@ h1 {
   .preview-card {
     min-height: 260px;
   }
+
+  .admin-grid,
+  .invite-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .invite-panel {
+    gap: 32px;
+  }
 }
 
 @media (max-width: 620px) {
@@ -482,6 +889,15 @@ h1 {
   .privacy-label {
     width: 8px;
     overflow: hidden;
+  }
+
+  .account-nav {
+    gap: 12px;
+  }
+
+  .account-nav > a,
+  .account-nav .text-button {
+    font-size: 0.72rem;
   }
 
   .privacy-label span {
@@ -520,6 +936,32 @@ h1 {
   .site-footer {
     gap: 10px;
     flex-direction: column;
+  }
+
+  .auth-shell {
+    padding: 16px;
+  }
+
+  .auth-card {
+    border-radius: 120px 120px 14px 14px;
+  }
+
+  .admin-header {
+    gap: 28px;
+    flex-direction: column;
+  }
+
+  .admin-header nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .invite-panel {
+    padding: 26px;
+  }
+
+  .invite-form > div {
+    grid-template-columns: 1fr;
   }
 }
 
