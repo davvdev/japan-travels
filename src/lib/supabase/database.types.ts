@@ -51,6 +51,105 @@ export type Database = {
         };
         Relationships: [];
       };
+      media_ingests: {
+        Row: {
+          attempt_count: number;
+          captured_at: string | null;
+          captured_local_at: string | null;
+          capture_timezone: string | null;
+          checksum_sha256: string | null;
+          created_at: string;
+          declared_mime_type: string;
+          detected_format: string | null;
+          display_storage_path: string | null;
+          exact_latitude: number | null;
+          exact_longitude: number | null;
+          height: number | null;
+          id: string;
+          last_error_code: string | null;
+          last_error_message: string | null;
+          original_deleted_at: string | null;
+          original_filename: string;
+          original_storage_path: string;
+          processed_at: string | null;
+          size_bytes: number;
+          state: Database['public']['Enums']['media_ingest_state'];
+          suggested_city: string | null;
+          suggested_country_code: string | null;
+          suggested_region: string | null;
+          suggestion_distance_km: number | null;
+          suggestion_source: Database['public']['Enums']['city_suggestion_source'];
+          thumbnail_storage_path: string | null;
+          updated_at: string;
+          uploaded_by: string;
+          width: number | null;
+        };
+        Insert: {
+          attempt_count?: number;
+          captured_at?: string | null;
+          captured_local_at?: string | null;
+          capture_timezone?: string | null;
+          checksum_sha256?: string | null;
+          created_at?: string;
+          declared_mime_type: string;
+          detected_format?: string | null;
+          display_storage_path?: string | null;
+          exact_latitude?: number | null;
+          exact_longitude?: number | null;
+          height?: number | null;
+          id?: string;
+          last_error_code?: string | null;
+          last_error_message?: string | null;
+          original_deleted_at?: string | null;
+          original_filename: string;
+          original_storage_path: string;
+          processed_at?: string | null;
+          size_bytes: number;
+          state?: Database['public']['Enums']['media_ingest_state'];
+          suggested_city?: string | null;
+          suggested_country_code?: string | null;
+          suggested_region?: string | null;
+          suggestion_distance_km?: number | null;
+          suggestion_source?: Database['public']['Enums']['city_suggestion_source'];
+          thumbnail_storage_path?: string | null;
+          updated_at?: string;
+          uploaded_by: string;
+          width?: number | null;
+        };
+        Update: {
+          attempt_count?: number;
+          captured_at?: string | null;
+          captured_local_at?: string | null;
+          capture_timezone?: string | null;
+          checksum_sha256?: string | null;
+          created_at?: string;
+          declared_mime_type?: string;
+          detected_format?: string | null;
+          display_storage_path?: string | null;
+          exact_latitude?: number | null;
+          exact_longitude?: number | null;
+          height?: number | null;
+          id?: string;
+          last_error_code?: string | null;
+          last_error_message?: string | null;
+          original_deleted_at?: string | null;
+          original_filename?: string;
+          original_storage_path?: string;
+          processed_at?: string | null;
+          size_bytes?: number;
+          state?: Database['public']['Enums']['media_ingest_state'];
+          suggested_city?: string | null;
+          suggested_country_code?: string | null;
+          suggested_region?: string | null;
+          suggestion_distance_km?: number | null;
+          suggestion_source?: Database['public']['Enums']['city_suggestion_source'];
+          thumbnail_storage_path?: string | null;
+          updated_at?: string;
+          uploaded_by?: string;
+          width?: number | null;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           access_status: Database['public']['Enums']['access_status'];
@@ -124,6 +223,13 @@ export type Database = {
       access_status: 'active' | 'revoked';
       app_role: 'admin' | 'visitor';
       invitation_status: 'pending' | 'accepted' | 'revoked' | 'expired';
+      city_suggestion_source: 'none' | 'local_catalog' | 'mapbox' | 'manual';
+      media_ingest_state:
+        | 'awaiting_upload'
+        | 'processing'
+        | 'cleanup_pending'
+        | 'ready'
+        | 'failed';
     };
     CompositeTypes: { [_ in never]: never };
   };

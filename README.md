@@ -6,11 +6,15 @@ The site will combine a location-based map with a chronological journal. Posts m
 
 ## Status
 
-Phase 1: local identity, invitations, and privacy boundary.
+Phase 2 in progress: private photo intake, metadata extraction, safe image
+derivatives, and city suggestions. Phase 1's local identity, invitation, and
+privacy boundary remains enforced.
 
 The current interface is a design study using a pastel, minimalist Japanese-inspired system. It is intentionally easy to revise once real travel photography and content are available.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
+The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded
+in [the photo intake notes](docs/media-ingest.md).
 
 ## Local development
 

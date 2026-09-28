@@ -12,6 +12,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ['libheif-js'],
   experimental: {
     useTypeScriptCli: false,
   },

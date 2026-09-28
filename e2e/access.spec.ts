@@ -4,6 +4,11 @@ import {
   type APIRequestContext,
   type Browser,
 } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
+import exifr from 'exifr';
+import sharp from 'sharp';
+
+import type { Database } from '../src/lib/supabase/database.types';
 
 type MailpitSummary = {
   ID: string;
@@ -109,6 +114,120 @@ async function acceptInvite(
   return { context, page };
 }
 
+async function verifyPhotoIntake(
+  page: Awaited<ReturnType<typeof acceptInvite>>['page'],
+) {
+  const filename = `nara-day-trip-${Date.now()}.jpg`;
+  const photo = await sharp({
+    create: {
+      width: 1200,
+      height: 800,
+      channels: 3,
+      background: { r: 230, g: 184, b: 193 },
+    },
+  })
+    .jpeg({ quality: 92 })
+    .withExif({
+      IFD0: { Make: 'Japan Travels browser test' },
+      IFD2: {
+        DateTimeOriginal: '2026:04:12 10:30:15',
+        OffsetTimeOriginal: '+09:00',
+      },
+      IFD3: {
+        GPSLatitudeRef: 'N',
+        GPSLatitude: '34/1 41/1 636/100',
+        GPSLongitudeRef: 'E',
+        GPSLongitude: '135/1 48/1 1728/100',
+      },
+    })
+    .toBuffer();
+
+  await page.getByRole('link', { name: 'Photo intake' }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: filename,
+    mimeType: 'image/jpeg',
+    buffer: photo,
+  });
+  await page.getByRole('button', { name: 'Upload 1 photo' }).click();
+  await expect(page.getByText('Ready for a future post')).toBeVisible({
+    timeout: 30_000,
+  });
+
+  const mediaCard = page.locator('.media-card').filter({ hasText: filename });
+  await expect(mediaCard).toBeVisible();
+  await expect(mediaCard.getByLabel('City')).toHaveValue('Nara');
+  await expect
+    .poll(() =>
+      mediaCard
+        .locator('img')
+        .evaluate((image: HTMLImageElement) =>
+          image.complete ? image.naturalWidth : 0,
+        ),
+    )
+    .toBeGreaterThan(0);
+  await mediaCard.getByLabel('Region / prefecture').fill('Nara Prefecture');
+  await mediaCard.getByRole('button', { name: 'Save location' }).click();
+  await expect(
+    page.getByText('The city suggestion was corrected.'),
+  ).toBeVisible();
+  await expect(mediaCard.getByLabel('City')).toHaveValue('Nara');
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('The browser test needs local Supabase configuration.');
+  }
+
+  const admin = createClient<Database>(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: job, error: jobError } = await admin
+    .from('media_ingests')
+    .select('*')
+    .eq('original_filename', filename)
+    .single();
+
+  expect(jobError).toBeNull();
+  expect(job?.state).toBe('ready');
+  expect(job?.original_deleted_at).toBeTruthy();
+  expect(job?.suggested_city).toBe('Nara');
+  expect(job?.suggested_region).toBe('Nara Prefecture');
+  expect(job?.suggestion_source).toBe('manual');
+  expect(job?.exact_latitude).toBeCloseTo(34.6851, 3);
+
+  if (!job?.display_storage_path) {
+    throw new Error('The processed display path was not recorded.');
+  }
+
+  const originalDownload = await admin.storage
+    .from('media-originals')
+    .download(job.original_storage_path);
+  expect(originalDownload.error).toBeTruthy();
+
+  const displayDownload = await admin.storage
+    .from('media-display')
+    .download(job.display_storage_path);
+  expect(displayDownload.error).toBeNull();
+
+  if (!displayDownload.data) {
+    throw new Error('The processed display file could not be downloaded.');
+  }
+
+  const display = Buffer.from(await displayDownload.data.arrayBuffer());
+  const metadata = await sharp(display).metadata();
+  expect(metadata.exif).toBeUndefined();
+  expect(metadata.xmp).toBeUndefined();
+  expect(await exifr.gps(display).catch(() => undefined)).toBeUndefined();
+
+  await mediaCard.getByRole('button', { name: 'Remove' }).click();
+  await expect(
+    page.getByText(
+      'The intake record and all of its private files were removed.',
+    ),
+  ).toBeVisible();
+}
+
 test('admin can invite and revoke a visitor without granting admin access', async ({
   browser,
   request,
@@ -125,6 +244,8 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
 
   await expect(admin.page.getByRole('link', { name: 'Admin' })).toBeVisible();
   await admin.page.getByRole('link', { name: 'Admin' }).click();
+  await verifyPhotoIntake(admin.page);
+  await admin.page.goto('/admin');
   await admin.page.getByRole('link', { name: 'Invitations' }).click();
   await admin.page.getByLabel('Email address').fill(visitorEmail);
   await admin.page.getByRole('button', { name: 'Send invitation' }).click();

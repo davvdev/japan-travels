@@ -217,6 +217,10 @@ Before building the full editor, create a technical spike using representative i
 
 **Exit:** A representative batch becomes private optimized images with suggested cities, and temporary originals are safely removed only after successful processing.
 
+The local-first spike uses an offline Japanese city catalog and manual
+correction so precise coordinates do not leave the computer. A hosted Mapbox
+adapter can replace or extend that provider after the local workflow is proven.
+
 ### Phase 3: places and publishing
 
 - Add place, post, section, media, and video migrations.

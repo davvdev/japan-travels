@@ -30,13 +30,14 @@ export default async function AdminPage() {
           <h2>Invitations</h2>
           <p>Invite, resend access to, or revoke individual visitors.</p>
         </Link>
-        <article className="admin-card admin-card--muted">
-          <span>Coming later</span>
-          <h2>Posts and photos</h2>
+        <Link className="admin-card" href="/admin/media">
+          <span>Phase 2</span>
+          <h2>Photo intake</h2>
           <p>
-            The publishing workflow begins after the media-processing spike.
+            Upload private test batches, extract place hints, and make safe
+            display copies.
           </p>
-        </article>
+        </Link>
         <article className="admin-card admin-card--muted">
           <span>Coming later</span>
           <h2>Destination polls</h2>
