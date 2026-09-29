@@ -35,7 +35,8 @@ metadata, and images whose location services were disabled.
    EXIF/GPS verification before and after private storage upload.
 5. An offline catalog proposes the nearest supported Japanese city within 80
    km. No precise coordinate is sent to an external geocoder during local
-   development. The administrator can correct the city, region, and country.
+   development. The administrator can correct the city, region, and country,
+   including places outside Japan.
 6. Only after both stored derivatives are downloaded and verified does the job
    enter cleanup. The temporary original is then removed and the job becomes
    `ready`.
@@ -44,6 +45,8 @@ The private `media_ingests` record temporarily retains exact coordinates for
 administrator review. Visitors cannot query that table or either storage
 bucket. Phase 3 confirmation will convert an intake item into durable media and
 place records, then remove or reduce that precise temporary location data.
+The review interface reports whether GPS was found separately from whether the
+current catalog could match a city, without displaying the coordinates.
 
 ## Failure behavior
 

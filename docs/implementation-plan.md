@@ -122,7 +122,7 @@ Important architectural rules:
 | --------------------- | ---------------------------------------------------- |
 | `/login`              | Request an email sign-in link for an invited account |
 | `/auth/confirm`       | Complete invitation or sign-in                       |
-| `/`                   | Recent updates, Japan map, and any active poll       |
+| `/`                   | Dominant place map and one latest published story    |
 | `/journal`            | Reverse-chronological published posts                |
 | `/journal/[postSlug]` | Full post with anchored location sections            |
 | `/places`             | Searchable/listed place index                        |
@@ -233,10 +233,13 @@ adapter can replace or extend that provider after the local workflow is proven.
 
 ### Phase 4: visitor map and journal
 
-- Build the authenticated home page, recent updates, and map.
+- Build the authenticated home page around the place map and exactly one latest
+  published story.
 - Build chronological journal and post pages.
 - Build place index and place pages that aggregate relevant sections.
 - Add direct anchored links from a place entry into a multi-location post.
+- Add a keyboard- and mobile-accessible Places selector/search as an alternative
+  to map navigation.
 - Add responsive layouts, loading/error states, and keyboard-accessible controls.
 
 **Exit:** Selecting Nara on the map opens Nara's page, and choosing a multi-city story lands directly on its Nara section.

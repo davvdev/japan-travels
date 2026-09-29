@@ -20,6 +20,9 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Private journal')).toBeInTheDocument();
     expect(
+      screen.getByRole('link', { name: 'Abroad in Japan with David home' }),
+    ).toHaveAttribute('href', '/');
+    expect(
       screen.getByRole('heading', { name: 'A map of visited cities' }),
     ).toBeInTheDocument();
     expect(

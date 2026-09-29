@@ -6,9 +6,10 @@ The site will combine a location-based map with a chronological journal. Posts m
 
 ## Status
 
-Phase 2 in progress: private photo intake, metadata extraction, safe image
-derivatives, and city suggestions. Phase 1's local identity, invitation, and
-privacy boundary remains enforced.
+Phase 2 complete: private photo intake, metadata extraction, safe image
+derivatives, city suggestions, and real Android GPS/no-GPS validation. Phase
+1's local identity, invitation, and privacy boundary remains enforced. Phase 3
+is ready to begin.
 
 The current interface is a design study using a pastel, minimalist Japanese-inspired system. It is intentionally easy to revise once real travel photography and content are available.
 

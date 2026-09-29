@@ -54,13 +54,17 @@ export function HomeContent({ email, role, signOutAction }: HomeContentProps) {
   return (
     <main className="site-shell">
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="Japan Travels home">
+        <Link
+          className="brand"
+          href="/"
+          aria-label="Abroad in Japan with David home"
+        >
           <BrandMark />
           <span>
-            <strong>Japan Travels</strong>
-            <small>旅の記録</small>
+            <strong>Abroad in Japan</strong>
+            <small>with David</small>
           </span>
-        </a>
+        </Link>
         <div className="account-nav">
           <span className="privacy-label">
             <span aria-hidden="true" /> Private journal
@@ -139,7 +143,7 @@ export function HomeContent({ email, role, signOutAction }: HomeContentProps) {
       </section>
 
       <footer className="site-footer">
-        <p>Japan Travels</p>
+        <p>Abroad in Japan with David</p>
         <p>Private by invitation · Built for friends and family</p>
       </footer>
     </main>

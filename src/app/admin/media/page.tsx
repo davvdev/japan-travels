@@ -9,6 +9,7 @@ import {
 import { MediaIngestUploader } from '@/components/media-ingest-uploader';
 import { requireAdmin } from '@/lib/auth/dal';
 import { japanCityCatalog } from '@/lib/geocoding/japan-city-catalog';
+import { describeLocationReview } from '@/lib/media/location-status';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getSupabasePublicConfig } from '@/lib/supabase/config';
 
@@ -40,7 +41,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
   const { data: jobs, error } = await admin
     .from('media_ingests')
     .select(
-      'id, original_filename, state, created_at, captured_local_at, suggested_city, suggested_region, suggested_country_code, suggestion_source, width, height, last_error_message',
+      'id, original_filename, state, created_at, captured_local_at, exact_latitude, exact_longitude, suggested_city, suggested_region, suggested_country_code, suggestion_source, width, height, last_error_message',
     )
     .order('created_at', { ascending: false });
 
@@ -161,18 +162,20 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
                           required
                           pattern="[A-Za-z]{2}"
                           maxLength={2}
-                          defaultValue={job.suggested_country_code ?? 'JP'}
+                          defaultValue={job.suggested_country_code ?? ''}
+                          placeholder="JP"
                         />
                       </label>
                       <button className="text-button" type="submit">
                         Save location
                       </button>
                       <small>
-                        {job.suggestion_source === 'local_catalog'
-                          ? 'Suggested from the local city catalog'
-                          : job.suggestion_source === 'manual'
-                            ? 'Manually confirmed'
-                            : 'No GPS-based city suggestion'}
+                        {describeLocationReview({
+                          hasGps:
+                            job.exact_latitude !== null &&
+                            job.exact_longitude !== null,
+                          source: job.suggestion_source,
+                        })}
                       </small>
                     </form>
                   ) : null}

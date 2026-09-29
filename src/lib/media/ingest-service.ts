@@ -34,6 +34,7 @@ function publicJobResult(job: Tables<'media_ingests'>) {
     detectedFormat: job.detected_format,
     width: job.width,
     height: job.height,
+    hasGps: job.exact_latitude !== null && job.exact_longitude !== null,
     error: job.last_error_message,
   };
 }

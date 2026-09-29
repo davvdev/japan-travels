@@ -1,0 +1,51 @@
+# ADR 003: Home and map navigation direction
+
+- Status: Accepted
+- Date: 2026-09-29
+
+## Context
+
+The home page should feel like an entrance to a personal journey, not a feed or
+general-purpose dashboard. Two useful references are FromSoftware's visually
+dominant, low-clutter landing page and Abroad in Japan's location-led guide map.
+The journal begins in Japan but its geography and navigation must allow future
+travel in other countries.
+
+## Decision
+
+- Use **Abroad in Japan with David** as the working visitor-facing title. The
+  wordmark stays at the top-left and always links home.
+- Make the map the dominant home-page element once the real visitor map is built
+  in Phase 4. It initially frames Japan and later expands to other countries
+  without changing place or post URLs.
+- Show markers only for places with published material. A marker opens the
+  stable place page, which then exposes every related story section.
+- Put exactly one latest published story beneath the map. The home page will not
+  become an infinite feed, archive grid, podcast directory, or playlist page.
+- Add a compact **Places** selector/search at the top-right as a complement to
+  the map. It lists only published places, is grouped by country/region when
+  useful, and becomes the primary compact navigation on small screens.
+- Keep journal archives and polls on dedicated routes. An active poll may be
+  linked from navigation but does not add another home-page content block.
+- Use city/municipality-level representative coordinates for public markers;
+  never use photo GPS. Nearby content should share a place marker rather than
+  producing a dense field of street-level pins.
+- Keep the accepted warm pastel, minimalist editorial visual system. Borrow the
+  references' hierarchy and geographic discovery model, not their branding,
+  dark palette, typography, assets, or exact interaction design.
+- Do not show country-switching controls until published content exists outside
+  Japan. The place selector and country-aware data model provide that growth
+  path without an empty control in version 1.
+
+## Consequences
+
+- Phase 3 must preserve country code, region, representative city coordinates,
+  stable place slugs, section-to-place relationships, first-publication time,
+  and a lead image suitable for the single latest-story feature.
+- The map cannot be the only navigation mechanism. Keyboard users, visitors on
+  small touch screens, and people who already know the place name need the same
+  destinations through the Places control.
+- The Phase 0 abstract map remains a temporary study. Building the production
+  map stays in Phase 4, after Phase 3 provides real published places and posts.
+- Future podcast or YouTube collection pages can be added as separate routes
+  without expanding the home page.

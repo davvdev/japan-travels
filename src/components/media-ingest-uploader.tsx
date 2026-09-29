@@ -9,6 +9,7 @@ import {
   normalizePhotoMimeType,
   supportedPhotoTypes,
 } from '@/lib/media/schemas';
+import { describeProcessedLocation } from '@/lib/media/location-status';
 
 type UploadStage =
   'waiting' | 'authorizing' | 'uploading' | 'processing' | 'ready' | 'failed';
@@ -45,6 +46,12 @@ async function readError(response: Response) {
 
   return body?.error ?? 'The request did not complete.';
 }
+
+type ProcessedLocation = {
+  suggestedCity: string | null;
+  suggestedRegion: string | null;
+  hasGps: boolean;
+};
 
 export function MediaIngestUploader({
   supabaseUrl,
@@ -176,17 +183,11 @@ export function MediaIngestUploader({
         throw new Error(await readError(processingResponse));
       }
 
-      const result = (await processingResponse.json()) as {
-        suggestedCity: string | null;
-        suggestedRegion: string | null;
-      };
-      const location = [result.suggestedCity, result.suggestedRegion]
-        .filter(Boolean)
-        .join(', ');
+      const result = (await processingResponse.json()) as ProcessedLocation;
       updateItem(item.clientId, {
         stage: 'ready',
         progress: 100,
-        location: location || 'Choose a city below',
+        location: describeProcessedLocation(result),
       });
       router.refresh();
     } catch (cause) {
@@ -237,17 +238,11 @@ export function MediaIngestUploader({
           throw new Error(await readError(response));
         }
 
-        const result = (await response.json()) as {
-          suggestedCity: string | null;
-          suggestedRegion: string | null;
-        };
+        const result = (await response.json()) as ProcessedLocation;
         updateItem(item.clientId, {
           stage: 'ready',
           progress: 100,
-          location:
-            [result.suggestedCity, result.suggestedRegion]
-              .filter(Boolean)
-              .join(', ') || 'Choose a city below',
+          location: describeProcessedLocation(result),
         });
         router.refresh();
       } catch (cause) {
