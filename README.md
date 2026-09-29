@@ -13,7 +13,10 @@ Attaching a photo clears its temporary precise GPS, and a story creates exactly
 one first-publication event even after later edits or republishes. Phase 1's
 invitation boundary and Phase 2's private photo pipeline remain enforced.
 
-The current interface is a design study using a pastel, minimalist Japanese-inspired system. It is intentionally easy to revise once real travel photography and content are available.
+The current interface is the first Davidoko visual pass: a minimalist
+stone-and-charcoal system with a map-dominant home page and one latest record.
+It draws on the restrained atmosphere of NieR:Automata and the low-clutter
+hierarchy of FromSoftware's site without copying their assets or branding.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
 The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded

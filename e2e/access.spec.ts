@@ -93,7 +93,9 @@ async function acceptInvite(
 
   if (
     (await page
-      .getByRole('heading', { name: 'Stories from the road, kept close.' })
+      .getByRole('heading', {
+        name: 'A record of places and the days between.',
+      })
       .count()) === 0
   ) {
     const existingMessageIds = await emailMessageIds(request, email);
@@ -109,7 +111,9 @@ async function acceptInvite(
   }
 
   await expect(
-    page.getByRole('heading', { name: 'Stories from the road, kept close.' }),
+    page.getByRole('heading', {
+      name: 'A record of places and the days between.',
+    }),
   ).toBeVisible();
   return { context, page };
 }

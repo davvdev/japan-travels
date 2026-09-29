@@ -4,9 +4,9 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Abroad in Japan with David',
+  title: 'Davidoko',
   description:
-    'A private, photo-led travel journal beginning with stories from Japan.',
+    'Davidoko is a private, photo-led travel journal beginning in Japan.',
   robots: {
     index: false,
     follow: false,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { HomeContent } from '@/components/home-content';
 
 describe('HomePage', () => {
-  it('introduces the private travel journal and its core navigation concepts', () => {
+  it('introduces Davidoko with map-first navigation and one latest record', () => {
     render(
       <HomeContent
         email="friend@example.com"
@@ -15,24 +15,24 @@ describe('HomePage', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Stories from the road, kept close.',
+        name: 'A record of places and the days between.',
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Private journal')).toBeInTheDocument();
+    expect(screen.getByText('Private')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Davidoko home' })).toHaveAttribute(
+      'href',
+      '/',
+    );
     expect(
-      screen.getByRole('link', { name: 'Abroad in Japan with David home' }),
-    ).toHaveAttribute('href', '/');
-    expect(
-      screen.getByRole('heading', { name: 'A map of visited cities' }),
+      screen.getByRole('img', {
+        name: 'A schematic map of the Japanese archipelago',
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Days in their natural order' }),
+      screen.getByRole('heading', { name: 'Most recent field record.' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'A small vote among friends' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Signed in as friend@example.com'),
+      screen.getByText('friend@example.com · Private by invitation'),
     ).toBeInTheDocument();
   });
 });

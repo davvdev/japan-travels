@@ -13,7 +13,7 @@ travel in other countries.
 
 ## Decision
 
-- Use **Abroad in Japan with David** as the working visitor-facing title. The
+- Use **Davidoko** as the visitor-facing title. The
   wordmark stays at the top-left and always links home.
 - Make the map the dominant home-page element once the real visitor map is built
   in Phase 4. It initially frames Japan and later expands to other countries
@@ -30,9 +30,9 @@ travel in other countries.
 - Use city/municipality-level representative coordinates for public markers;
   never use photo GPS. Nearby content should share a place marker rather than
   producing a dense field of street-level pins.
-- Keep the accepted warm pastel, minimalist editorial visual system. Borrow the
+- Use the accepted stone, charcoal, and taupe Davidoko visual system. Borrow the
   references' hierarchy and geographic discovery model, not their branding,
-  dark palette, typography, assets, or exact interaction design.
+  assets, fictional language, or exact interaction design.
 - Do not show country-switching controls until published content exists outside
   Japan. The place selector and country-aware data model provide that growth
   path without an empty control in version 1.
@@ -45,7 +45,8 @@ travel in other countries.
 - The map cannot be the only navigation mechanism. Keyboard users, visitors on
   small touch screens, and people who already know the place name need the same
   destinations through the Places control.
-- The Phase 0 abstract map remains a temporary study. Building the production
-  map stays in Phase 4, after Phase 3 provides real published places and posts.
+- The first Phase 4 pass renders a responsive schematic Japan map from published
+  city-level records and shows the latest published story beneath it. Stable
+  city and journal routes remain the next navigation step.
 - Future podcast or YouTube collection pages can be added as separate routes
   without expanding the home page.

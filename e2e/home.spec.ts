@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('requires an invitation before showing the journal', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle(/Abroad in Japan with David/);
+  await expect(page).toHaveTitle(/Davidoko/);
   await expect(
     page.getByRole('heading', { name: 'Welcome back.' }),
   ).toBeVisible();
