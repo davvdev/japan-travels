@@ -325,6 +325,15 @@ export async function deleteMediaIngest(
   administratorId: string,
 ) {
   const job = await readOwnedJob(ingestId, administratorId);
+
+  if (job.attached_media_id) {
+    throw new MediaIngestError(
+      'intake_in_use',
+      'Remove this photo from its story before deleting the intake item.',
+      409,
+    );
+  }
+
   const admin = createAdminSupabaseClient();
   const displayPaths = [
     job.display_storage_path,

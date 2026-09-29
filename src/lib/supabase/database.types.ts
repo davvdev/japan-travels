@@ -7,6 +7,31 @@ export type Json =
   | Json[];
 
 export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never;
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
+        Returns: Json;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
   public: {
     Tables: {
       invitations: {
@@ -49,15 +74,69 @@ export type Database = {
           status?: Database['public']['Enums']['invitation_status'];
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'invitations_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      media: {
+        Row: {
+          alt_text: string;
+          caption: string | null;
+          captured_at: string | null;
+          created_at: string;
+          id: string;
+          kind: Database['public']['Enums']['media_kind'];
+          position: number;
+          section_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          alt_text?: string;
+          caption?: string | null;
+          captured_at?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: Database['public']['Enums']['media_kind'];
+          position: number;
+          section_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          alt_text?: string;
+          caption?: string | null;
+          captured_at?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: Database['public']['Enums']['media_kind'];
+          position?: number;
+          section_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'media_section_id_fkey';
+            columns: ['section_id'];
+            isOneToOne: false;
+            referencedRelation: 'post_sections';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       media_ingests: {
         Row: {
+          attached_media_id: string | null;
           attempt_count: number;
+          capture_timezone: string | null;
           captured_at: string | null;
           captured_local_at: string | null;
-          capture_timezone: string | null;
           checksum_sha256: string | null;
+          consumed_at: string | null;
           created_at: string;
           declared_mime_type: string;
           detected_format: string | null;
@@ -85,11 +164,13 @@ export type Database = {
           width: number | null;
         };
         Insert: {
+          attached_media_id?: string | null;
           attempt_count?: number;
+          capture_timezone?: string | null;
           captured_at?: string | null;
           captured_local_at?: string | null;
-          capture_timezone?: string | null;
           checksum_sha256?: string | null;
+          consumed_at?: string | null;
           created_at?: string;
           declared_mime_type: string;
           detected_format?: string | null;
@@ -117,11 +198,13 @@ export type Database = {
           width?: number | null;
         };
         Update: {
+          attached_media_id?: string | null;
           attempt_count?: number;
+          capture_timezone?: string | null;
           captured_at?: string | null;
           captured_local_at?: string | null;
-          capture_timezone?: string | null;
           checksum_sha256?: string | null;
+          consumed_at?: string | null;
           created_at?: string;
           declared_mime_type?: string;
           detected_format?: string | null;
@@ -148,7 +231,234 @@ export type Database = {
           uploaded_by?: string;
           width?: number | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'media_ingests_attached_media_id_fkey';
+            columns: ['attached_media_id'];
+            isOneToOne: true;
+            referencedRelation: 'media';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'media_ingests_uploaded_by_fkey';
+            columns: ['uploaded_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      photo_assets: {
+        Row: {
+          checksum_sha256: string;
+          created_at: string;
+          display_storage_path: string;
+          height: number;
+          ingest_id: string;
+          media_id: string;
+          thumbnail_storage_path: string;
+          width: number;
+        };
+        Insert: {
+          checksum_sha256: string;
+          created_at?: string;
+          display_storage_path: string;
+          height: number;
+          ingest_id: string;
+          media_id: string;
+          thumbnail_storage_path: string;
+          width: number;
+        };
+        Update: {
+          checksum_sha256?: string;
+          created_at?: string;
+          display_storage_path?: string;
+          height?: number;
+          ingest_id?: string;
+          media_id?: string;
+          thumbnail_storage_path?: string;
+          width?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'photo_assets_ingest_id_fkey';
+            columns: ['ingest_id'];
+            isOneToOne: true;
+            referencedRelation: 'media_ingests';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'photo_assets_media_id_fkey';
+            columns: ['media_id'];
+            isOneToOne: true;
+            referencedRelation: 'media';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      places: {
+        Row: {
+          active: boolean;
+          country_code: string;
+          created_at: string;
+          created_by: string;
+          id: string;
+          name: string;
+          region: string | null;
+          representative_latitude: number | null;
+          representative_longitude: number | null;
+          slug: string;
+          summary: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          country_code: string;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          name: string;
+          region?: string | null;
+          representative_latitude?: number | null;
+          representative_longitude?: number | null;
+          slug: string;
+          summary?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          country_code?: string;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          name?: string;
+          region?: string | null;
+          representative_latitude?: number | null;
+          representative_longitude?: number | null;
+          slug?: string;
+          summary?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'places_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      post_sections: {
+        Row: {
+          anchor: string;
+          body: string;
+          created_at: string;
+          heading: string;
+          id: string;
+          place_id: string | null;
+          position: number;
+          post_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          anchor: string;
+          body?: string;
+          created_at?: string;
+          heading: string;
+          id?: string;
+          place_id?: string | null;
+          position: number;
+          post_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          anchor?: string;
+          body?: string;
+          created_at?: string;
+          heading?: string;
+          id?: string;
+          place_id?: string | null;
+          position?: number;
+          post_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_sections_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_sections_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      posts: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          first_published_at: string | null;
+          id: string;
+          slug: string;
+          state: Database['public']['Enums']['post_state'];
+          summary: string;
+          title: string;
+          trip_end: string | null;
+          trip_start: string | null;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          first_published_at?: string | null;
+          id?: string;
+          slug: string;
+          state?: Database['public']['Enums']['post_state'];
+          summary?: string;
+          title: string;
+          trip_end?: string | null;
+          trip_start?: string | null;
+          updated_at?: string;
+          updated_by: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          first_published_at?: string | null;
+          id?: string;
+          slug?: string;
+          state?: Database['public']['Enums']['post_state'];
+          summary?: string;
+          title?: string;
+          trip_end?: string | null;
+          trip_start?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'posts_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'posts_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -180,6 +490,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      publication_events: {
+        Row: {
+          created_at: string;
+          id: string;
+          initiated_by: string;
+          post_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          initiated_by: string;
+          post_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          initiated_by?: string;
+          post_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'publication_events_initiated_by_fkey';
+            columns: ['initiated_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'publication_events_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: true;
+            referencedRelation: 'posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       subscriptions: {
         Row: {
           created_at: string;
@@ -205,35 +551,258 @@ export type Database = {
           updated_at?: string;
           user_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'subscriptions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      video_assets: {
+        Row: {
+          created_at: string;
+          external_id: string;
+          media_id: string;
+          provider: Database['public']['Enums']['video_provider'];
+          start_seconds: number;
+          thumbnail_url: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          external_id: string;
+          media_id: string;
+          provider: Database['public']['Enums']['video_provider'];
+          start_seconds?: number;
+          thumbnail_url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          external_id?: string;
+          media_id?: string;
+          provider?: Database['public']['Enums']['video_provider'];
+          start_seconds?: number;
+          thumbnail_url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'video_assets_media_id_fkey';
+            columns: ['media_id'];
+            isOneToOne: true;
+            referencedRelation: 'media';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
-    Views: { [_ in never]: never };
+    Views: {
+      [_ in never]: never;
+    };
     Functions: {
-      is_active_user: {
-        Args: Record<PropertyKey, never>;
+      add_youtube_media: {
+        Args: {
+          p_actor_id: string;
+          p_alt_text: string;
+          p_caption: string;
+          p_external_id: string;
+          p_section_id: string;
+          p_start_seconds: number;
+        };
+        Returns: string;
+      };
+      attach_ingest_photo: {
+        Args: {
+          p_actor_id: string;
+          p_alt_text: string;
+          p_caption: string;
+          p_ingest_id: string;
+          p_section_id: string;
+        };
+        Returns: string;
+      };
+      is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      move_post_section: {
+        Args: { p_actor_id: string; p_direction: number; p_section_id: string };
+        Returns: undefined;
+      };
+      move_section_media: {
+        Args: { p_actor_id: string; p_direction: number; p_media_id: string };
+        Returns: undefined;
+      };
+      publish_post: {
+        Args: { p_actor_id: string; p_post_id: string };
         Returns: boolean;
       };
-      is_admin: {
-        Args: Record<PropertyKey, never>;
-        Returns: boolean;
+      require_active_admin: {
+        Args: { p_actor_id: string };
+        Returns: undefined;
+      };
+      unpublish_post: {
+        Args: { p_actor_id: string; p_post_id: string };
+        Returns: undefined;
       };
     };
     Enums: {
       access_status: 'active' | 'revoked';
       app_role: 'admin' | 'visitor';
-      invitation_status: 'pending' | 'accepted' | 'revoked' | 'expired';
       city_suggestion_source: 'none' | 'local_catalog' | 'mapbox' | 'manual';
+      invitation_status: 'pending' | 'accepted' | 'revoked' | 'expired';
       media_ingest_state:
         | 'awaiting_upload'
         | 'processing'
         | 'cleanup_pending'
         | 'ready'
         | 'failed';
+      media_kind: 'photo' | 'video';
+      post_state: 'draft' | 'published' | 'unpublished';
+      video_provider: 'youtube';
     };
-    CompositeTypes: { [_ in never]: never };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
 };
 
-export type Tables<TableName extends keyof Database['public']['Tables']> =
-  Database['public']['Tables'][TableName]['Row'];
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  'public'
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] &
+        DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema['CompositeTypes']
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
+  public: {
+    Enums: {
+      access_status: ['active', 'revoked'],
+      app_role: ['admin', 'visitor'],
+      city_suggestion_source: ['none', 'local_catalog', 'mapbox', 'manual'],
+      invitation_status: ['pending', 'accepted', 'revoked', 'expired'],
+      media_ingest_state: [
+        'awaiting_upload',
+        'processing',
+        'cleanup_pending',
+        'ready',
+        'failed',
+      ],
+      media_kind: ['photo', 'video'],
+      post_state: ['draft', 'published', 'unpublished'],
+      video_provider: ['youtube'],
+    },
+  },
+} as const;

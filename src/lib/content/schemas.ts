@@ -1,0 +1,85 @@
+import { z } from 'zod';
+
+const slugSchema = z
+  .string()
+  .trim()
+  .max(180)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+const optionalDateSchema = z
+  .string()
+  .trim()
+  .refine((value) => value === '' || /^\d{4}-\d{2}-\d{2}$/.test(value))
+  .transform((value) => value || null);
+
+export const contentIdSchema = z.string().uuid();
+export const directionSchema = z.coerce
+  .number()
+  .int()
+  .pipe(z.union([z.literal(-1), z.literal(1)]));
+
+export const createPostSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  slug: z.string().trim().max(180),
+});
+
+export const updatePostSchema = z
+  .object({
+    postId: contentIdSchema,
+    title: z.string().trim().min(1).max(160),
+    slug: slugSchema,
+    summary: z.string().trim().max(500),
+    tripStart: optionalDateSchema,
+    tripEnd: optionalDateSchema,
+  })
+  .refine(
+    ({ tripStart, tripEnd }) =>
+      (tripStart === null && tripEnd === null) ||
+      (tripStart !== null && tripEnd !== null && tripEnd >= tripStart),
+    { message: 'Choose a valid start and end date.' },
+  );
+
+export const placeSchema = z.object({
+  placeId: z.union([contentIdSchema, z.literal('')]),
+  name: z.string().trim().min(1).max(100),
+  slug: slugSchema,
+  countryCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/),
+  region: z.string().trim().max(100),
+  summary: z.string().trim().max(1000),
+  active: z.boolean(),
+});
+
+export const sectionSchema = z.object({
+  sectionId: z.union([contentIdSchema, z.literal('')]),
+  postId: contentIdSchema,
+  heading: z.string().trim().min(1).max(160),
+  anchor: slugSchema,
+  body: z.string().trim().max(50_000),
+  placeId: z.union([contentIdSchema, z.literal('')]),
+});
+
+export const mediaDetailsSchema = z.object({
+  mediaId: contentIdSchema,
+  caption: z.string().trim().max(500),
+  altText: z.string().trim().max(500),
+});
+
+export const attachPhotoSchema = z.object({
+  postId: contentIdSchema,
+  sectionId: contentIdSchema,
+  ingestId: contentIdSchema,
+  caption: z.string().trim().max(500),
+  altText: z.string().trim().max(500),
+});
+
+export const addVideoSchema = z.object({
+  postId: contentIdSchema,
+  sectionId: contentIdSchema,
+  youtubeUrl: z.string().trim().min(1).max(500),
+  caption: z.string().trim().max(500),
+  altText: z.string().trim().max(500),
+});

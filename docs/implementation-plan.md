@@ -231,6 +231,13 @@ adapter can replace or extend that provider after the local workflow is proven.
 
 **Exit:** The administrator can publish a photo-led multi-city story and edit it without triggering a second publication event.
 
+Implemented locally on 2026-09-29. The editor supports curated places, ordered
+anchored sections, sanitized intake photos, per-item alt text/captions, unlisted
+YouTube embeds, private preview, and draft/published/unpublished transitions.
+Database tests enforce visitor visibility and first-publication idempotency; the
+browser test exercises a GPS-bearing photo through publish, unpublish, and
+republish.
+
 ### Phase 4: visitor map and journal
 
 - Build the authenticated home page around the place map and exactly one latest

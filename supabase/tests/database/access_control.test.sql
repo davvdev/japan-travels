@@ -4,9 +4,9 @@ select plan(20);
 
 insert into auth.users (id, email)
 values
-  ('10000000-0000-0000-0000-000000000001', 'admin@example.test'),
-  ('20000000-0000-0000-0000-000000000002', 'visitor@example.test'),
-  ('30000000-0000-0000-0000-000000000003', 'revoked@example.test');
+  ('10000000-0000-0000-0000-000000000001', 'access-admin@example.test'),
+  ('20000000-0000-0000-0000-000000000002', 'access-visitor@example.test'),
+  ('30000000-0000-0000-0000-000000000003', 'access-revoked@example.test');
 
 update public.profiles
 set role = 'admin'
@@ -18,7 +18,7 @@ where id = '30000000-0000-0000-0000-000000000003';
 
 insert into public.invitations (email, auth_user_id, status, invited_by)
 values (
-  'visitor@example.test',
+  'access-visitor@example.test',
   '20000000-0000-0000-0000-000000000002',
   'accepted',
   '10000000-0000-0000-0000-000000000001'
@@ -132,27 +132,51 @@ select is(
 set local request.jwt.claim.sub = '10000000-0000-0000-0000-000000000001';
 
 select is(
-  (select count(*) from public.profiles),
+  (
+    select count(*)
+    from public.profiles
+    where id in (
+      '10000000-0000-0000-0000-000000000001',
+      '20000000-0000-0000-0000-000000000002',
+      '30000000-0000-0000-0000-000000000003'
+    )
+  ),
   3::bigint,
-  'the administrator can read all profiles'
+  'the administrator can read all test profiles'
 );
 
 select is(
-  (select count(*) from public.invitations),
+  (
+    select count(*)
+    from public.invitations
+    where email = 'access-visitor@example.test'
+  ),
   1::bigint,
-  'the administrator can read invitations'
+  'the administrator can read the test invitation'
 );
 
 select is(
-  (select count(*) from public.subscriptions),
+  (
+    select count(*)
+    from public.subscriptions
+    where user_id in (
+      '10000000-0000-0000-0000-000000000001',
+      '20000000-0000-0000-0000-000000000002',
+      '30000000-0000-0000-0000-000000000003'
+    )
+  ),
   3::bigint,
-  'the administrator can read all subscription states'
+  'the administrator can read all test subscription states'
 );
 
 select is(
-  (select count(*) from public.media_ingests),
+  (
+    select count(*)
+    from public.media_ingests
+    where id = '40000000-0000-0000-0000-000000000004'
+  ),
   1::bigint,
-  'the administrator can review temporary media metadata'
+  'the administrator can review the test temporary media metadata'
 );
 
 select is(

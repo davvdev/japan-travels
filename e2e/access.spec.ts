@@ -114,6 +114,58 @@ async function acceptInvite(
   return { context, page };
 }
 
+async function cleanupPublishingFixtures() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('The browser test needs local Supabase configuration.');
+  }
+
+  const admin = createClient<Database>(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: testPosts } = await admin
+    .from('posts')
+    .select('id')
+    .like('title', 'A Browser-Test Day in Nara %');
+
+  if (testPosts && testPosts.length > 0) {
+    await admin
+      .from('posts')
+      .delete()
+      .in(
+        'id',
+        testPosts.map((post) => post.id),
+      );
+  }
+
+  const { data: testPhotos } = await admin
+    .from('media_ingests')
+    .select(
+      'id, original_storage_path, display_storage_path, thumbnail_storage_path',
+    )
+    .like('original_filename', 'nara-day-trip-%.jpg');
+
+  for (const photo of testPhotos ?? []) {
+    await admin.storage
+      .from('media-originals')
+      .remove([photo.original_storage_path]);
+    const derivativePaths = [
+      photo.display_storage_path,
+      photo.thumbnail_storage_path,
+    ].filter((path): path is string => Boolean(path));
+
+    if (derivativePaths.length > 0) {
+      await admin.storage.from('media-display').remove(derivativePaths);
+    }
+
+    await admin.from('media_ingests').delete().eq('id', photo.id);
+  }
+
+  await admin.from('places').delete().like('name', 'Nara Browser Test %');
+}
+
 async function verifyPhotoIntake(
   page: Awaited<ReturnType<typeof acceptInvite>>['page'],
 ) {
@@ -220,12 +272,145 @@ async function verifyPhotoIntake(
   expect(metadata.xmp).toBeUndefined();
   expect(await exifr.gps(display).catch(() => undefined)).toBeUndefined();
 
-  await mediaCard.getByRole('button', { name: 'Remove' }).click();
+  return { filename, ingestId: job.id };
+}
+
+async function verifyPublishing(
+  page: Awaited<ReturnType<typeof acceptInvite>>['page'],
+  photo: Awaited<ReturnType<typeof verifyPhotoIntake>>,
+) {
+  const unique = Date.now();
+  const placeName = `Nara Browser Test ${unique}`;
+  const storyTitle = `A Browser-Test Day in Nara ${unique}`;
+  const sectionHeading = `Nara Morning ${unique}`;
+
+  await page.goto('/admin/places');
+  const createPlace = page.locator('.place-create-panel');
+  await createPlace.getByLabel('Place name').fill(placeName);
+  await createPlace.getByLabel('Region / prefecture').fill('Nara Prefecture');
+  await createPlace.getByRole('button', { name: 'Create place' }).click();
+  await expect(
+    page.getByText('The curated place is ready to use in story sections.'),
+  ).toBeVisible();
+
+  await page.goto('/admin/posts/new');
+  await page.getByLabel('Story title').fill(storyTitle);
+  await page.getByRole('button', { name: 'Create draft' }).click();
+  await expect(page.getByRole('heading', { name: storyTitle })).toBeVisible();
+
+  const addSection = page.locator('.add-section-panel');
+  await addSection.getByLabel('Heading', { exact: true }).fill(sectionHeading);
+  await addSection.getByLabel('Curated place').selectOption({
+    label: `${placeName} · Nara Prefecture · JP`,
+  });
+  await addSection
+    .getByLabel('Written notes optional')
+    .fill('Deer, temple paths, and a quiet start to the day.');
+  await addSection.getByRole('button', { name: 'Add section' }).click();
+  await expect(page.getByText('The story section was created.')).toBeVisible();
+
+  const intakePhoto = page
+    .locator('.intake-photo-card')
+    .filter({ hasText: photo.filename });
+  await expect(intakePhoto).toBeVisible();
+  await intakePhoto
+    .getByLabel('Alt text')
+    .fill('A pastel test photograph representing a morning in Nara.');
+  await intakePhoto
+    .getByLabel('Caption optional')
+    .fill('A browser-test caption.');
+  await intakePhoto.getByRole('button', { name: 'Attach photo' }).click();
+  await expect(
+    page.getByText(
+      'The photo was attached and its temporary precise GPS was removed.',
+    ),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: 'Preview story' }).click();
+  await expect(page.getByText('Administrator preview')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: sectionHeading }),
+  ).toBeVisible();
+  await expect(page.getByText('A browser-test caption.')).toBeVisible();
+  await page.getByRole('link', { name: 'Back to editor' }).click();
+
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await expect(
+    page.getByText(
+      'The story is published. Its one-time publication event was created.',
+    ),
+  ).toBeVisible();
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('The browser test needs local Supabase configuration.');
+  }
+
+  const admin = createClient<Database>(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: story, error: storyError } = await admin
+    .from('posts')
+    .select('id, state')
+    .eq('title', storyTitle)
+    .single();
+
+  expect(storyError).toBeNull();
+  expect(story?.state).toBe('published');
+
+  const { data: consumedPhoto, error: consumedPhotoError } = await admin
+    .from('media_ingests')
+    .select('attached_media_id, consumed_at, exact_latitude, exact_longitude')
+    .eq('id', photo.ingestId)
+    .single();
+
+  expect(consumedPhotoError).toBeNull();
+  expect(consumedPhoto?.attached_media_id).toBeTruthy();
+  expect(consumedPhoto?.consumed_at).toBeTruthy();
+  expect(consumedPhoto?.exact_latitude).toBeNull();
+  expect(consumedPhoto?.exact_longitude).toBeNull();
+
+  await page.getByRole('button', { name: 'Unpublish' }).click();
+  await page.getByRole('button', { name: 'Publish again' }).click();
+  await expect(
+    page.getByText(
+      'The story is published again. No second publication event was created.',
+    ),
+  ).toBeVisible();
+
+  const { count: eventCount, error: eventError } = await admin
+    .from('publication_events')
+    .select('id', { count: 'exact', head: true })
+    .eq('post_id', story!.id);
+
+  expect(eventError).toBeNull();
+  expect(eventCount).toBe(1);
+
+  await page.getByRole('button', { name: 'Unpublish' }).click();
+  const attachedMedia = page.locator('.attached-media-card');
+  await attachedMedia
+    .getByRole('button', { name: 'Remove from story' })
+    .click();
+  await expect(
+    page.getByText('The media item was removed from the story.'),
+  ).toBeVisible();
+
+  await page.goto('/admin/media');
+  const returnedPhoto = page.locator('.media-card').filter({
+    hasText: photo.filename,
+  });
+  await expect(returnedPhoto).toBeVisible();
+  await returnedPhoto.getByRole('button', { name: 'Remove' }).click();
   await expect(
     page.getByText(
       'The intake record and all of its private files were removed.',
     ),
   ).toBeVisible();
+
+  await admin.from('posts').delete().eq('id', story!.id);
+  await admin.from('places').delete().eq('name', placeName);
 }
 
 test('admin can invite and revoke a visitor without granting admin access', async ({
@@ -244,7 +429,9 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
 
   await expect(admin.page.getByRole('link', { name: 'Admin' })).toBeVisible();
   await admin.page.getByRole('link', { name: 'Admin' }).click();
-  await verifyPhotoIntake(admin.page);
+  await cleanupPublishingFixtures();
+  const photo = await verifyPhotoIntake(admin.page);
+  await verifyPublishing(admin.page, photo);
   await admin.page.goto('/admin');
   await admin.page.getByRole('link', { name: 'Invitations' }).click();
   await admin.page.getByLabel('Email address').fill(visitorEmail);

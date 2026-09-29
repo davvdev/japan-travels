@@ -43,6 +43,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
     .select(
       'id, original_filename, state, created_at, captured_local_at, exact_latitude, exact_longitude, suggested_city, suggested_region, suggested_country_code, suggestion_source, width, height, last_error_message',
     )
+    .is('attached_media_id', null)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -66,6 +67,8 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
         </div>
         <nav aria-label="Administrator navigation">
           <Link href="/admin">Admin home</Link>
+          <Link href="/admin/posts">Stories</Link>
+          <Link href="/admin/places">Places</Link>
           <Link href="/">View journal</Link>
         </nav>
       </header>
@@ -90,7 +93,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
             <p className="eyebrow">Processing ledger</p>
             <h2 id="intake-heading">Private intake items</h2>
           </div>
-          <p>{jobs.length} total</p>
+          <p>{jobs.length} unattached</p>
         </div>
 
         {jobs.length === 0 ? (

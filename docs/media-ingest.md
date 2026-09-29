@@ -43,8 +43,10 @@ metadata, and images whose location services were disabled.
 
 The private `media_ingests` record temporarily retains exact coordinates for
 administrator review. Visitors cannot query that table or either storage
-bucket. Phase 3 confirmation will convert an intake item into durable media and
-place records, then remove or reduce that precise temporary location data.
+bucket. Phase 3 attachment creates a durable photo asset pointing at the
+sanitized derivatives, records the story section assignment, and clears the
+temporary exact coordinates atomically. Removing that photo from an unpublished
+story returns it to intake without restoring the discarded GPS.
 The review interface reports whether GPS was found separately from whether the
 current catalog could match a city, without displaying the coordinates.
 
@@ -55,8 +57,9 @@ current catalog could match a city, without displaying the coordinates.
 - Partial derivatives are removed before a failed job is recorded.
 - Cleanup failure leaves verified derivatives and the original in a
   `cleanup_pending` state; retry performs cleanup without reprocessing.
-- Removing an intake item deletes its temporary original, both derivatives,
-  and its database record.
+- Removing an unattached intake item deletes its temporary original, both
+  derivatives, and its database record. An attached item must first be removed
+  from its unpublished story so the site cannot leave a broken photo record.
 
 ## Dependency note
 

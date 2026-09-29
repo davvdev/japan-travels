@@ -25,6 +25,16 @@ export default async function AdminPage() {
       </header>
 
       <section className="admin-grid" aria-label="Administrator tools">
+        <Link className="admin-card" href="/admin/posts">
+          <span>Phase 3</span>
+          <h2>Stories</h2>
+          <p>Create place-based sections, preview drafts, and publish once.</p>
+        </Link>
+        <Link className="admin-card" href="/admin/places">
+          <span>Geography</span>
+          <h2>Places</h2>
+          <p>Curate the city-level destinations used by stories and the map.</p>
+        </Link>
         <Link className="admin-card" href="/admin/invitations">
           <span>Access</span>
           <h2>Invitations</h2>

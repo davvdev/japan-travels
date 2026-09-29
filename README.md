@@ -6,16 +6,20 @@ The site will combine a location-based map with a chronological journal. Posts m
 
 ## Status
 
-Phase 2 complete: private photo intake, metadata extraction, safe image
-derivatives, city suggestions, and real Android GPS/no-GPS validation. Phase
-1's local identity, invitation, and privacy boundary remains enforced. Phase 3
-is ready to begin.
+Phase 3 complete locally: the sole administrator can curate city-level places,
+build ordered multi-place stories from sanitized intake photos, add unlisted
+YouTube videos, preview privately, publish, edit, unpublish, and republish.
+Attaching a photo clears its temporary precise GPS, and a story creates exactly
+one first-publication event even after later edits or republishes. Phase 1's
+invitation boundary and Phase 2's private photo pipeline remain enforced.
 
 The current interface is a design study using a pastel, minimalist Japanese-inspired system. It is intentionally easy to revise once real travel photography and content are available.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
 The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded
 in [the photo intake notes](docs/media-ingest.md).
+The Phase 3 authoring workflow and publication invariants are recorded in
+[the publishing notes](docs/publishing.md).
 
 ## Local development
 
