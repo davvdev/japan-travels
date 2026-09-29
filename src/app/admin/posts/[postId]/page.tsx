@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import {
   addVideoAction,
   attachPhotoAction,
+  createDetectedSectionAction,
   moveMediaAction,
   moveSectionAction,
   publishPostAction,
@@ -15,6 +16,7 @@ import {
   updateMediaAction,
   updatePostAction,
 } from '@/app/admin/posts/actions';
+import { SectionLocationPicker } from '@/components/section-location-picker';
 import { requireAdmin } from '@/lib/auth/dal';
 import { getPostEditorDTO, type AvailablePhoto } from '@/lib/content/admin-dal';
 import { contentIdSchema } from '@/lib/content/schemas';
@@ -30,11 +32,14 @@ const resultMessages: Record<string, string> = {
   'draft-created': 'The private draft is ready to build.',
   'duplicate-anchor': 'Each section needs a unique link within this story.',
   'duplicate-slug': 'That story URL is already in use.',
+  'detected-section-created':
+    'A section was created from the photo’s city suggestion.',
   failed: 'That change could not be saved. Try again.',
   'invalid-media': 'The photo or video details were invalid.',
   'invalid-photo': 'Choose a section and valid photo details.',
   'invalid-post': 'Check the title, URL, summary, and trip dates.',
-  'invalid-section': 'Check the section heading, link, body, and place.',
+  'invalid-location': 'Choose a valid city search result.',
+  'invalid-section': 'Check the section heading, direct link, and notes.',
   'invalid-video': 'Enter a supported YouTube URL or 11-character video ID.',
   'media-moved': 'The media order was updated.',
   'media-removed': 'The media item was removed from the story.',
@@ -54,6 +59,10 @@ const resultMessages: Record<string, string> = {
   'published-first':
     'The story is published. Its one-time publication event was created.',
   'section-created': 'The story section was created.',
+  'section-location-cleared': 'The section location was removed.',
+  'section-location-exists':
+    'This story already has a section for that detected city.',
+  'section-location-saved': 'The city was added to this story section.',
   'section-moved': 'The section order was updated.',
   'section-removed':
     'The section was removed. Its photos returned to private intake.',
@@ -67,6 +76,7 @@ const resultMessages: Record<string, string> = {
 
 const successResults = new Set([
   'draft-created',
+  'detected-section-created',
   'media-moved',
   'media-removed',
   'media-saved',
@@ -75,6 +85,8 @@ const successResults = new Set([
   'published-again',
   'published-first',
   'section-created',
+  'section-location-cleared',
+  'section-location-saved',
   'section-moved',
   'section-removed',
   'section-saved',
@@ -99,18 +111,6 @@ function groupAvailablePhotos(photos: AvailablePhoto[]) {
   }
 
   return [...groups.values()];
-}
-
-function suggestedPlaceHref(photo: AvailablePhoto) {
-  const query = new URLSearchParams();
-
-  if (photo.suggestedCity) query.set('name', photo.suggestedCity);
-  if (photo.suggestedRegion) query.set('region', photo.suggestedRegion);
-  if (photo.suggestedCountryCode) {
-    query.set('country', photo.suggestedCountryCode);
-  }
-
-  return `/admin/places?${query.toString()}`;
 }
 
 function formatCaptured(value: string | null) {
@@ -156,12 +156,11 @@ export default async function PostEditorPage({
           </div>
           <h1>{editor.post.title}</h1>
           <p>
-            Build ordered, place-linked sections from sanitized intake photos.
+            Build ordered, city-linked sections from sanitized intake photos.
           </p>
         </div>
         <nav aria-label="Administrator navigation">
           <Link href="/admin/posts">All stories</Link>
-          <Link href="/admin/places">Places</Link>
           <Link href={`/admin/posts/${editor.post.id}/preview`}>Preview</Link>
         </nav>
       </header>
@@ -292,14 +291,14 @@ export default async function PostEditorPage({
             <h2 id="sections-heading">Story sections</h2>
           </div>
           <p>
-            Each city gets its own anchored section, so future place pages can
+            Each city gets its own anchored section, so future city pages can
             link directly here.
           </p>
         </div>
 
         {editor.sections.length === 0 ? (
           <p className="empty-state">
-            Add the first section below. A place is optional until you have
+            Add the first section below. Its city is optional until you have
             confirmed the metadata suggestion.
           </p>
         ) : (
@@ -313,7 +312,7 @@ export default async function PostEditorPage({
                     <p>
                       {section.place
                         ? `${section.place.name}${section.place.region ? ` · ${section.place.region}` : ''}`
-                        : 'No curated place yet'}
+                        : 'No city selected yet'}
                     </p>
                   </div>
                   <div className="order-actions" aria-label="Section order">
@@ -387,23 +386,6 @@ export default async function PostEditorPage({
                     />
                   </label>
                   <label className="editor-form__wide">
-                    Curated place
-                    <select
-                      name="placeId"
-                      defaultValue={section.place_id ?? ''}
-                    >
-                      <option value="">No place assigned</option>
-                      {editor.places.map((place) => (
-                        <option value={place.id} key={place.id}>
-                          {place.name}
-                          {place.region ? ` · ${place.region}` : ''} ·{' '}
-                          {place.country_code}
-                          {place.active ? '' : ' (inactive)'}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="editor-form__wide">
                     Written notes <small>optional</small>
                     <textarea
                       name="body"
@@ -417,6 +399,22 @@ export default async function PostEditorPage({
                     Save section
                   </button>
                 </form>
+
+                <SectionLocationPicker
+                  postId={editor.post.id}
+                  sectionId={section.id}
+                  currentLocation={
+                    section.place
+                      ? [
+                          section.place.name,
+                          section.place.region,
+                          section.place.country_code,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')
+                      : null
+                  }
+                />
 
                 <div className="section-danger-row">
                   <span>
@@ -692,19 +690,6 @@ export default async function PostEditorPage({
               />
             </label>
             <label className="editor-form__wide">
-              Curated place
-              <select name="placeId" defaultValue="">
-                <option value="">No place assigned</option>
-                {editor.places.map((place) => (
-                  <option value={place.id} key={place.id}>
-                    {place.name}
-                    {place.region ? ` · ${place.region}` : ''} ·{' '}
-                    {place.country_code}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="editor-form__wide">
               Written notes <small>optional</small>
               <textarea name="body" rows={6} maxLength={50000} />
             </label>
@@ -712,7 +697,7 @@ export default async function PostEditorPage({
               <button className="primary-button" type="submit">
                 Add section
               </button>
-              <Link href="/admin/places">Manage curated places</Link>
+              <span>Add or change its city immediately after creating it.</span>
             </div>
           </form>
         </details>
@@ -750,11 +735,23 @@ export default async function PostEditorPage({
                     <h3>{group.label}</h3>
                   </div>
                   {group.photos[0]?.suggestedCity ? (
-                    <Link href={suggestedPlaceHref(group.photos[0])}>
-                      Confirm as curated place
-                    </Link>
+                    <form action={createDetectedSectionAction}>
+                      <input
+                        type="hidden"
+                        name="postId"
+                        value={editor.post.id}
+                      />
+                      <input
+                        type="hidden"
+                        name="ingestId"
+                        value={group.photos[0].id}
+                      />
+                      <button className="text-button" type="submit">
+                        Start a {group.photos[0].suggestedCity} section
+                      </button>
+                    </form>
                   ) : (
-                    <Link href="/admin/media">Review location</Link>
+                    <span>Create a section, then search for its city</span>
                   )}
                 </header>
                 <div className="intake-photo-grid">

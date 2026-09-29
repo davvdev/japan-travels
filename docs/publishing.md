@@ -8,19 +8,27 @@ Phase 4.
 
 - A `post` is the chronological story and has a unique stable URL slug.
 - Each post has ordered `post_sections` with stable anchors. A section can link
-  to one curated city- or municipality-level `place`.
+  to one internal city- or municipality-level `place`.
 - A section has ordered `media` entries. Photos use private sanitized Phase 2
   derivatives; videos store a provider plus external ID and currently support
   unlisted YouTube.
 - Captions are optional. Alt text may be drafted later but is required for every
   photo and video before publication.
-- Place identity is unique by country, case-insensitive name, and
-  case-insensitive region. Place and post slugs are also unique.
+- Location identity is unique by country, case-insensitive name, and
+  case-insensitive region. Location and post slugs are also unique.
 
 The editor groups unattached intake photos by the administrator-reviewed city
-suggestion and capture order. Metadata only proposes a grouping: the
-administrator creates or selects the durable place, chooses the target section,
-and explicitly attaches each photo.
+suggestion and capture order. A suggestion can create a city-linked section in
+one click. If metadata is absent or wrong, each section has an inline city
+search. Choosing either option creates or reuses the internal location record;
+there is no separate Places administration workflow. The administrator still
+chooses the target section and explicitly attaches each photo.
+
+The bundled catalog makes common Japanese cities searchable offline. Setting
+`MAPBOX_SECRET_TOKEN` enables worldwide city search on the server. Search is
+submitted explicitly instead of querying on every keystroke, and provider
+requests use permanent geocoding because the selected city and representative
+coordinates are retained for future map pages.
 
 ## Photo privacy transition
 
@@ -66,6 +74,6 @@ additions can still be edited without producing another publication event.
 
 `npm run test:db` covers row-level visibility, mutation permissions, GPS
 removal, intake release, and publication-event idempotency. The Chromium flow
-uploads a GPS-bearing image, creates a place and multi-part story structure,
-attaches and previews the image, publishes, unpublishes, republishes, and checks
-that exactly one event exists.
+uploads a GPS-bearing image, creates a section from its detected city, exercises
+the inline fallback search, attaches and previews the image, publishes,
+unpublishes, republishes, and checks that exactly one event exists.

@@ -39,27 +39,28 @@ export const updatePostSchema = z
     { message: 'Choose a valid start and end date.' },
   );
 
-export const placeSchema = z.object({
-  placeId: z.union([contentIdSchema, z.literal('')]),
-  name: z.string().trim().min(1).max(100),
-  slug: slugSchema,
-  countryCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z]{2}$/),
-  region: z.string().trim().max(100),
-  summary: z.string().trim().max(1000),
-  active: z.boolean(),
-});
-
 export const sectionSchema = z.object({
   sectionId: z.union([contentIdSchema, z.literal('')]),
   postId: contentIdSchema,
   heading: z.string().trim().min(1).max(160),
   anchor: slugSchema,
   body: z.string().trim().max(50_000),
-  placeId: z.union([contentIdSchema, z.literal('')]),
+});
+
+export const locationSelectionSchema = z.object({
+  postId: contentIdSchema,
+  sectionId: contentIdSchema,
+  providerId: z.string().trim().min(1).max(250),
+  source: z.enum(['local_catalog', 'mapbox']),
+  name: z.string().trim().min(1).max(100),
+  region: z.string().trim().max(100),
+  countryCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/),
+  latitude: z.coerce.number().min(-90).max(90),
+  longitude: z.coerce.number().min(-180).max(180),
 });
 
 export const mediaDetailsSchema = z.object({

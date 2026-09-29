@@ -68,7 +68,6 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
         <nav aria-label="Administrator navigation">
           <Link href="/admin">Admin home</Link>
           <Link href="/admin/posts">Stories</Link>
-          <Link href="/admin/places">Places</Link>
           <Link href="/">View journal</Link>
         </nav>
       </header>

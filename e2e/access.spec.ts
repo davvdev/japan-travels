@@ -162,8 +162,6 @@ async function cleanupPublishingFixtures() {
 
     await admin.from('media_ingests').delete().eq('id', photo.id);
   }
-
-  await admin.from('places').delete().like('name', 'Nara Browser Test %');
 }
 
 async function verifyPhotoIntake(
@@ -172,8 +170,8 @@ async function verifyPhotoIntake(
   const filename = `nara-day-trip-${Date.now()}.jpg`;
   const photo = await sharp({
     create: {
-      width: 1200,
-      height: 800,
+      width: 800,
+      height: 1600,
       channels: 3,
       background: { r: 230, g: 184, b: 193 },
     },
@@ -280,34 +278,47 @@ async function verifyPublishing(
   photo: Awaited<ReturnType<typeof verifyPhotoIntake>>,
 ) {
   const unique = Date.now();
-  const placeName = `Nara Browser Test ${unique}`;
   const storyTitle = `A Browser-Test Day in Nara ${unique}`;
   const sectionHeading = `Nara Morning ${unique}`;
-
-  await page.goto('/admin/places');
-  const createPlace = page.locator('.place-create-panel');
-  await createPlace.getByLabel('Place name').fill(placeName);
-  await createPlace.getByLabel('Region / prefecture').fill('Nara Prefecture');
-  await createPlace.getByRole('button', { name: 'Create place' }).click();
-  await expect(
-    page.getByText('The curated place is ready to use in story sections.'),
-  ).toBeVisible();
 
   await page.goto('/admin/posts/new');
   await page.getByLabel('Story title').fill(storyTitle);
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page.getByRole('heading', { name: storyTitle })).toBeVisible();
 
-  const addSection = page.locator('.add-section-panel');
-  await addSection.getByLabel('Heading', { exact: true }).fill(sectionHeading);
-  await addSection.getByLabel('Curated place').selectOption({
-    label: `${placeName} · Nara Prefecture · JP`,
-  });
-  await addSection
+  const suggestedGroup = page
+    .locator('.intake-group')
+    .filter({ hasText: photo.filename });
+  await suggestedGroup
+    .getByRole('button', { name: 'Start a Nara section' })
+    .click();
+  await expect(
+    page.getByText('A section was created from the photo’s city suggestion.'),
+  ).toBeVisible();
+
+  const sectionEditor = page.locator('.story-section-editor').first();
+  await sectionEditor
+    .getByLabel('Heading', { exact: true })
+    .fill(sectionHeading);
+  await sectionEditor
     .getByLabel('Written notes optional')
     .fill('Deer, temple paths, and a quiet start to the day.');
-  await addSection.getByRole('button', { name: 'Add section' }).click();
-  await expect(page.getByText('The story section was created.')).toBeVisible();
+  await sectionEditor.getByRole('button', { name: 'Save section' }).click();
+  await expect(page.getByText('The story section was saved.')).toBeVisible();
+
+  const locationPicker = page.locator('.section-location-picker').first();
+  await locationPicker.getByRole('button', { name: 'Remove' }).click();
+  await expect(
+    page.getByText('The section location was removed.'),
+  ).toBeVisible();
+  await locationPicker.getByLabel('Search any city').fill('Nara');
+  await locationPicker.getByRole('button', { name: 'Search' }).click();
+  await locationPicker
+    .getByRole('button', { name: /Nara, Nara, Japan/ })
+    .click();
+  await expect(
+    page.getByText('The city was added to this story section.'),
+  ).toBeVisible();
 
   const intakePhoto = page
     .locator('.intake-photo-card')
@@ -332,6 +343,14 @@ async function verifyPublishing(
     page.getByRole('heading', { name: sectionHeading }),
   ).toBeVisible();
   await expect(page.getByText('A browser-test caption.')).toBeVisible();
+  const previewPhoto = page.locator('.story-preview__figure--photo img');
+  const [photoBox, viewport] = await Promise.all([
+    previewPhoto.boundingBox(),
+    Promise.resolve(page.viewportSize()),
+  ]);
+  expect(photoBox).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(photoBox!.height).toBeLessThanOrEqual(viewport!.height * 0.8);
   await page.getByRole('link', { name: 'Back to editor' }).click();
 
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
@@ -410,7 +429,6 @@ async function verifyPublishing(
   ).toBeVisible();
 
   await admin.from('posts').delete().eq('id', story!.id);
-  await admin.from('places').delete().eq('name', placeName);
 }
 
 test('admin can invite and revoke a visitor without granting admin access', async ({

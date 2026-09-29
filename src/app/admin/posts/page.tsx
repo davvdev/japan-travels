@@ -24,7 +24,6 @@ export default async function PostsPage() {
         </div>
         <nav aria-label="Administrator navigation">
           <Link href="/admin">Admin home</Link>
-          <Link href="/admin/places">Places</Link>
           <Link className="nav-action" href="/admin/posts/new">
             New story
           </Link>

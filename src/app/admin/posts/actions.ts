@@ -6,11 +6,13 @@ import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/dal';
 import {
   addYouTubeVideo,
+  assignSectionLocation,
   attachPhoto,
+  clearSectionLocation,
   ContentAdminError,
-  createPlace,
   createPost,
   createSection,
+  createSectionFromDetectedLocation,
   moveMedia,
   moveSection,
   publishPost,
@@ -18,7 +20,6 @@ import {
   removeSection,
   unpublishPost,
   updateMediaDetails,
-  updatePlace,
   updatePost,
   updateSection,
 } from '@/lib/content/admin-dal';
@@ -28,8 +29,8 @@ import {
   contentIdSchema,
   createPostSchema,
   directionSchema,
+  locationSelectionSchema,
   mediaDetailsSchema,
-  placeSchema,
   sectionSchema,
   updatePostSchema,
 } from '@/lib/content/schemas';
@@ -69,11 +70,6 @@ function refreshPost(postId: string) {
 function postRedirect(postId: string, result: string): never {
   refreshPost(postId);
   redirect(`/admin/posts/${postId}?result=${result}`);
-}
-
-function placesRedirect(result: string): never {
-  revalidatePath('/admin/places');
-  redirect(`/admin/places?result=${result}`);
 }
 
 export async function createPostAction(formData: FormData) {
@@ -141,52 +137,6 @@ export async function updatePostAction(formData: FormData) {
   postRedirect(parsed.data.postId, 'post-saved');
 }
 
-export async function savePlaceAction(formData: FormData) {
-  const administrator = await requireAdmin();
-  const name = String(formData.get('name') ?? '');
-  const parsed = placeSchema.safeParse({
-    placeId: formData.get('placeId'),
-    name,
-    slug: slugify(String(formData.get('slug') ?? '') || name),
-    countryCode: formData.get('countryCode'),
-    region: formData.get('region'),
-    summary: formData.get('summary'),
-    active: formData.get('active') === 'on',
-  });
-
-  if (!parsed.success) {
-    placesRedirect('invalid-place');
-  }
-
-  try {
-    if (parsed.data.placeId) {
-      await updatePlace({
-        placeId: parsed.data.placeId,
-        name: parsed.data.name,
-        slug: parsed.data.slug,
-        countryCode: parsed.data.countryCode,
-        region: parsed.data.region,
-        summary: parsed.data.summary,
-        active: parsed.data.active,
-      });
-    } else {
-      await createPlace({
-        actorId: administrator.id,
-        name: parsed.data.name,
-        slug: parsed.data.slug,
-        countryCode: parsed.data.countryCode,
-        region: parsed.data.region,
-        summary: parsed.data.summary,
-        active: parsed.data.active,
-      });
-    }
-  } catch (error) {
-    placesRedirect(resultFromError(error));
-  }
-
-  placesRedirect(parsed.data.placeId ? 'place-saved' : 'place-created');
-}
-
 export async function saveSectionAction(formData: FormData) {
   await requireAdmin();
   const heading = String(formData.get('heading') ?? '');
@@ -196,7 +146,6 @@ export async function saveSectionAction(formData: FormData) {
     heading,
     anchor: slugify(String(formData.get('anchor') ?? '') || heading),
     body: formData.get('body'),
-    placeId: formData.get('placeId'),
   });
 
   if (!parsed.success) {
@@ -217,7 +166,6 @@ export async function saveSectionAction(formData: FormData) {
         heading: parsed.data.heading,
         anchor: parsed.data.anchor,
         body: parsed.data.body,
-        placeId: parsed.data.placeId || null,
       });
     } else {
       await createSection({
@@ -225,7 +173,7 @@ export async function saveSectionAction(formData: FormData) {
         heading: parsed.data.heading,
         anchor: parsed.data.anchor,
         body: parsed.data.body,
-        placeId: parsed.data.placeId || null,
+        placeId: null,
       });
     }
   } catch (error) {
@@ -236,6 +184,88 @@ export async function saveSectionAction(formData: FormData) {
     parsed.data.postId,
     parsed.data.sectionId ? 'section-saved' : 'section-created',
   );
+}
+
+export async function assignSectionLocationAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const parsed = locationSelectionSchema.safeParse({
+    postId: formData.get('postId'),
+    sectionId: formData.get('sectionId'),
+    providerId: formData.get('providerId'),
+    source: formData.get('source'),
+    name: formData.get('name'),
+    region: formData.get('region'),
+    countryCode: formData.get('countryCode'),
+    latitude: formData.get('latitude'),
+    longitude: formData.get('longitude'),
+  });
+
+  if (!parsed.success) {
+    const postId = contentIdSchema.safeParse(formData.get('postId'));
+    if (postId.success) postRedirect(postId.data, 'invalid-location');
+    redirect('/admin/posts?result=invalid-location');
+  }
+
+  try {
+    await assignSectionLocation({
+      actorId: administrator.id,
+      postId: parsed.data.postId,
+      sectionId: parsed.data.sectionId,
+      location: {
+        ...parsed.data,
+        label: [parsed.data.name, parsed.data.region, parsed.data.countryCode]
+          .filter(Boolean)
+          .join(', '),
+      },
+    });
+  } catch (error) {
+    postRedirect(parsed.data.postId, resultFromError(error));
+  }
+
+  postRedirect(parsed.data.postId, 'section-location-saved');
+}
+
+export async function clearSectionLocationAction(formData: FormData) {
+  await requireAdmin();
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  const sectionId = contentIdSchema.safeParse(formData.get('sectionId'));
+
+  if (!postId.success || !sectionId.success) {
+    redirect('/admin/posts?result=invalid-location');
+  }
+
+  try {
+    await clearSectionLocation({
+      postId: postId.data,
+      sectionId: sectionId.data,
+    });
+  } catch (error) {
+    postRedirect(postId.data, resultFromError(error));
+  }
+
+  postRedirect(postId.data, 'section-location-cleared');
+}
+
+export async function createDetectedSectionAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  const ingestId = contentIdSchema.safeParse(formData.get('ingestId'));
+
+  if (!postId.success || !ingestId.success) {
+    redirect('/admin/posts?result=invalid-location');
+  }
+
+  try {
+    await createSectionFromDetectedLocation({
+      actorId: administrator.id,
+      postId: postId.data,
+      ingestId: ingestId.data,
+    });
+  } catch (error) {
+    postRedirect(postId.data, resultFromError(error));
+  }
+
+  postRedirect(postId.data, 'detected-section-created');
 }
 
 export async function moveSectionAction(formData: FormData) {

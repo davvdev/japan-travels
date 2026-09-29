@@ -2,6 +2,8 @@ import 'server-only';
 
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import type { Tables } from '@/lib/supabase/database.types';
+import { japanCityCatalog } from '@/lib/geocoding/japan-city-catalog';
+import type { LocationSearchResult } from '@/lib/geocoding/location-search';
 
 import { slugify } from './slug';
 import type { YouTubeReference } from './youtube';
@@ -30,18 +32,6 @@ export type AdminPostSummary = Pick<
   | 'trip_start'
   | 'trip_end'
   | 'first_published_at'
-  | 'updated_at'
->;
-
-export type AdminPlace = Pick<
-  PlaceRow,
-  | 'id'
-  | 'name'
-  | 'slug'
-  | 'country_code'
-  | 'region'
-  | 'summary'
-  | 'active'
   | 'updated_at'
 >;
 
@@ -81,7 +71,6 @@ export type AvailablePhoto = {
 export type AdminPostEditor = {
   post: AdminPostSummary;
   sections: EditorSection[];
-  places: AdminPlace[];
   availablePhotos: AvailablePhoto[];
   publicationEventCreatedAt: string | null;
 };
@@ -101,20 +90,6 @@ export async function listAdminPosts(): Promise<AdminPostSummary[]> {
 
   if (error) {
     fail('posts-read-failed', 'The story list could not be loaded.');
-  }
-
-  return data;
-}
-
-export async function listAdminPlaces(): Promise<AdminPlace[]> {
-  const admin = createAdminSupabaseClient();
-  const { data, error } = await admin
-    .from('places')
-    .select('id, name, slug, country_code, region, summary, active, updated_at')
-    .order('name');
-
-  if (error) {
-    fail('places-read-failed', 'The place list could not be loaded.');
   }
 
   return data;
@@ -236,70 +211,124 @@ export async function updatePost(input: {
   }
 }
 
-export async function createPlace(input: {
-  actorId: string;
-  name: string;
-  slug: string;
-  countryCode: string;
-  region: string;
-  summary: string;
-  active: boolean;
-}) {
+type StoredLocationInput = Pick<
+  LocationSearchResult,
+  'name' | 'region' | 'countryCode'
+> & {
+  latitude: number | null;
+  longitude: number | null;
+};
+
+async function allocatePlaceSlug(value: string, countryCode: string) {
   const admin = createAdminSupabaseClient();
-  const { error } = await admin.from('places').insert({
-    name: input.name,
-    slug: input.slug,
-    country_code: input.countryCode,
-    region: input.region || null,
-    summary: input.summary || null,
-    active: input.active,
-    created_by: input.actorId,
-  });
+  const base = slugify(value) || `${countryCode.toLowerCase()}-location`;
 
-  if (error?.code === '23505') {
-    fail(
-      'duplicate-place',
-      'A place with that URL or city/region identity already exists.',
-    );
+  for (let suffix = 1; suffix <= 100; suffix += 1) {
+    const candidate = suffix === 1 ? base : `${base}-${suffix}`;
+    const { data, error } = await admin
+      .from('places')
+      .select('id')
+      .eq('slug', candidate)
+      .maybeSingle();
+
+    if (error) {
+      fail('place-check-failed', 'The city could not be checked.');
+    }
+
+    if (!data) return candidate;
   }
 
-  if (error) {
-    fail('place-create-failed', 'The place could not be created.');
-  }
+  fail('place-slug-unavailable', 'That city could not be given a unique URL.');
 }
 
-export async function updatePlace(input: {
-  placeId: string;
-  name: string;
-  slug: string;
-  countryCode: string;
-  region: string;
-  summary: string;
-  active: boolean;
-}) {
-  const admin = createAdminSupabaseClient();
-  const { error } = await admin
-    .from('places')
-    .update({
-      name: input.name,
-      slug: input.slug,
-      country_code: input.countryCode,
-      region: input.region || null,
-      summary: input.summary || null,
-      active: input.active,
-    })
-    .eq('id', input.placeId);
+function sameText(left: string | null, right: string | null) {
+  return (
+    (left ?? '').trim().toLocaleLowerCase('en') ===
+    (right ?? '').trim().toLocaleLowerCase('en')
+  );
+}
 
-  if (error?.code === '23505') {
-    fail(
-      'duplicate-place',
-      'A place with that URL or city/region identity already exists.',
-    );
-  }
+function normalizedRegion(value: string | null) {
+  return (value ?? '')
+    .trim()
+    .toLocaleLowerCase('en')
+    .replace(/\s+(prefecture|province|state|region)$/u, '')
+    .replace(/[-\s](ken|fu|to|do)$/u, '');
+}
+
+async function matchingPlace(location: StoredLocationInput) {
+  const admin = createAdminSupabaseClient();
+  const { data, error } = await admin
+    .from('places')
+    .select('*')
+    .eq('country_code', location.countryCode);
 
   if (error) {
-    fail('place-update-failed', 'The place could not be saved.');
+    fail('place-check-failed', 'The city could not be checked.');
   }
+
+  return (
+    data.find(
+      (place) =>
+        sameText(place.name, location.name) &&
+        normalizedRegion(place.region) === normalizedRegion(location.region),
+    ) ?? null
+  );
+}
+
+async function findOrCreatePlace(
+  actorId: string,
+  location: StoredLocationInput,
+) {
+  const admin = createAdminSupabaseClient();
+  const existing = await matchingPlace(location);
+
+  if (existing) {
+    if (
+      !existing.active ||
+      (existing.representative_latitude === null &&
+        location.latitude !== null &&
+        location.longitude !== null)
+    ) {
+      const { error } = await admin
+        .from('places')
+        .update({
+          active: true,
+          representative_latitude:
+            existing.representative_latitude ?? location.latitude,
+          representative_longitude:
+            existing.representative_longitude ?? location.longitude,
+        })
+        .eq('id', existing.id);
+
+      if (error) fail('place-update-failed', 'The city could not be saved.');
+    }
+
+    return existing.id;
+  }
+
+  const slug = await allocatePlaceSlug(location.name, location.countryCode);
+  const { data, error } = await admin
+    .from('places')
+    .insert({
+      name: location.name,
+      slug,
+      country_code: location.countryCode,
+      region: location.region || null,
+      representative_latitude: location.latitude,
+      representative_longitude: location.longitude,
+      created_by: actorId,
+    })
+    .select('id')
+    .single();
+
+  if (error?.code === '23505') {
+    const racedPlace = await matchingPlace(location);
+    if (racedPlace) return racedPlace.id;
+  }
+
+  if (error) fail('place-create-failed', 'The city could not be saved.');
+  return data.id;
 }
 
 export async function createSection(input: {
@@ -364,7 +393,6 @@ export async function updateSection(input: {
   heading: string;
   anchor: string;
   body: string;
-  placeId: string | null;
 }) {
   await requireSectionInPost(input.sectionId, input.postId);
   const admin = createAdminSupabaseClient();
@@ -374,7 +402,6 @@ export async function updateSection(input: {
       heading: input.heading,
       anchor: input.anchor,
       body: input.body,
-      place_id: input.placeId,
     })
     .eq('id', input.sectionId)
     .eq('post_id', input.postId);
@@ -389,6 +416,133 @@ export async function updateSection(input: {
   if (error) {
     fail('section-update-failed', 'The story section could not be saved.');
   }
+}
+
+export async function assignSectionLocation(input: {
+  actorId: string;
+  postId: string;
+  sectionId: string;
+  location: LocationSearchResult;
+}) {
+  await requireSectionInPost(input.sectionId, input.postId);
+  const placeId = await findOrCreatePlace(input.actorId, input.location);
+  const admin = createAdminSupabaseClient();
+  const { error } = await admin
+    .from('post_sections')
+    .update({ place_id: placeId })
+    .eq('id', input.sectionId)
+    .eq('post_id', input.postId);
+
+  if (error) fail('section-location-failed', 'The city could not be assigned.');
+}
+
+export async function clearSectionLocation(input: {
+  postId: string;
+  sectionId: string;
+}) {
+  await requireSectionInPost(input.sectionId, input.postId);
+  const admin = createAdminSupabaseClient();
+  const { error } = await admin
+    .from('post_sections')
+    .update({ place_id: null })
+    .eq('id', input.sectionId)
+    .eq('post_id', input.postId);
+
+  if (error) fail('section-location-failed', 'The city could not be removed.');
+}
+
+async function allocateSectionAnchor(postId: string, value: string) {
+  const admin = createAdminSupabaseClient();
+  const base = slugify(value) || 'location';
+
+  for (let suffix = 1; suffix <= 100; suffix += 1) {
+    const candidate = suffix === 1 ? base : `${base}-${suffix}`;
+    const { data, error } = await admin
+      .from('post_sections')
+      .select('id')
+      .eq('post_id', postId)
+      .eq('anchor', candidate)
+      .maybeSingle();
+
+    if (error)
+      fail('anchor-check-failed', 'The section link could not be checked.');
+    if (!data) return candidate;
+  }
+
+  fail('anchor-unavailable', 'The section could not be given a unique link.');
+}
+
+export async function createSectionFromDetectedLocation(input: {
+  actorId: string;
+  postId: string;
+  ingestId: string;
+}) {
+  await requirePost(input.postId);
+  const admin = createAdminSupabaseClient();
+  const { data: ingest, error } = await admin
+    .from('media_ingests')
+    .select(
+      'id, state, attached_media_id, suggested_city, suggested_region, suggested_country_code',
+    )
+    .eq('id', input.ingestId)
+    .eq('uploaded_by', input.actorId)
+    .maybeSingle();
+
+  if (
+    error ||
+    !ingest ||
+    ingest.state !== 'ready' ||
+    ingest.attached_media_id
+  ) {
+    fail(
+      'photo-location-unavailable',
+      'That photo suggestion is not available.',
+    );
+  }
+
+  if (!ingest.suggested_city || !ingest.suggested_country_code) {
+    fail(
+      'photo-location-missing',
+      'That photo does not have a city suggestion.',
+    );
+  }
+
+  const catalogCity = japanCityCatalog.find(
+    (city) =>
+      sameText(city.name, ingest.suggested_city) &&
+      city.countryCode === ingest.suggested_country_code,
+  );
+  const placeId = await findOrCreatePlace(input.actorId, {
+    name: ingest.suggested_city,
+    region: ingest.suggested_region ?? '',
+    countryCode: ingest.suggested_country_code,
+    latitude: catalogCity?.latitude ?? null,
+    longitude: catalogCity?.longitude ?? null,
+  });
+  const { data: existingSection, error: sectionError } = await admin
+    .from('post_sections')
+    .select('id')
+    .eq('post_id', input.postId)
+    .eq('place_id', placeId)
+    .limit(1)
+    .maybeSingle();
+
+  if (sectionError)
+    fail('section-read-failed', 'Story sections could not be checked.');
+  if (existingSection) {
+    fail(
+      'section-location-exists',
+      'This story already has a section for that city.',
+    );
+  }
+
+  await createSection({
+    postId: input.postId,
+    heading: ingest.suggested_city,
+    anchor: await allocateSectionAnchor(input.postId, ingest.suggested_city),
+    body: '',
+    placeId,
+  });
 }
 
 export async function removeSection(input: {
@@ -764,7 +918,6 @@ export async function getPostEditorDTO(
         media: mediaBySection.get(section.id) ?? [],
       };
     }),
-    places: placesResult.data,
     availablePhotos: photosResult.data.map((photo) => ({
       id: photo.id,
       originalFilename: photo.original_filename,

@@ -28,12 +28,10 @@ export default async function AdminPage() {
         <Link className="admin-card" href="/admin/posts">
           <span>Phase 3</span>
           <h2>Stories</h2>
-          <p>Create place-based sections, preview drafts, and publish once.</p>
-        </Link>
-        <Link className="admin-card" href="/admin/places">
-          <span>Geography</span>
-          <h2>Places</h2>
-          <p>Curate the city-level destinations used by stories and the map.</p>
+          <p>
+            Write city-linked sections, use photo location hints, preview, and
+            publish.
+          </p>
         </Link>
         <Link className="admin-card" href="/admin/invitations">
           <span>Access</span>

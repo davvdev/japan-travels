@@ -49,11 +49,14 @@ The first release prioritizes dependable privacy, a fast photo workflow, and sim
 ### Posts, sections, and places
 
 - A post is a chronological story and may span multiple places.
-- A post contains ordered sections; each location-specific section belongs to one curated place.
+- A post contains ordered sections; each location-specific section links to one
+  internal city record.
 - Every place has a stable page such as `/places/nara`.
 - A place page aggregates relevant post sections and links directly to their anchors, such as `/journal/kyoto-uji-nara#nara`.
 - Clicking a map marker opens the place page, never an unrelated earlier location in the post.
-- Places are curated city- or municipality-level records. Metadata can suggest a place but cannot publish or create a permanent place without administrator confirmation.
+- City records are created or reused behind the scenes when the administrator
+  confirms a photo suggestion or chooses a city search result. Metadata never
+  publishes or creates one without that confirmation.
 
 ### Photos
 
@@ -137,7 +140,6 @@ Important architectural rules:
 | `/admin`             | Drafts, recent publications, upload status, and active poll |
 | `/admin/posts/new`   | Start a post and batch upload media                         |
 | `/admin/posts/[id]`  | Edit, preview, publish, or unpublish                        |
-| `/admin/places`      | Review, merge, and edit curated places                      |
 | `/admin/invitations` | Invite, resend, revoke, and inspect access                  |
 | `/admin/polls`       | Create, close, archive, and inspect polls                   |
 
@@ -179,7 +181,9 @@ All primary keys use UUIDs. All mutable tables include `created_at` and `updated
 3. A processor normalizes orientation, reads capture time/GPS, creates a display image and thumbnail, strips embedded metadata from derivatives, and calculates a checksum.
 4. GPS coordinates are reverse-geocoded at city/place granularity. The raw coordinate is visible only during administrator review.
 5. The review screen groups images by suggested place and capture time.
-6. The administrator accepts or edits groups, creates/reuses curated places, reorders images, and optionally supplies captions and alt text.
+6. The administrator accepts a suggested city or searches for any city inside
+   the story editor, reorders images, and optionally supplies captions and alt
+   text. Internal place records are created or reused automatically.
 7. Confirmation writes durable media records and section assignments.
 8. The system verifies derivative files, then deletes the temporary full-resolution upload and precise temporary GPS data.
 9. A failed operation remains recoverable and never publishes a partial post.
@@ -231,9 +235,10 @@ adapter can replace or extend that provider after the local workflow is proven.
 
 **Exit:** The administrator can publish a photo-led multi-city story and edit it without triggering a second publication event.
 
-Implemented locally on 2026-09-29. The editor supports curated places, ordered
-anchored sections, sanitized intake photos, per-item alt text/captions, unlisted
-YouTube embeds, private preview, and draft/published/unpublished transitions.
+Implemented locally on 2026-09-29. The editor supports one-click photo city
+suggestions, inline city search, internal place reuse, ordered anchored sections,
+sanitized intake photos, per-item alt text/captions, unlisted YouTube embeds,
+private preview, and draft/published/unpublished transitions.
 Database tests enforce visitor visibility and first-publication idempotency; the
 browser test exercises a GPS-bearing photo through publish, unpublish, and
 republish.

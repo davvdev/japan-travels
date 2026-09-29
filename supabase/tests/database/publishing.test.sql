@@ -27,16 +27,16 @@ insert into public.places (
 values
   (
     '44000000-0000-0000-0000-000000000004',
-    'Nara',
-    'nara',
+    'Publishing Fixture Nara',
+    'publishing-fixture-nara',
     'JP',
-    'Nara',
+    'Publishing Fixture',
     '11000000-0000-0000-0000-000000000001'
   ),
   (
     '44000000-0000-0000-0000-000000000005',
-    'Hidden City',
-    'hidden-city',
+    'Publishing Fixture Hidden City',
+    'publishing-fixture-hidden-city',
     'JP',
     'Test',
     '11000000-0000-0000-0000-000000000001'
@@ -171,37 +171,79 @@ set local role authenticated;
 set local request.jwt.claim.sub = '22000000-0000-0000-0000-000000000002';
 
 select is(
-  (select count(*) from public.places),
+  (
+    select count(*)
+    from public.places
+    where id in (
+      '44000000-0000-0000-0000-000000000004',
+      '44000000-0000-0000-0000-000000000005'
+    )
+  ),
   1::bigint,
   'active visitors see only active places'
 );
 
 select is(
-  (select count(*) from public.posts),
+  (
+    select count(*)
+    from public.posts
+    where id in (
+      '55000000-0000-0000-0000-000000000005',
+      '55000000-0000-0000-0000-000000000006'
+    )
+  ),
   1::bigint,
   'active visitors see only published posts'
 );
 
 select is(
-  (select count(*) from public.post_sections),
+  (
+    select count(*)
+    from public.post_sections
+    where id in (
+      '66000000-0000-0000-0000-000000000006',
+      '66000000-0000-0000-0000-000000000007'
+    )
+  ),
   1::bigint,
   'active visitors see only sections from published posts'
 );
 
 select is(
-  (select count(*) from public.media),
+  (
+    select count(*)
+    from public.media
+    where id in (
+      '77000000-0000-0000-0000-000000000007',
+      '77000000-0000-0000-0000-000000000008'
+    )
+  ),
   1::bigint,
   'active visitors see only media from published posts'
 );
 
 select is(
-  (select count(*) from public.video_assets),
+  (
+    select count(*)
+    from public.video_assets
+    where media_id in (
+      '77000000-0000-0000-0000-000000000007',
+      '77000000-0000-0000-0000-000000000008'
+    )
+  ),
   1::bigint,
   'active visitors see only video assets from published posts'
 );
 
 select is(
-  (select count(*) from public.publication_events),
+  (
+    select count(*)
+    from public.publication_events
+    where post_id in (
+      '55000000-0000-0000-0000-000000000005',
+      '55000000-0000-0000-0000-000000000006'
+    )
+  ),
   0::bigint,
   'visitors cannot read the publication outbox'
 );
@@ -228,13 +270,27 @@ select ok(
 set local request.jwt.claim.sub = '33000000-0000-0000-0000-000000000003';
 
 select is(
-  (select count(*) from public.places),
+  (
+    select count(*)
+    from public.places
+    where id in (
+      '44000000-0000-0000-0000-000000000004',
+      '44000000-0000-0000-0000-000000000005'
+    )
+  ),
   0::bigint,
   'revoked visitors cannot read places'
 );
 
 select is(
-  (select count(*) from public.posts),
+  (
+    select count(*)
+    from public.posts
+    where id in (
+      '55000000-0000-0000-0000-000000000005',
+      '55000000-0000-0000-0000-000000000006'
+    )
+  ),
   0::bigint,
   'revoked visitors cannot read published posts'
 );
@@ -242,19 +298,40 @@ select is(
 set local request.jwt.claim.sub = '11000000-0000-0000-0000-000000000001';
 
 select is(
-  (select count(*) from public.places),
+  (
+    select count(*)
+    from public.places
+    where id in (
+      '44000000-0000-0000-0000-000000000004',
+      '44000000-0000-0000-0000-000000000005'
+    )
+  ),
   2::bigint,
   'the administrator can read active and inactive places'
 );
 
 select is(
-  (select count(*) from public.posts),
+  (
+    select count(*)
+    from public.posts
+    where id in (
+      '55000000-0000-0000-0000-000000000005',
+      '55000000-0000-0000-0000-000000000006'
+    )
+  ),
   2::bigint,
   'the administrator can read drafts and published posts'
 );
 
 select is(
-  (select count(*) from public.publication_events),
+  (
+    select count(*)
+    from public.publication_events
+    where post_id in (
+      '55000000-0000-0000-0000-000000000005',
+      '55000000-0000-0000-0000-000000000006'
+    )
+  ),
   1::bigint,
   'the administrator can read publication events'
 );
