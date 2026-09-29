@@ -2,21 +2,22 @@
 
 An invite-only travel journal for sharing trips with friends and family.
 
-The site will combine a location-based map with a chronological journal. Posts may cover multiple cities, while each city keeps its own page and links directly to the relevant section of a post. Visitors can read, opt into email notifications, and vote in destination polls; a single administrator manages invitations and all published content.
+The site combines a location-based map with a chronological journal. Posts may cover multiple cities, while each city keeps its own page and links directly to the relevant section of a post. Visitors can read now; email notifications and destination polls follow in later phases. A single administrator manages invitations and all published content.
 
 ## Status
 
-Phase 3 complete locally: the sole administrator can curate city-level places,
-build ordered multi-place stories from sanitized intake photos, add unlisted
-YouTube videos, preview privately, publish, edit, unpublish, and republish.
-Attaching a photo clears its temporary precise GPS, and a story creates exactly
-one first-publication event even after later edits or republishes. Phase 1's
-invitation boundary and Phase 2's private photo pipeline remain enforced.
+Phase 4 is complete locally. Invited visitors can navigate the published map,
+search the Places menu and directory, browse the chronological journal, read
+full photo/video stories, and move from a city page directly to that city's
+anchored section in a multi-place story. Private photo responses are checked
+against the active session and current publication state.
 
 The current interface is the first Davidoko visual pass: a minimalist
 stone-and-charcoal system with a map-dominant home page and one latest record.
 It draws on the restrained atmosphere of NieR:Automata and the low-clutter
-hierarchy of FromSoftware's site without copying their assets or branding.
+hierarchy of FromSoftware's site without copying their assets or branding. The
+display headings are responsive and bounded so the map and story content remain
+the visual focus on desktop and Android-sized screens.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
 The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded

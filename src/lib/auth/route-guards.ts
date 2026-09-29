@@ -8,7 +8,11 @@ type AdminRouteResult =
   | { profile: ActiveProfile; response?: never }
   | { profile?: never; response: NextResponse };
 
-export async function requireAdminForRoute(): Promise<AdminRouteResult> {
+type UserRouteResult =
+  | { profile: ActiveProfile; response?: never }
+  | { profile?: never; response: NextResponse };
+
+export async function requireUserForRoute(): Promise<UserRouteResult> {
   const profile = await getCurrentProfile();
 
   if (!profile) {
@@ -20,7 +24,15 @@ export async function requireAdminForRoute(): Promise<AdminRouteResult> {
     };
   }
 
-  if (profile.role !== 'admin') {
+  return { profile };
+}
+
+export async function requireAdminForRoute(): Promise<AdminRouteResult> {
+  const auth = await requireUserForRoute();
+
+  if (auth.response) return auth;
+
+  if (auth.profile.role !== 'admin') {
     return {
       response: NextResponse.json(
         { error: 'This resource was not found.' },
@@ -29,7 +41,7 @@ export async function requireAdminForRoute(): Promise<AdminRouteResult> {
     };
   }
 
-  return { profile };
+  return { profile: auth.profile };
 }
 
 export function isSameOriginRequest(request: Request) {

@@ -45,8 +45,9 @@ travel in other countries.
 - The map cannot be the only navigation mechanism. Keyboard users, visitors on
   small touch screens, and people who already know the place name need the same
   destinations through the Places control.
-- The first Phase 4 pass renders a responsive schematic Japan map from published
-  city-level records and shows the latest published story beneath it. Stable
-  city and journal routes remain the next navigation step.
+- Phase 4 renders a responsive schematic Japan map from published city-level
+  records and shows the latest published story beneath it. Markers open stable
+  city routes; the searchable Places control, journal archive, story routes, and
+  anchored city-section links provide equivalent non-map navigation.
 - Future podcast or YouTube collection pages can be added as separate routes
   without expanding the home page.

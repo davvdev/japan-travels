@@ -38,4 +38,11 @@ test('rejects direct public account creation', async ({
   await expect(response.json()).resolves.toMatchObject({
     msg: 'Signups not allowed for this instance',
   });
+
+  const privateMediaResponse = await request.get(
+    '/api/media/00000000-0000-4000-8000-000000000000?size=display',
+    { maxRedirects: 0 },
+  );
+  expect(privateMediaResponse.status()).toBe(307);
+  expect(privateMediaResponse.headers().location).toBe('/login');
 });

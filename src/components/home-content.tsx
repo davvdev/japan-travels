@@ -6,15 +6,6 @@ import type {
   HomeMapPlace,
 } from '@/lib/content/visitor-types';
 
-function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <i />
-      <i />
-    </span>
-  );
-}
-
 function markerPosition(place: HomeMapPlace): CSSProperties {
   const japanBounds = {
     north: 46,
@@ -75,19 +66,23 @@ function MapStudy({ places }: { places: HomeMapPlace[] }) {
         />
       </svg>
 
-      <div className="map-study__places" role="list">
+      <ul className="map-study__places">
         {places.map((place) => (
-          <div
+          <li
             className="map-study__place"
             key={place.id}
-            role="listitem"
             style={markerPosition(place)}
           >
-            <span aria-hidden="true" />
-            <strong>{place.name}</strong>
-          </div>
+            <Link
+              href={`/places/${place.slug}`}
+              aria-label={`View stories from ${place.name}`}
+            >
+              <span aria-hidden="true" />
+              <strong>{place.name}</strong>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {places.length === 0 ? (
         <p className="map-study__empty">No published locations yet</p>
@@ -112,24 +107,41 @@ function formatPublishedDate(value: string) {
 }
 
 function LatestRecord({ story }: { story: HomeLatestStory | null }) {
+  const body = (
+    <>
+      <p className="record-label">
+        {story
+          ? `Published / ${formatPublishedDate(story.firstPublishedAt)}`
+          : 'Archive standing by'}
+      </p>
+      <h3>{story?.title ?? 'No field record published yet.'}</h3>
+      <p>
+        {story?.summary ||
+          'The first account from the road will appear here after it is published.'}
+      </p>
+      {story ? (
+        <span className="record-action">Read field record →</span>
+      ) : null}
+    </>
+  );
+
   return (
     <article className="latest-record">
       <div className="latest-record__index" aria-hidden="true">
         <span>RECORD</span>
         <strong>01</strong>
       </div>
-      <div className="latest-record__body">
-        <p className="record-label">
-          {story
-            ? `Published / ${formatPublishedDate(story.firstPublishedAt)}`
-            : 'Archive standing by'}
-        </p>
-        <h3>{story?.title ?? 'No field record published yet.'}</h3>
-        <p>
-          {story?.summary ||
-            'The first account from the road will appear here after it is published.'}
-        </p>
-      </div>
+      {story ? (
+        <Link
+          className="latest-record__body"
+          href={`/journal/${story.slug}`}
+          aria-label={`Read ${story.title}`}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className="latest-record__body">{body}</div>
+      )}
       <div className="latest-record__stamp" aria-hidden="true">
         <span>DAVIDOKO</span>
         <strong>どこ</strong>
@@ -140,45 +152,16 @@ function LatestRecord({ story }: { story: HomeLatestStory | null }) {
 }
 
 type HomeContentProps = {
-  email: string;
-  role: 'admin' | 'visitor';
   latestStory?: HomeLatestStory | null;
   places?: HomeMapPlace[];
-  signOutAction: () => Promise<void>;
 };
 
 export function HomeContent({
-  email,
-  role,
   latestStory = null,
   places = [],
-  signOutAction,
 }: HomeContentProps) {
   return (
-    <main className="site-shell">
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Davidoko home">
-          <BrandMark />
-          <span>
-            <strong>DAVIDOKO</strong>
-            <small>DAVID / どこ</small>
-          </span>
-        </Link>
-        <nav className="account-nav" aria-label="Journal navigation">
-          <a href="#map">Map</a>
-          <a href="#latest">Latest</a>
-          <span className="privacy-label">
-            <span aria-hidden="true" /> Private
-          </span>
-          {role === 'admin' ? <Link href="/admin">Admin</Link> : null}
-          <form action={signOutAction}>
-            <button className="text-button" type="submit">
-              Sign out
-            </button>
-          </form>
-        </nav>
-      </header>
-
+    <>
       <section className="hero" id="map">
         <div className="hero__copy">
           <p className="eyebrow">Private travel record / Japan</p>
@@ -214,11 +197,6 @@ export function HomeContent({
         </div>
         <LatestRecord story={latestStory} />
       </section>
-
-      <footer className="site-footer">
-        <p>DAVIDOKO / どこ</p>
-        <p>{email} · Private by invitation</p>
-      </footer>
-    </main>
+    </>
   );
 }

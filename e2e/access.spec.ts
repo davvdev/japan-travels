@@ -91,13 +91,7 @@ async function acceptInvite(
   const initialMessage = await latestEmailLink(request, email);
   await page.goto(initialMessage.link);
 
-  if (
-    (await page
-      .getByRole('heading', {
-        name: 'A record of places and the days between.',
-      })
-      .count()) === 0
-  ) {
+  if (new URL(page.url()).pathname !== '/') {
     const existingMessageIds = await emailMessageIds(request, email);
     await page.goto('/login');
     await page.getByLabel('Email address').fill(email);
@@ -114,7 +108,7 @@ async function acceptInvite(
     page.getByRole('heading', {
       name: 'A record of places and the days between.',
     }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 10_000 });
   return { context, page };
 }
 
@@ -376,12 +370,52 @@ async function verifyPublishing(
   });
   const { data: story, error: storyError } = await admin
     .from('posts')
-    .select('id, state')
+    .select('id, state, slug')
     .eq('title', storyTitle)
     .single();
 
   expect(storyError).toBeNull();
   expect(story?.state).toBe('published');
+
+  await page.goto('/');
+  await expect(
+    page.getByRole('link', { name: `Read ${storyTitle}` }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'View stories from Nara' }).click();
+  await expect(page).toHaveURL(/\/places\//);
+  await expect(
+    page.getByRole('heading', { name: 'Nara', exact: true }),
+  ).toBeVisible();
+
+  const anchoredStoryLink = page.getByRole('link', {
+    name: `Read ${storyTitle} from Nara →`,
+  });
+  await expect(anchoredStoryLink).toHaveAttribute(
+    'href',
+    new RegExp(`^/journal/${story!.slug}#`),
+  );
+  await anchoredStoryLink.click();
+  await expect(page).toHaveURL(new RegExp(`/journal/${story!.slug}#`));
+  await expect(page.getByRole('heading', { name: storyTitle })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: sectionHeading }),
+  ).toBeVisible();
+  await expect(page.getByText('A browser-test caption.')).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.visitor-story .story-preview__figure--photo img')
+        .evaluate((image: HTMLImageElement) =>
+          image.complete ? image.naturalWidth : 0,
+        ),
+    )
+    .toBeGreaterThan(0);
+
+  await page.goto('/journal');
+  await expect(
+    page.getByRole('link', { name: storyTitle, exact: true }).first(),
+  ).toBeVisible();
+  await page.goto(`/admin/posts/${story!.id}`);
 
   const { data: consumedPhoto, error: consumedPhotoError } = await admin
     .from('media_ingests')
@@ -440,6 +474,7 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
   request,
   isMobile,
 }) => {
+  test.setTimeout(60_000);
   test.skip(
     Boolean(isMobile),
     'The stateful access flow runs once in Chromium.',

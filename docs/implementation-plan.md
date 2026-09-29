@@ -256,6 +256,15 @@ republish.
 
 **Exit:** Selecting Nara on the map opens Nara's page, and choosing a multi-city story lands directly on its Nara section.
 
+Implemented locally on 2026-09-29. The home map and latest record link to stable
+visitor routes; the journal is reverse chronological; city pages aggregate
+their published sections and link back to the exact story anchor. A searchable
+Places menu and full directory provide keyboard/mobile alternatives to the map.
+Authenticated photo delivery rechecks publication state and never exposes
+storage paths or precise photo coordinates. Loading, error, empty, and not-found
+states use the Davidoko visual system. The browser test publishes a Nara story
+and verifies the map-to-city-to-anchored-story path before cleanup.
+
 ### Phase 5: subscriptions and email
 
 - Add opt-in/out controls and one-click unsubscribe handling.

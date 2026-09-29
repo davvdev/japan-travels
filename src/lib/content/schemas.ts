@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const slugSchema = z
+export const contentSlugSchema = z
   .string()
   .trim()
   .max(180)
@@ -27,7 +27,7 @@ export const updatePostSchema = z
   .object({
     postId: contentIdSchema,
     title: z.string().trim().min(1).max(160),
-    slug: slugSchema,
+    slug: contentSlugSchema,
     summary: z.string().trim().max(500),
     tripStart: optionalDateSchema,
     tripEnd: optionalDateSchema,
@@ -43,7 +43,7 @@ export const sectionSchema = z.object({
   sectionId: z.union([contentIdSchema, z.literal('')]),
   postId: contentIdSchema,
   heading: z.string().trim().min(1).max(160),
-  anchor: slugSchema,
+  anchor: contentSlugSchema,
   body: z.string().trim().max(50_000),
 });
 

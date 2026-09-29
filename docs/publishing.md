@@ -1,8 +1,8 @@
 # Phase 3 places and publishing
 
 Phase 3 turns private, processed intake photos into structured travel stories.
-The browser routes remain administrator-only; visitor journal and map pages are
-Phase 4.
+Phase 4 now exposes only active places and published story records through the
+authenticated visitor map, journal, and place routes.
 
 ## Authoring model
 
