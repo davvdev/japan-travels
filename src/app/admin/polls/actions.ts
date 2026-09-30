@@ -13,7 +13,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 function pollsRedirect(result: string): never {
   revalidatePath('/admin');
   revalidatePath('/admin/polls');
-  revalidatePath('/polls');
+  revalidatePath('/');
   redirect(`/admin/polls?result=${result}`);
 }
 

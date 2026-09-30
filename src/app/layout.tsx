@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 import './globals.css';
+import 'leaflet/dist/leaflet.css';
 import './editorial.css';
+import './refinements.css';
 
 export const metadata: Metadata = {
   title: 'Davidoko',

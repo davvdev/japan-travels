@@ -4,6 +4,7 @@ node_modules/
 # Next.js output
 .next/
 out/
+next-env.d.ts
 
 # Test output
 coverage/
@@ -23,3 +24,6 @@ test-results/
 # Vercel project linkage
 .vercel/
 
+# Private database and media exports
+local-backups/
+.local-tools/

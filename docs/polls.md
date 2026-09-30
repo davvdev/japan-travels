@@ -1,7 +1,9 @@
 # Destination polls
 
 Phase 6 adds private destination voting without turning the home page into a
-feed. Polls live at `/polls`; the administrator manages them at `/admin/polls`.
+feed. Open polls appear on the home page above the interactive map; the
+administrator manages them at `/admin/polls`. The old `/polls` URL redirects
+home and is no longer a separate visitor page.
 
 ## Administrator workflow
 
@@ -24,7 +26,8 @@ archived so results remain auditable.
   see aggregates.
 - Visitors can read only their own vote row. The results function returns
   counts, not voter identities.
-- Closed or expired polls render without enabled voting controls.
+- Closed, expired, and archived polls disappear from the home page. Their
+  results and history remain available to the administrator.
 
 ## Database enforcement
 
@@ -33,6 +36,9 @@ deadline, and option-to-poll relationship while locking the poll row. A
 `(poll_id, user_id)` primary key and atomic upsert implement vote replacement.
 The same function rejects all changes after closure even if a stale browser
 still displays an older form.
+
+Voting is limited to 30 accepted submissions per account per minute, enforced
+inside this database function so calling the RPC directly cannot bypass it.
 
 Admin-only create, close, and archive transitions run through security-definer
 functions callable by the server role. Anonymous accounts receive no poll table

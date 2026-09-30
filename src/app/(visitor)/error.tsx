@@ -1,18 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
-
 export default function VisitorError({
-  error,
   retry,
 }: {
   error: Error & { digest?: string };
   retry: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
-
   return (
     <div className="route-message" role="alert">
       <p className="eyebrow">Field log interrupted</p>

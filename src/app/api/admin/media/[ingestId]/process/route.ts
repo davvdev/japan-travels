@@ -9,6 +9,11 @@ import {
   processMediaIngest,
 } from '@/lib/media/ingest-service';
 import { ingestIdSchema } from '@/lib/media/schemas';
+import { logOperationalEvent } from '@/lib/operations/log';
+import {
+  consumeRequestLimit,
+  rateLimitedResponse,
+} from '@/lib/operations/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -36,6 +41,10 @@ export async function POST(request: Request, context: ProcessRouteContext) {
     return NextResponse.json({ error: 'Invalid upload ID.' }, { status: 400 });
   }
 
+  if (!(await consumeRequestLimit('processing', auth.profile.id))) {
+    return rateLimitedResponse();
+  }
+
   try {
     const result = await processMediaIngest(parsedId.data, auth.profile.id);
     return NextResponse.json(result, {
@@ -51,6 +60,10 @@ export async function POST(request: Request, context: ProcessRouteContext) {
             500,
           );
 
+    logOperationalEvent('photo_processing_failed', {
+      scope: 'processing',
+      code: error.code,
+    });
     return NextResponse.json(
       { error: error.message, code: error.code },
       { status: error.status },

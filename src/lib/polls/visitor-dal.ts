@@ -6,13 +6,16 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { effectivePollState } from './rules';
 import type { PollOption, PollPlace, VisitorPoll } from './types';
 
-export async function listVisitorPolls(
+export async function listOpenVisitorPolls(
   profile: ActiveProfile,
 ): Promise<VisitorPoll[]> {
   const supabase = await createServerSupabaseClient();
   const { data: polls, error: pollsError } = await supabase
     .from('polls')
     .select('id, question, description, state, opens_at, closes_at, created_at')
+    .eq('state', 'open')
+    .lte('opens_at', new Date().toISOString())
+    .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`)
     .order('created_at', { ascending: false });
 
   if (pollsError) {

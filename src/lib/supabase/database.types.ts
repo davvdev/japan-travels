@@ -34,6 +34,16 @@ export type Database = {
   };
   public: {
     Tables: {
+      request_limits: {
+        Row: { key_hash: string; request_count: number; expires_at: string };
+        Insert: { key_hash: string; request_count: number; expires_at: string };
+        Update: {
+          key_hash?: string;
+          request_count?: number;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
       email_deliveries: {
         Row: {
           attempt_count: number;
@@ -836,6 +846,14 @@ export type Database = {
       cast_poll_vote: {
         Args: { p_option_id: string; p_poll_id: string };
         Returns: undefined;
+      };
+      consume_request_limit: {
+        Args: {
+          p_key_hash: string;
+          p_max_requests: number;
+          p_window_seconds: number;
+        };
+        Returns: boolean;
       };
       claim_email_deliveries: {
         Args: { p_limit?: number };

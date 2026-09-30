@@ -315,6 +315,24 @@ Android-sized visual checks cover the complete lifecycle.
 
 **Exit:** Launch checklist passes, backup/restore is rehearsed, and a clean browser without a session cannot retrieve HTML content, database rows, or stored photos.
 
+Local hardening is finalized on 2026-09-30: persistent database-backed
+login/invite/upload/vote limits, nonce-based script policy, private health
+checks, privacy-safe operational records, robots exclusion, and database/media
+backup/export tools. Restore was rehearsed against 53 tables and 4 private
+objects using an isolated database and temporary private bucket. Browser tests
+cover anonymous access and active/revoked roles, accessibility, desktop and
+Android-sized layouts, upload limits, map interaction, and authoring/email/poll
+flows. The home page now uses real locally bundled Japan/world geography with
+pan/zoom and clickable visited markers, shows only active polls above the map,
+and uses more restrained readable text sizes. With no published stories, there
+is no latest-story section or placeholder beneath the map.
+
+The hosted-launch portion is deliberately pending because this version remains
+local. Production domain, auth SMTP/sender verification, encrypted secrets,
+off-device scheduled backups, provider-specific restore rehearsal, and live
+monitoring require hosting setup. See [operations](operations.md) for the exact
+checklist; local completion does not mean the hosted exit criteria have passed.
+
 ## 8. Test strategy
 
 ### Unit tests

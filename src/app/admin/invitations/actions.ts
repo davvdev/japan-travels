@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/dal';
 import { emailAddressSchema, invitationIdSchema } from '@/lib/auth/schemas';
+import { consumeRequestLimit } from '@/lib/operations/rate-limit';
+import { logOperationalEvent } from '@/lib/operations/log';
 import {
   createAdminSupabaseClient,
   createStatelessAuthClient,
@@ -12,6 +14,11 @@ import {
 import { getAppUrl } from '@/lib/supabase/config';
 
 function invitationsRedirect(result: string): never {
+  if (result.endsWith('failed'))
+    logOperationalEvent('invitation_failed', {
+      scope: 'invitation',
+      code: result,
+    });
   revalidatePath('/admin/invitations');
   redirect(`/admin/invitations?result=${result}`);
 }
@@ -25,6 +32,9 @@ export async function inviteVisitor(formData: FormData) {
   }
 
   const email = emailResult.data;
+  if (!(await consumeRequestLimit('invitation', administrator.id))) {
+    invitationsRedirect('limited');
+  }
   const admin = createAdminSupabaseClient();
   const { data: existingProfile } = await admin
     .from('profiles')
@@ -116,7 +126,10 @@ export async function inviteVisitor(formData: FormData) {
 }
 
 export async function resendInvitation(formData: FormData) {
-  await requireAdmin();
+  const administrator = await requireAdmin();
+  if (!(await consumeRequestLimit('invitation', administrator.id))) {
+    invitationsRedirect('limited');
+  }
   const idResult = invitationIdSchema.safeParse(formData.get('invitationId'));
 
   if (!idResult.success) {

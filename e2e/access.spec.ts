@@ -110,8 +110,13 @@ async function acceptInvite(
 ) {
   const context = await browser.newContext();
   const page = await context.newPage();
-  const initialMessage = await latestEmailLink(request, email);
-  await page.goto(initialMessage.link);
+  // Mailpit's inbox is ephemeral across local-stack restarts. Existing users
+  // can request a fresh link even when their original invitation is gone.
+  const initialMessageIds = await emailMessageIds(request, email);
+  if (initialMessageIds.size > 0) {
+    const initialMessage = await latestEmailLink(request, email);
+    await page.goto(initialMessage.link);
+  }
 
   if (new URL(page.url()).pathname !== '/') {
     const existingMessageIds = await emailMessageIds(request, email);
@@ -219,7 +224,7 @@ async function verifyDestinationPoll(
     adminPage.getByText('The destination poll is open.'),
   ).toBeVisible();
 
-  await visitorPage.goto('/polls');
+  await visitorPage.goto('/');
   const visitorPoll = visitorPage.locator('.poll-card').filter({
     hasText: question,
   });
@@ -255,17 +260,11 @@ async function verifyDestinationPoll(
   await adminPoll.getByRole('button', { name: 'Close voting' }).click();
   await expect(adminPage.getByText('Voting is now closed')).toBeVisible();
 
-  await visitorPage.goto('/polls');
+  await visitorPage.goto('/');
   const closedPoll = visitorPage.locator('.poll-card').filter({
     hasText: question,
   });
-  await expect(closedPoll.getByText('closed', { exact: true })).toBeVisible();
-  await expect(
-    closedPoll.getByRole('radio', { name: /Kobe harbor/i }),
-  ).toBeDisabled();
-  await expect(closedPoll.getByRole('button', { name: /vote/i })).toHaveCount(
-    0,
-  );
+  await expect(closedPoll).toHaveCount(0);
 
   await adminPage.goto('/admin/polls');
   await adminPage
@@ -580,7 +579,14 @@ async function verifyPublishing(
   await expect(
     page.getByRole('link', { name: `Read ${storyTitle}` }),
   ).toBeVisible();
-  await page.getByRole('link', { name: 'View stories from Nara' }).click();
+  await expect(page.getByRole('button', { name: 'Japan view' })).toBeEnabled();
+  const map = page.getByRole('region', {
+    name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+  });
+  const marker = map.getByTitle('Stories from Nara', { exact: true });
+  await marker.focus();
+  await marker.press('Enter');
+  await map.getByRole('link', { name: 'View stories from Nara →' }).click();
   await expect(page).toHaveURL(/\/places\//);
   await expect(
     page.getByRole('heading', { name: 'Nara', exact: true }),

@@ -1,12 +1,21 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { contentSecurityPolicy } from '@/lib/operations/security-policy';
 
 import { getSupabasePublicConfig } from './config';
 import type { Database } from './database.types';
 
 export async function updateSupabaseSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
   const config = getSupabasePublicConfig();
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const policy = contentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === 'development',
+    config.url,
+  );
+  request.headers.set('x-nonce', nonce);
+  request.headers.set('Content-Security-Policy', policy);
+  let response = NextResponse.next({ request });
   const supabase = createServerClient<Database>(
     config.url,
     config.publishableKey,
@@ -34,6 +43,7 @@ export async function updateSupabaseSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const hasVerifiedIdentity = Boolean(data?.claims?.sub);
   const isPublicRoute =
+    request.nextUrl.pathname === '/robots.txt' ||
     request.nextUrl.pathname.startsWith('/login') ||
     request.nextUrl.pathname.startsWith('/auth') ||
     request.nextUrl.pathname.startsWith('/unsubscribe') ||
@@ -43,8 +53,11 @@ export async function updateSupabaseSession(request: NextRequest) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
     loginUrl.search = '';
-    return NextResponse.redirect(loginUrl);
+    response = NextResponse.redirect(loginUrl);
   }
 
+  response.headers.set('Content-Security-Policy', policy);
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   return response;
 }

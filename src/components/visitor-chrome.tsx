@@ -36,7 +36,6 @@ export function VisitorHeader({
         <Link href="/">Map</Link>
         <Link href="/journal">Journal</Link>
         <PlacesMenu places={places} />
-        <Link href="/polls">Polls</Link>
         <Link href="/settings">Settings</Link>
         <span className="privacy-label">
           <span aria-hidden="true" /> Private

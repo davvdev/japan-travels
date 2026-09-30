@@ -10,10 +10,14 @@ manages invitations, published content, and poll lifecycles.
 
 ## Status
 
-Phase 6 is complete locally. Invited visitors can navigate the published map,
+Phase 7's local hardening is complete; hosted launch remains a later step.
+Invited visitors can pan and zoom a geographic map with real Japan/world
+outlines, navigate published city markers,
 search the Places menu and directory, browse full photo/video stories, manage
 publication email consent, and cast or change one choice in an open destination
-poll. The administrator can create, close, archive, and inspect polls. Private
+poll directly above the home-page map. Closed/expired polls disappear from that
+area. If no stories are published, the home page ends at the map without a
+latest-story placeholder. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
 
@@ -31,6 +35,8 @@ The Phase 3 authoring workflow and publication invariants are recorded in
 Publication-email behavior is recorded in
 [the email notification notes](docs/email-notifications.md), and the Phase 6
 poll lifecycle is recorded in [the destination poll notes](docs/polls.md).
+Rate limits, privacy-safe diagnostics, local backup/export and restore tools,
+and the future hosted-launch checklist are in [the operations guide](docs/operations.md).
 
 ## Local development
 
@@ -64,6 +70,10 @@ npm run local:status
 npm run test:db
 npm run local:reset
 npm run local:stop
+npm run local:backup
+# Use the exact backup ID printed by the previous command:
+npm run local:restore-check -- BACKUP_ID
+npm run launch:check -- --local
 ```
 
 Run the complete quality suite with:

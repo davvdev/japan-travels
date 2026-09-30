@@ -10,6 +10,7 @@ import {
 } from '@/lib/media/ingest-service';
 import { ingestIdSchema, manualCitySchema } from '@/lib/media/schemas';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { consumeRequestLimit } from '@/lib/operations/rate-limit';
 
 function mediaRedirect(result: string): never {
   revalidatePath('/admin/media');
@@ -22,6 +23,10 @@ export async function retryMediaIngest(formData: FormData) {
 
   if (!id.success) {
     mediaRedirect('invalid-item');
+  }
+
+  if (!(await consumeRequestLimit('processing', administrator.id))) {
+    mediaRedirect('limited');
   }
 
   try {

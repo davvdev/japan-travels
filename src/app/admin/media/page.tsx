@@ -24,6 +24,8 @@ const resultMessages: Record<string, string> = {
   'delete-failed': 'The photo could not be completely removed.',
   'invalid-city': 'Enter a city and a two-letter country code.',
   'invalid-item': 'That upload record could not be found.',
+  limited:
+    'Photo processing is temporarily limited. Please wait and try again.',
   processed: 'The photo is processed and its temporary original is gone.',
   'retry-failed': 'The retry did not complete. Its error remains below.',
 };
@@ -59,7 +61,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
     <main className="admin-shell media-admin-shell">
       <header className="admin-header admin-header--compact">
         <div>
-          <p className="eyebrow">Phase 2 · media spike</p>
+          <p className="eyebrow">Private workspace / Photos</p>
           <h1>Photo intake</h1>
           <p>
             Private processing before any place or journal entry is published.

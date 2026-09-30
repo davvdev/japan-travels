@@ -16,6 +16,8 @@ const resultMessages: Record<string, string> = {
   'already-admin': 'That address belongs to the administrator.',
   'invalid-email': 'Enter a valid email address.',
   'invalid-invitation': 'That invitation could not be found.',
+  limited:
+    'Invitation sending is temporarily limited. Please wait and try again.',
   invited: 'Invitation sent to the local email inbox.',
   'not-active': 'A revoked invitation must be issued again before sending.',
   'not-revocable': 'That account cannot be revoked here.',

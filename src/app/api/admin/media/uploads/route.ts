@@ -9,6 +9,11 @@ import {
   supportedPhotoTypes,
 } from '@/lib/media/schemas';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
+import { logOperationalEvent } from '@/lib/operations/log';
+import {
+  consumeRequestLimit,
+  rateLimitedResponse,
+} from '@/lib/operations/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -45,6 +50,9 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!(await consumeRequestLimit('upload', auth.profile.id))) {
+    return rateLimitedResponse();
+  }
   const admin = createAdminSupabaseClient();
   const ingestId = crypto.randomUUID();
   const extension = supportedPhotoTypes[parsed.data.mimeType];
@@ -59,6 +67,10 @@ export async function POST(request: Request) {
   });
 
   if (insertError) {
+    logOperationalEvent('upload_authorization_failed', {
+      scope: 'upload',
+      code: insertError.code,
+    });
     return NextResponse.json(
       { error: 'The upload could not be authorized.' },
       { status: 500 },
@@ -70,6 +82,10 @@ export async function POST(request: Request) {
     .createSignedUploadUrl(originalPath, { upsert: false });
 
   if (error || !data) {
+    logOperationalEvent('upload_url_failed', {
+      scope: 'upload',
+      code: error?.name,
+    });
     await admin.from('media_ingests').delete().eq('id', ingestId);
     return NextResponse.json(
       { error: 'The private upload URL could not be created.' },

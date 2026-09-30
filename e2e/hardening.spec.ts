@@ -1,0 +1,393 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
+import sharp from 'sharp';
+import type { Database } from '../src/lib/supabase/database.types';
+
+function accessibilityAudit(page: Page) {
+  // These aria-hidden watermark glyphs are decorative artwork, not readable
+  // content. Keep actual labels, links, headings, and controls in the audit.
+  return new AxeBuilder({ page })
+    .exclude('.display-kanji')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']);
+}
+
+function clients() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  if (!url || !['localhost', '127.0.0.1'].includes(new URL(url).hostname))
+    throw new Error('Privacy tests only run against local Supabase.');
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  return {
+    admin: createClient<Database>(
+      url,
+      process.env.SUPABASE_SECRET_KEY!,
+      options,
+    ),
+    anon: createClient<Database>(
+      url,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      options,
+    ),
+  };
+}
+
+async function signIn(page: Page, email: string) {
+  const { data, error } = await clients().admin.auth.admin.generateLink({
+    type: 'magiclink',
+    email,
+  });
+  expect(error).toBeNull();
+  await page.goto(
+    `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
+  );
+  await expect(page).toHaveURL('/');
+}
+
+test('Android-sized administrator can upload a large photo batch with metadata on and off', async ({
+  page,
+  isMobile,
+}, testInfo) => {
+  test.skip(
+    !isMobile,
+    'The authoring lifecycle already covers desktop photo uploads.',
+  );
+  const { admin } = clients();
+  await signIn(page, process.env.ADMIN_EMAIL ?? 'admin@example.test');
+  const suffix = Date.now();
+  const names = [
+    `android-check-gps-${suffix}.jpg`,
+    `android-check-no-gps-${suffix}.jpg`,
+  ];
+  const base = () =>
+    sharp({
+      create: {
+        width: 4000,
+        height: 3000,
+        channels: 3,
+        background: { r: 210, g: 190, b: 150 },
+      },
+    }).jpeg();
+  const tagged = await base()
+    .withExif({
+      IFD0: { Make: 'Android-sized browser fixture' },
+      IFD2: {
+        DateTimeOriginal: '2026:04:12 10:30:15',
+        OffsetTimeOriginal: '+09:00',
+      },
+      IFD3: {
+        GPSLatitudeRef: 'N',
+        GPSLatitude: '34/1 41/1 636/100',
+        GPSLongitudeRef: 'E',
+        GPSLongitude: '135/1 48/1 1728/100',
+      },
+    })
+    .toBuffer();
+  const withoutMetadata = await base().toBuffer();
+  try {
+    await page.goto('/admin/media');
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: names[0], mimeType: 'image/jpeg', buffer: tagged },
+      { name: names[1], mimeType: 'image/jpeg', buffer: withoutMetadata },
+    ]);
+    await page.getByRole('button', { name: 'Upload 2 photos' }).click();
+    await expect(page.getByText('Ready for a future post')).toHaveCount(2, {
+      timeout: 30000,
+    });
+    const gpsCard = page.locator('.media-card').filter({ hasText: names[0] });
+    const noGpsCard = page.locator('.media-card').filter({ hasText: names[1] });
+    await expect(gpsCard.getByLabel('City', { exact: true })).toHaveValue(
+      'Nara',
+    );
+    await expect(noGpsCard.getByLabel('City', { exact: true })).toHaveValue('');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(page.viewportSize()!.width);
+    const imageBounds = await gpsCard.locator('img').boundingBox();
+    expect(imageBounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    expect(imageBounds!.height).toBeLessThan(600);
+    for (const label of ['City', 'Region / prefecture', 'Country']) {
+      const bounds = await gpsCard
+        .getByLabel(label, { exact: true })
+        .boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(
+        page.viewportSize()!.width,
+      );
+      expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    }
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath('android-photo-intake.png'),
+      fullPage: true,
+    });
+  } finally {
+    const { data: ingests } = await admin
+      .from('media_ingests')
+      .select('id')
+      .in('original_filename', names);
+    for (const ingest of ingests ?? []) {
+      const response = await page.request.delete(
+        `/api/admin/media/${ingest.id}`,
+        { headers: { Origin: new URL(page.url()).origin } },
+      );
+      expect(response.status()).toBe(204);
+    }
+  }
+});
+
+test('anonymous browsers cannot retrieve journal data, private media, or administrative health', async ({
+  page,
+  request,
+}) => {
+  const { admin, anon } = clients();
+  const { data: latest } = await admin
+    .from('posts')
+    .select('slug, title')
+    .eq('state', 'published')
+    .limit(1)
+    .maybeSingle();
+  await page.goto(latest ? `/journal/${latest.slug}` : '/journal');
+  await expect(page).toHaveURL('/login');
+  if (latest)
+    await expect(page.getByText(latest.title, { exact: true })).toHaveCount(0);
+  for (const table of [
+    'profiles',
+    'invitations',
+    'posts',
+    'media',
+    'polls',
+    'poll_votes',
+    'request_limits',
+  ] as const) {
+    const { data, error } = await anon.from(table).select('*').limit(1);
+    expect(error !== null || data?.length === 0).toBeTruthy();
+  }
+  const { data: asset } = await admin
+    .from('photo_assets')
+    .select('display_storage_path, media_id')
+    .limit(1)
+    .maybeSingle();
+  if (asset) {
+    const { error } = await anon.storage
+      .from('media-display')
+      .download(asset.display_storage_path);
+    expect(error).not.toBeNull();
+    const image = await request.get(`/api/media/${asset.media_id}`, {
+      maxRedirects: 0,
+    });
+    expect(image.status()).toBe(307);
+    expect(image.headers()['location']).toContain('/login');
+  }
+  const health = await request.get('/api/admin/health', { maxRedirects: 0 });
+  expect(health.status()).toBe(307);
+  const robots = await request.get('/robots.txt');
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain('Disallow: /');
+  const login = await request.get('/login');
+  expect(login.headers()['content-security-policy']).toContain("'nonce-");
+  expect(login.headers()['x-frame-options']).toBe('DENY');
+  expect(login.headers()['referrer-policy']).toBe('no-referrer');
+});
+
+test('invited mobile and desktop visitors have an accessible interactive map and normalized journal controls', async ({
+  page,
+}, testInfo) => {
+  const { admin } = clients();
+  const email = `map-check-${testInfo.project.name}-${Date.now()}@example.test`;
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    email_confirm: true,
+  });
+  expect(error).toBeNull();
+  const userId = data.user!.id;
+  const browserErrors: string[] = [];
+  page.on('pageerror', (error) => browserErrors.push(error.message));
+  try {
+    await signIn(page, email);
+    const map = page.getByRole('region', {
+      name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+    });
+    await expect(
+      page.getByRole('button', { name: 'Japan view' }),
+    ).toBeEnabled();
+    await map.scrollIntoViewIfNeeded();
+    expect(await map.locator('svg path').count()).toBeGreaterThan(200);
+    const pane = map.locator('.leaflet-map-pane');
+    const startingTransform = await pane.evaluate((element) =>
+      element.getAttribute('style'),
+    );
+    const bounds = await map.boundingBox();
+    await page.mouse.move(
+      bounds!.x + bounds!.width / 2,
+      bounds!.y + bounds!.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      bounds!.x + bounds!.width / 2 + 90,
+      bounds!.y + bounds!.height / 2 + 60,
+      { steps: 8 },
+    );
+    await page.mouse.up();
+    await expect
+      .poll(() => pane.evaluate((element) => element.getAttribute('style')))
+      .not.toBe(startingTransform);
+    await map.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Japan view' }).click();
+    await expect(map.getByText('Tokyo', { exact: true })).toBeInViewport();
+    const viewport = page.viewportSize()!;
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(viewport.width);
+    const headingSize = await page
+      .locator('.hero h1')
+      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+    expect(headingSize).toBeLessThanOrEqual(
+      testInfo.project.name === 'mobile-chrome' ? 48 : 64,
+    );
+    const homeAudit = await accessibilityAudit(page).analyze();
+    expect(homeAudit.violations).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath('home-map.png'),
+      fullPage: true,
+    });
+
+    await page.goto('/journal');
+    const read = page.locator('.archive-record__action').first();
+    if (await read.count()) {
+      const colors = () =>
+        read.evaluate((element) => ({
+          color: getComputedStyle(element).color,
+          background: getComputedStyle(element).backgroundColor,
+        }));
+      const before = await colors();
+      await read.hover();
+      expect(await colors()).toEqual(before);
+    }
+    const journalAudit = await accessibilityAudit(page).analyze();
+    expect(journalAudit.violations).toEqual([]);
+    await page.goto('/settings');
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    expect(browserErrors).toEqual([]);
+
+    const health = await page.request.get('/api/admin/health');
+    expect(health.status()).toBe(404);
+    await admin
+      .from('profiles')
+      .update({ access_status: 'revoked' })
+      .eq('id', userId);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login\?reason=access$/);
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+  } finally {
+    const { error: cleanupError } = await admin.auth.admin.deleteUser(userId);
+    expect(cleanupError).toBeNull();
+  }
+});
+
+test('administrator health works and upload authorization cannot bypass account quotas', async ({
+  page,
+  browser,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'One local administrator quota test is enough.');
+  const { admin } = clients();
+  await signIn(page, process.env.ADMIN_EMAIL ?? 'admin@example.test');
+  const health = await page.request.get('/api/admin/health');
+  expect(health.status()).toBe(200);
+  expect(await health.json()).toMatchObject({ status: 'ok', database: true });
+  // Use the same opaque HMAC key as the trusted server, never alter actual media.
+  const { createHmac } = await import('node:crypto');
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id')
+    .eq('email', process.env.ADMIN_EMAIL ?? 'admin@example.test')
+    .single();
+  const keyHash = createHmac('sha256', process.env.SUPABASE_SECRET_KEY!)
+    .update(`upload:${profile!.id}`)
+    .digest('hex');
+  const { data: previous } = await admin
+    .from('request_limits')
+    .select('*')
+    .eq('key_hash', keyHash)
+    .maybeSingle();
+  try {
+    const { error } = await admin.from('request_limits').upsert({
+      key_hash: keyHash,
+      request_count: 120,
+      expires_at: new Date(Date.now() + 3600000).toISOString(),
+    });
+    expect(error).toBeNull();
+    const response = await page.request.post('/api/admin/media/uploads', {
+      headers: { Origin: new URL(page.url()).origin },
+      data: { filename: 'quota-check.jpg', mimeType: 'image/jpeg', size: 1000 },
+    });
+    expect(response.status()).toBe(429);
+    expect(response.headers()['retry-after']).toBeTruthy();
+  } finally {
+    if (previous) await admin.from('request_limits').upsert(previous);
+    else await admin.from('request_limits').delete().eq('key_hash', keyHash);
+  }
+
+  const invitationKey = createHmac('sha256', process.env.SUPABASE_SECRET_KEY!)
+    .update(`invitation:${profile!.id}`)
+    .digest('hex');
+  const { data: invitationPrevious } = await admin
+    .from('request_limits')
+    .select('*')
+    .eq('key_hash', invitationKey)
+    .maybeSingle();
+  const blockedEmail = `quota-check-${Date.now()}@example.test`;
+  try {
+    await admin.from('request_limits').upsert({
+      key_hash: invitationKey,
+      request_count: 30,
+      expires_at: new Date(Date.now() + 3600000).toISOString(),
+    });
+    await page.goto('/admin/invitations');
+    await page.getByLabel('Email address').fill(blockedEmail);
+    await page.getByRole('button', { name: 'Send invitation' }).click();
+    await expect(
+      page.getByText(
+        'Invitation sending is temporarily limited. Please wait and try again.',
+      ),
+    ).toBeVisible();
+    const { data: invitation, error: invitationError } = await admin
+      .from('invitations')
+      .select('id')
+      .eq('email', blockedEmail)
+      .maybeSingle();
+    expect(invitationError).toBeNull();
+    expect(invitation).toBeNull();
+  } finally {
+    if (invitationPrevious)
+      await admin.from('request_limits').upsert(invitationPrevious);
+    else
+      await admin.from('request_limits').delete().eq('key_hash', invitationKey);
+  }
+
+  const loginKey = createHmac('sha256', process.env.SUPABASE_SECRET_KEY!)
+    .update(`login:${blockedEmail}`)
+    .digest('hex');
+  const anonymousContext = await browser.newContext();
+  try {
+    await admin.from('request_limits').upsert({
+      key_hash: loginKey,
+      request_count: 5,
+      expires_at: new Date(Date.now() + 900000).toISOString(),
+    });
+    const anonymousPage = await anonymousContext.newPage();
+    await anonymousPage.goto('/login');
+    await anonymousPage.getByLabel('Email address').fill(blockedEmail);
+    await anonymousPage
+      .getByRole('button', { name: 'Email me a sign-in link' })
+      .click();
+    await expect(
+      anonymousPage.getByText(
+        'If that address has access, its sign-in link is waiting in the email inbox.',
+      ),
+    ).toBeVisible();
+  } finally {
+    await anonymousContext.close();
+    await admin.from('request_limits').delete().eq('key_hash', loginKey);
+  }
+});

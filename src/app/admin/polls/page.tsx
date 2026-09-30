@@ -58,7 +58,7 @@ export default async function PollsAdminPage({
         </div>
         <nav aria-label="Administrator navigation">
           <Link href="/admin">Journal desk</Link>
-          <Link href="/polls">Visitor view</Link>
+          <Link href="/">Visitor view</Link>
         </nav>
       </header>
 

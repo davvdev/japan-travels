@@ -15,7 +15,7 @@ export async function castPollVoteAction(formData: FormData) {
   });
 
   if (!parsed.success) {
-    redirect('/polls?result=invalid');
+    redirect('/?pollResult=invalid');
   }
 
   const supabase = await createServerSupabaseClient();
@@ -25,9 +25,13 @@ export async function castPollVoteAction(formData: FormData) {
   });
 
   if (error) {
-    redirect('/polls?result=unavailable');
+    redirect(
+      error.code === 'P0429'
+        ? '/?pollResult=limited'
+        : '/?pollResult=unavailable',
+    );
   }
 
-  revalidatePath('/polls');
-  redirect(`/polls?result=voted#poll-${parsed.data.pollId}`);
+  revalidatePath('/');
+  redirect(`/?pollResult=voted#poll-${parsed.data.pollId}`);
 }

@@ -6,3 +6,6 @@ next-env.d.ts
 coverage/
 playwright-report/
 test-results/
+local-backups/
+.local-tools/
+public/maps/world.geojson

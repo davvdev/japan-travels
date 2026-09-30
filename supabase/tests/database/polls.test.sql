@@ -2,6 +2,9 @@ begin;
 
 select plan(26);
 
+-- Isolate fixture label lookups from real polls; rollback restores all records.
+delete from public.polls;
+
 insert into auth.users (id, email)
 values
   ('a1000000-0000-0000-0000-000000000001', 'poll-admin@example.test'),

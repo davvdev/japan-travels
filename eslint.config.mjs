@@ -11,5 +11,7 @@ export default defineConfig([
     'out/**',
     'playwright-report/**',
     'test-results/**',
+    'local-backups/**',
+    '.local-tools/**',
   ]),
 ]);
