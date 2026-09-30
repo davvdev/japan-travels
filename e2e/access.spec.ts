@@ -184,6 +184,102 @@ async function cleanupPublishingFixtures() {
   }
 }
 
+async function cleanupPollFixtures() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+
+  if (!supabaseUrl || !secretKey) {
+    throw new Error('The browser test needs local Supabase configuration.');
+  }
+
+  const admin = createClient<Database>(supabaseUrl, secretKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { error } = await admin
+    .from('polls')
+    .delete()
+    .like('question', 'Browser poll:%');
+
+  expect(error).toBeNull();
+}
+
+async function verifyDestinationPoll(
+  adminPage: Awaited<ReturnType<typeof acceptInvite>>['page'],
+  visitorPage: Awaited<ReturnType<typeof acceptInvite>>['page'],
+) {
+  const question = `Browser poll: where next ${Date.now()}?`;
+  await cleanupPollFixtures();
+
+  await adminPage.goto('/admin/polls');
+  await adminPage.getByLabel('Question').fill(question);
+  await adminPage.getByLabel('Option 1', { exact: true }).fill('Nara day trip');
+  await adminPage.getByLabel('Option 2', { exact: true }).fill('Kobe harbor');
+  await adminPage.getByRole('button', { name: 'Open poll' }).click();
+  await expect(
+    adminPage.getByText('The destination poll is open.'),
+  ).toBeVisible();
+
+  await visitorPage.goto('/polls');
+  const visitorPoll = visitorPage.locator('.poll-card').filter({
+    hasText: question,
+  });
+  await expect(visitorPoll).toBeVisible();
+  await visitorPoll.getByRole('radio', { name: /Nara day trip/i }).check();
+  await visitorPoll.getByRole('button', { name: 'Cast my vote' }).click();
+  await expect(
+    visitorPage.getByText(
+      'Your choice is recorded. You can change it while voting is open.',
+    ),
+  ).toBeVisible();
+
+  const updatedVisitorPoll = visitorPage.locator('.poll-card').filter({
+    hasText: question,
+  });
+  await expect(updatedVisitorPoll.getByText('1 vote · 100%')).toBeVisible();
+  await updatedVisitorPoll.getByRole('radio', { name: /Kobe harbor/i }).check();
+  await updatedVisitorPoll
+    .getByRole('button', { name: 'Change my vote' })
+    .click();
+  await expect(
+    visitorPage
+      .locator('.poll-card')
+      .filter({ hasText: question })
+      .getByRole('radio', { name: /Kobe harbor/i }),
+  ).toBeChecked();
+
+  await adminPage.goto('/admin/polls');
+  const adminPoll = adminPage.locator('.poll-admin-card').filter({
+    hasText: question,
+  });
+  await expect(adminPoll.getByText('1 total votes')).toBeVisible();
+  await adminPoll.getByRole('button', { name: 'Close voting' }).click();
+  await expect(adminPage.getByText('Voting is now closed')).toBeVisible();
+
+  await visitorPage.goto('/polls');
+  const closedPoll = visitorPage.locator('.poll-card').filter({
+    hasText: question,
+  });
+  await expect(closedPoll.getByText('closed', { exact: true })).toBeVisible();
+  await expect(
+    closedPoll.getByRole('radio', { name: /Kobe harbor/i }),
+  ).toBeDisabled();
+  await expect(closedPoll.getByRole('button', { name: /vote/i })).toHaveCount(
+    0,
+  );
+
+  await adminPage.goto('/admin/polls');
+  await adminPage
+    .locator('.poll-admin-card')
+    .filter({ hasText: question })
+    .getByRole('button', { name: 'Archive poll' })
+    .click();
+  await expect(
+    adminPage.getByText('The closed poll was moved into the archive.'),
+  ).toBeVisible();
+
+  await cleanupPollFixtures();
+}
+
 async function verifyPhotoIntake(
   page: Awaited<ReturnType<typeof acceptInvite>>['page'],
 ) {
@@ -560,7 +656,8 @@ async function verifyPublishing(
           .eq('post_id', story!.id)
           .single()
       ).data!.id,
-    );
+    )
+    .eq('recipient_email', notification.recipient);
 
   expect(deliveryError).toBeNull();
   expect(deliveryCount).toBe(1);
@@ -664,6 +761,8 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
       visitor.page.getByRole('heading', { name: 'Email is on' }),
     ).toBeVisible();
   }
+
+  await verifyDestinationPoll(admin.page, visitor.page);
 
   const existingMessageIds = await emailMessageIds(request, visitorEmail);
   await verifyPublishing(admin.page, photo, {

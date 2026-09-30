@@ -1,29 +1,36 @@
-# Japan Travels
+# Davidoko
 
 An invite-only travel journal for sharing trips with friends and family.
 
-The site combines a location-based map with a chronological journal. Posts may cover multiple cities, while each city keeps its own page and links directly to the relevant section of a post. Visitors can read and opt into first-publication email notifications; destination polls follow in the next phase. A single administrator manages invitations and all published content.
+The site combines a location-based map with a chronological journal. Posts may
+cover multiple cities, while each city keeps its own page and links directly to
+the relevant section of a post. Visitors can read, opt into first-publication
+email notifications, and vote in destination polls. A single administrator
+manages invitations, published content, and poll lifecycles.
 
 ## Status
 
-Phase 4 is complete locally. Invited visitors can navigate the published map,
-search the Places menu and directory, browse the chronological journal, read
-full photo/video stories, and move from a city page directly to that city's
-anchored section in a multi-place story. Private photo responses are checked
-against the active session and current publication state.
+Phase 6 is complete locally. Invited visitors can navigate the published map,
+search the Places menu and directory, browse full photo/video stories, manage
+publication email consent, and cast or change one choice in an open destination
+poll. The administrator can create, close, archive, and inspect polls. Private
+content, photos, results, and mutations are checked against the active session
+and current database state.
 
-The current interface is the first Davidoko visual pass: a minimalist
-stone-and-charcoal system with a map-dominant home page and one latest record.
-It draws on the restrained atmosphere of NieR:Automata and the low-clutter
-hierarchy of FromSoftware's site without copying their assets or branding. The
-display headings are responsive and bounded so the map and story content remain
-the visual focus on desktop and Android-sized screens.
+The current interface uses Davidoko's paper, ink, vermilion, antique-gold, and
+moss visual system. Weathered material atmosphere is paired with bold,
+asymmetric editorial composition without copying game assets or branding.
+Display headings and graphic panels are responsive so maps, polls, and travel
+photography remain usable on desktop and Android-sized screens.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
 The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded
 in [the photo intake notes](docs/media-ingest.md).
 The Phase 3 authoring workflow and publication invariants are recorded in
 [the publishing notes](docs/publishing.md).
+Publication-email behavior is recorded in
+[the email notification notes](docs/email-notifications.md), and the Phase 6
+poll lifecycle is recorded in [the destination poll notes](docs/polls.md).
 
 ## Local development
 

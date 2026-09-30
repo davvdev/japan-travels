@@ -418,6 +418,144 @@ export type Database = {
           },
         ];
       };
+      poll_options: {
+        Row: {
+          created_at: string;
+          id: string;
+          label: string;
+          place_id: string | null;
+          poll_id: string;
+          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          label: string;
+          place_id?: string | null;
+          poll_id: string;
+          position: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          label?: string;
+          place_id?: string | null;
+          poll_id?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'poll_options_place_id_fkey';
+            columns: ['place_id'];
+            isOneToOne: false;
+            referencedRelation: 'places';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'poll_options_poll_id_fkey';
+            columns: ['poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'polls';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      poll_votes: {
+        Row: {
+          created_at: string;
+          option_id: string;
+          poll_id: string;
+          updated_at: string;
+          user_id: string;
+          voted_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          option_id: string;
+          poll_id: string;
+          updated_at?: string;
+          user_id: string;
+          voted_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          option_id?: string;
+          poll_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          voted_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'poll_votes_option_belongs_to_poll';
+            columns: ['option_id', 'poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'poll_options';
+            referencedColumns: ['id', 'poll_id'];
+          },
+          {
+            foreignKeyName: 'poll_votes_poll_id_fkey';
+            columns: ['poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'polls';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'poll_votes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      polls: {
+        Row: {
+          closes_at: string | null;
+          created_at: string;
+          created_by: string;
+          description: string;
+          id: string;
+          opens_at: string;
+          question: string;
+          state: Database['public']['Enums']['poll_state'];
+          updated_at: string;
+        };
+        Insert: {
+          closes_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          description?: string;
+          id?: string;
+          opens_at?: string;
+          question: string;
+          state?: Database['public']['Enums']['poll_state'];
+          updated_at?: string;
+        };
+        Update: {
+          closes_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          description?: string;
+          id?: string;
+          opens_at?: string;
+          question?: string;
+          state?: Database['public']['Enums']['poll_state'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'polls_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       post_sections: {
         Row: {
           anchor: string;
@@ -691,6 +829,14 @@ export type Database = {
         };
         Returns: string;
       };
+      archive_poll: {
+        Args: { p_actor_id: string; p_poll_id: string };
+        Returns: undefined;
+      };
+      cast_poll_vote: {
+        Args: { p_option_id: string; p_poll_id: string };
+        Returns: undefined;
+      };
       claim_email_deliveries: {
         Args: { p_limit?: number };
         Returns: {
@@ -716,6 +862,28 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      close_poll: {
+        Args: { p_actor_id: string; p_poll_id: string };
+        Returns: undefined;
+      };
+      create_poll: {
+        Args: {
+          p_actor_id: string;
+          p_closes_at: string | null;
+          p_description: string;
+          p_option_labels: string[];
+          p_option_place_ids: Array<string | null>;
+          p_question: string;
+        };
+        Returns: string;
+      };
+      get_poll_results: {
+        Args: { p_poll_id: string };
+        Returns: {
+          option_id: string;
+          vote_count: number;
+        }[];
       };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -755,6 +923,7 @@ export type Database = {
         | 'failed';
       media_kind: 'photo' | 'video';
       post_state: 'draft' | 'published' | 'unpublished';
+      poll_state: 'open' | 'closed' | 'archived';
       video_provider: 'youtube';
     };
     CompositeTypes: {
@@ -907,6 +1076,7 @@ export const Constants = {
       ],
       media_kind: ['photo', 'video'],
       post_state: ['draft', 'published', 'unpublished'],
+      poll_state: ['open', 'closed', 'archived'],
       video_provider: ['youtube'],
     },
   },

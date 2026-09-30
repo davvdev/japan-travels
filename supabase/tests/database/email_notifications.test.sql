@@ -2,6 +2,19 @@ begin;
 
 select plan(18);
 
+-- Keep this transaction deterministic when the developer's local outbox has
+-- pending records from manual testing. The rollback restores their state.
+update public.email_deliveries
+set state = 'cancelled',
+    claimed_at = null,
+    last_error = 'Temporarily isolated by the database test.'
+where state in ('pending', 'processing', 'retry');
+
+update public.subscriptions
+set enabled = false,
+    unsubscribed_at = now()
+where enabled;
+
 insert into auth.users (id, email)
 values
   ('91000000-0000-0000-0000-000000000001', 'email-admin@example.test'),
@@ -110,6 +123,11 @@ select is(
       from public.publication_events
       where post_id = '95000000-0000-0000-0000-000000000005'
     )
+      and recipient_user_id in (
+        '92000000-0000-0000-0000-000000000002',
+        '93000000-0000-0000-0000-000000000003',
+        '94000000-0000-0000-0000-000000000004'
+      )
   ),
   1::bigint,
   'only active opted-in accounts enter the delivery outbox'
@@ -124,6 +142,11 @@ select is(
       from public.publication_events
       where post_id = '95000000-0000-0000-0000-000000000005'
     )
+      and recipient_user_id in (
+        '92000000-0000-0000-0000-000000000002',
+        '93000000-0000-0000-0000-000000000003',
+        '94000000-0000-0000-0000-000000000004'
+      )
   ),
   'email-reader@example.test',
   'the outbox snapshots the eligible recipient address'

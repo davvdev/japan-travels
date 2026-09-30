@@ -294,6 +294,16 @@ inspect and retry delivery records without exposing them to visitors.
 
 **Exit:** Each active account has at most one current choice per poll and no vote can be changed after closure.
 
+Implemented locally on 2026-09-29. The administrator can create an immediately
+open poll with 2–8 ordered options, optional place links, contextual copy, and an
+optional closing time, then close and archive it without deleting its history.
+Active invited accounts can cast or replace one choice while the poll is open;
+aggregate results become visible after voting and are always visible to the
+administrator. Database functions enforce active access, option ownership,
+one-vote uniqueness, deadlines, and irreversible closure. RLS hides voter
+identities from other visitors. Unit, database, desktop browser, and
+Android-sized visual checks cover the complete lifecycle.
+
 ### Phase 7: hardening and launch
 
 - Complete end-to-end privacy and role tests.

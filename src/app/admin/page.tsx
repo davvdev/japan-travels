@@ -53,11 +53,11 @@ export default async function AdminPage() {
             Inspect first-publication deliveries and retry temporary failures.
           </p>
         </Link>
-        <article className="admin-card admin-card--muted">
-          <span>Coming later</span>
+        <Link className="admin-card" href="/admin/polls">
+          <span>Phase 6</span>
           <h2>Destination polls</h2>
-          <p>Polls follow the journal and place browsing experience.</p>
-        </article>
+          <p>Create the next shortlist, close voting, and inspect results.</p>
+        </Link>
       </section>
     </main>
   );
