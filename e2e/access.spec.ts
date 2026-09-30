@@ -22,7 +22,29 @@ type MailpitList = {
 
 type MailpitMessage = {
   HTML: string;
+  ListUnsubscribe?: {
+    Header: string;
+    HeaderPost: string;
+    Links: string[];
+  };
 };
+
+async function publicationMessages(
+  request: APIRequestContext,
+  recipient: string,
+  subject: string,
+  excludedIds = new Set<string>(),
+) {
+  const response = await request.get('http://127.0.0.1:54324/api/v1/messages');
+  const list = (await response.json()) as MailpitList;
+
+  return list.messages.filter(
+    (message) =>
+      !excludedIds.has(message.ID) &&
+      message.Subject === subject &&
+      message.To.some((address) => address.Address === recipient),
+  );
+}
 
 async function emailMessageIds(request: APIRequestContext, recipient: string) {
   const response = await request.get('http://127.0.0.1:54324/api/v1/messages');
@@ -274,6 +296,12 @@ async function verifyPhotoIntake(
 async function verifyPublishing(
   page: Awaited<ReturnType<typeof acceptInvite>>['page'],
   photo: Awaited<ReturnType<typeof verifyPhotoIntake>>,
+  notification: {
+    existingMessageIds: Set<string>;
+    recipient: string;
+    request: APIRequestContext;
+    visitorPage: Awaited<ReturnType<typeof acceptInvite>>['page'];
+  },
 ) {
   const unique = Date.now();
   const storyTitle = `A Browser-Test Day in Nara ${unique}`;
@@ -356,6 +384,81 @@ async function verifyPublishing(
     page.getByText(
       'The story is published. Its one-time publication event was created.',
     ),
+  ).toBeVisible();
+
+  const publicationSubject = `New on Davidoko: ${storyTitle}`;
+  let capturedMessage: MailpitSummary | undefined;
+  await expect
+    .poll(
+      async () => {
+        const messages = await publicationMessages(
+          notification.request,
+          notification.recipient,
+          publicationSubject,
+          notification.existingMessageIds,
+        );
+        capturedMessage = messages[0];
+        return messages.length;
+      },
+      { timeout: 10_000 },
+    )
+    .toBe(1);
+
+  if (!capturedMessage) {
+    throw new Error('The publication email was not captured by Mailpit.');
+  }
+
+  const capturedResponse = await notification.request.get(
+    `http://127.0.0.1:54324/api/v1/message/${capturedMessage.ID}`,
+  );
+  const captured = (await capturedResponse.json()) as MailpitMessage;
+  const emailLinks = [...captured.HTML.matchAll(/href="([^"]+)"/g)].map(
+    (match) => match[1],
+  );
+  const unsubscribeLink = emailLinks.find((link) =>
+    link.includes('/unsubscribe?token='),
+  );
+  const oneClickUnsubscribeLink = captured.ListUnsubscribe?.Links.find((link) =>
+    link.includes('/api/unsubscribe?token='),
+  );
+
+  expect(emailLinks).toContain(
+    `http://localhost:3000/journal/${storyTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')}`,
+  );
+  expect(unsubscribeLink).toBeTruthy();
+  expect(captured.ListUnsubscribe?.HeaderPost).toBe(
+    'List-Unsubscribe=One-Click',
+  );
+  expect(oneClickUnsubscribeLink).toBeTruthy();
+
+  const oneClickResponse = await notification.request.post(
+    oneClickUnsubscribeLink!,
+  );
+  expect(oneClickResponse.status()).toBe(200);
+  expect(await oneClickResponse.json()).toEqual({ unsubscribed: true });
+
+  await notification.visitorPage.goto(unsubscribeLink!);
+  await expect(
+    notification.visitorPage.getByRole('heading', {
+      name: 'Stop new-story email?',
+    }),
+  ).toBeVisible();
+  await notification.visitorPage
+    .getByRole('button', { name: 'Turn off publication email' })
+    .click();
+  await expect(
+    notification.visitorPage.getByRole('heading', {
+      name: 'Email updates are off.',
+    }),
+  ).toBeVisible();
+  await notification.visitorPage.goto('/');
+  await expect(
+    notification.visitorPage.getByRole('heading', {
+      name: 'A record of places and the days between.',
+    }),
   ).toBeVisible();
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -445,6 +548,48 @@ async function verifyPublishing(
   expect(eventError).toBeNull();
   expect(eventCount).toBe(1);
 
+  const { count: deliveryCount, error: deliveryError } = await admin
+    .from('email_deliveries')
+    .select('id', { count: 'exact', head: true })
+    .eq(
+      'publication_event_id',
+      (
+        await admin
+          .from('publication_events')
+          .select('id')
+          .eq('post_id', story!.id)
+          .single()
+      ).data!.id,
+    );
+
+  expect(deliveryError).toBeNull();
+  expect(deliveryCount).toBe(1);
+  expect(
+    await publicationMessages(
+      notification.request,
+      notification.recipient,
+      publicationSubject,
+      notification.existingMessageIds,
+    ),
+  ).toHaveLength(1);
+
+  const { data: subscription, error: subscriptionError } = await admin
+    .from('subscriptions')
+    .select('enabled')
+    .eq(
+      'user_id',
+      (
+        await admin
+          .from('profiles')
+          .select('id')
+          .eq('email', notification.recipient)
+          .single()
+      ).data!.id,
+    )
+    .single();
+  expect(subscriptionError).toBeNull();
+  expect(subscription?.enabled).toBe(false);
+
   await page.getByRole('button', { name: 'Unpublish' }).click();
   const attachedMedia = page.locator('.attached-media-card');
   await attachedMedia
@@ -488,7 +633,6 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
   await admin.page.getByRole('link', { name: 'Admin' }).click();
   await cleanupPublishingFixtures();
   const photo = await verifyPhotoIntake(admin.page);
-  await verifyPublishing(admin.page, photo);
   await admin.page.goto('/admin');
   await admin.page.getByRole('link', { name: 'Invitations' }).click();
   await admin.page.getByLabel('Email address').fill(visitorEmail);
@@ -504,6 +648,30 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
 
   const adminResponse = await visitor.page.goto('/admin');
   expect(adminResponse?.status()).toBe(404);
+
+  await visitor.page.goto('/settings');
+  const subscribeButton = visitor.page.getByRole('button', {
+    name: 'Email me new stories',
+  });
+
+  if (await subscribeButton.count()) {
+    await subscribeButton.click();
+    await expect(
+      visitor.page.getByText('New-story email is now on.'),
+    ).toBeVisible();
+  } else {
+    await expect(
+      visitor.page.getByRole('heading', { name: 'Email is on' }),
+    ).toBeVisible();
+  }
+
+  const existingMessageIds = await emailMessageIds(request, visitorEmail);
+  await verifyPublishing(admin.page, photo, {
+    existingMessageIds,
+    recipient: visitorEmail,
+    request,
+    visitorPage: visitor.page,
+  });
 
   await admin.page.goto('/admin/invitations');
   const visitorRow = admin.page

@@ -2,7 +2,7 @@
 
 An invite-only travel journal for sharing trips with friends and family.
 
-The site combines a location-based map with a chronological journal. Posts may cover multiple cities, while each city keeps its own page and links directly to the relevant section of a post. Visitors can read now; email notifications and destination polls follow in later phases. A single administrator manages invitations and all published content.
+The site combines a location-based map with a chronological journal. Posts may cover multiple cities, while each city keeps its own page and links directly to the relevant section of a post. Visitors can read and opt into first-publication email notifications; destination polls follow in the next phase. A single administrator manages invitations and all published content.
 
 ## Status
 

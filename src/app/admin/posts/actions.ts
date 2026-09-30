@@ -36,6 +36,7 @@ import {
 } from '@/lib/content/schemas';
 import { slugify } from '@/lib/content/slug';
 import { parseYouTubeReference } from '@/lib/content/youtube';
+import { processPublicationEmailQueue } from '@/lib/email/worker';
 
 function resultFromError(error: unknown) {
   if (!(error instanceof ContentAdminError)) {
@@ -462,6 +463,15 @@ export async function publishPostAction(formData: FormData) {
     });
   } catch (error) {
     postRedirect(postId.data, resultFromError(error));
+  }
+
+  if (firstPublication) {
+    try {
+      await processPublicationEmailQueue(50);
+    } catch {
+      // Publication is durable even if the delivery provider is unavailable.
+      // The administrator can retry its preserved outbox rows separately.
+    }
   }
 
   postRedirect(

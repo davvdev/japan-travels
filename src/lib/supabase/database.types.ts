@@ -34,6 +34,75 @@ export type Database = {
   };
   public: {
     Tables: {
+      email_deliveries: {
+        Row: {
+          attempt_count: number;
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          last_error: string | null;
+          next_attempt_at: string;
+          post_slug: string;
+          post_title: string;
+          provider_message_id: string | null;
+          publication_event_id: string;
+          recipient_email: string;
+          recipient_user_id: string;
+          sent_at: string | null;
+          state: Database['public']['Enums']['email_delivery_state'];
+          updated_at: string;
+        };
+        Insert: {
+          attempt_count?: number;
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          post_slug: string;
+          post_title: string;
+          provider_message_id?: string | null;
+          publication_event_id: string;
+          recipient_email: string;
+          recipient_user_id: string;
+          sent_at?: string | null;
+          state?: Database['public']['Enums']['email_delivery_state'];
+          updated_at?: string;
+        };
+        Update: {
+          attempt_count?: number;
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          last_error?: string | null;
+          next_attempt_at?: string;
+          post_slug?: string;
+          post_title?: string;
+          provider_message_id?: string | null;
+          publication_event_id?: string;
+          recipient_email?: string;
+          recipient_user_id?: string;
+          sent_at?: string | null;
+          state?: Database['public']['Enums']['email_delivery_state'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'email_deliveries_publication_event_id_fkey';
+            columns: ['publication_event_id'];
+            isOneToOne: false;
+            referencedRelation: 'publication_events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'email_deliveries_recipient_user_id_fkey';
+            columns: ['recipient_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       invitations: {
         Row: {
           accepted_at: string | null;
@@ -622,6 +691,32 @@ export type Database = {
         };
         Returns: string;
       };
+      claim_email_deliveries: {
+        Args: { p_limit?: number };
+        Returns: {
+          attempt_count: number;
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          last_error: string | null;
+          next_attempt_at: string;
+          post_slug: string;
+          post_title: string;
+          provider_message_id: string | null;
+          publication_event_id: string;
+          recipient_email: string;
+          recipient_user_id: string;
+          sent_at: string | null;
+          state: Database['public']['Enums']['email_delivery_state'];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: '*';
+          to: 'email_deliveries';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       move_post_section: {
@@ -649,6 +744,8 @@ export type Database = {
       access_status: 'active' | 'revoked';
       app_role: 'admin' | 'visitor';
       city_suggestion_source: 'none' | 'local_catalog' | 'mapbox' | 'manual';
+      email_delivery_state:
+        'pending' | 'processing' | 'retry' | 'sent' | 'cancelled' | 'failed';
       invitation_status: 'pending' | 'accepted' | 'revoked' | 'expired';
       media_ingest_state:
         | 'awaiting_upload'
@@ -792,6 +889,14 @@ export const Constants = {
       access_status: ['active', 'revoked'],
       app_role: ['admin', 'visitor'],
       city_suggestion_source: ['none', 'local_catalog', 'mapbox', 'manual'],
+      email_delivery_state: [
+        'pending',
+        'processing',
+        'retry',
+        'sent',
+        'cancelled',
+        'failed',
+      ],
       invitation_status: ['pending', 'accepted', 'revoked', 'expired'],
       media_ingest_state: [
         'awaiting_upload',

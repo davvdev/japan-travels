@@ -3524,9 +3524,15 @@ a.admin-card:hover,
 
   .account-nav {
     width: 100%;
+    gap: 12px 18px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     padding-top: 14px;
     border-top: 1px solid var(--line);
-    justify-content: space-between;
+  }
+
+  .account-nav form {
+    margin-left: auto;
   }
 
   .account-nav > a,
@@ -3716,5 +3722,125 @@ a.admin-card:hover,
   .route-state__line,
   .route-state__panel {
     animation: none;
+  }
+}
+
+/* Subscription and publication email ------------------------------------ */
+
+.settings-page {
+  width: min(100% - 40px, 1120px);
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: clamp(72px, 8vw, 124px) 0 clamp(100px, 12vw, 170px);
+}
+
+.settings-page__intro {
+  max-width: 780px;
+}
+
+.settings-page__intro h1 {
+  margin-bottom: 26px;
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 6vw, 5.8rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+
+.settings-page__intro > p:last-child,
+.settings-card p,
+.notification-toolbar p {
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+
+.settings-page > .notice {
+  max-width: none;
+  margin: 34px 0 0;
+}
+
+.settings-card,
+.notification-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: center;
+  margin-top: 48px;
+  padding: clamp(28px, 5vw, 52px);
+  border: 1px solid var(--line);
+  background: rgba(170, 163, 142, 0.24);
+}
+
+.settings-card .eyebrow,
+.notification-toolbar .eyebrow {
+  margin-bottom: 14px;
+}
+
+.settings-card h2,
+.notification-toolbar h2 {
+  margin-bottom: 12px;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.settings-card p,
+.notification-toolbar p {
+  max-width: 620px;
+  margin: 0;
+}
+
+.unsubscribe-card .auth-card__footnote {
+  display: inline-block;
+}
+
+.notification-toolbar {
+  margin-top: 54px;
+}
+
+.notification-log {
+  margin-top: 86px;
+}
+
+.notification-log__detail {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-tag--sent {
+  background: var(--matcha);
+}
+
+.status-tag--retry,
+.status-tag--processing,
+.status-tag--pending {
+  background: var(--surface-dark);
+}
+
+.status-tag--failed,
+.status-tag--cancelled {
+  background: rgba(116, 111, 96, 0.3);
+}
+
+@media (max-width: 700px) {
+  .settings-page {
+    width: calc(100% - 36px);
+    padding-top: 64px;
+  }
+
+  .settings-card,
+  .notification-toolbar {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .settings-card form,
+  .settings-card button,
+  .notification-toolbar form,
+  .notification-toolbar button {
+    width: 100%;
   }
 }

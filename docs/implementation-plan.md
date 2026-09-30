@@ -135,13 +135,14 @@ Important architectural rules:
 
 ### Administrator routes
 
-| Route                | Purpose                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| `/admin`             | Drafts, recent publications, upload status, and active poll |
-| `/admin/posts/new`   | Start a post and batch upload media                         |
-| `/admin/posts/[id]`  | Edit, preview, publish, or unpublish                        |
-| `/admin/invitations` | Invite, resend, revoke, and inspect access                  |
-| `/admin/polls`       | Create, close, archive, and inspect polls                   |
+| Route                  | Purpose                                                     |
+| ---------------------- | ----------------------------------------------------------- |
+| `/admin`               | Drafts, recent publications, upload status, and active poll |
+| `/admin/posts/new`     | Start a post and batch upload media                         |
+| `/admin/posts/[id]`    | Edit, preview, publish, or unpublish                        |
+| `/admin/invitations`   | Invite, resend, revoke, and inspect access                  |
+| `/admin/notifications` | Inspect publication delivery state and retry failures       |
+| `/admin/polls`         | Create, close, archive, and inspect polls                   |
 
 ## 5. Data model
 
@@ -274,6 +275,15 @@ and verifies the map-to-city-to-anchored-story path before cleanup.
 - Ensure previews, edits, and republishes cannot accidentally notify users.
 
 **Exit:** A first publication sends exactly one notification to each opted-in active visitor, and unsubscribe works without affecting access.
+
+Implemented locally on 2026-09-29. Account settings keep notification consent
+separate from invitation access. First publication atomically snapshots each
+eligible subscriber into a unique per-recipient outbox row; edits and
+republishes cannot enqueue another. A leased worker delivers through Mailpit
+locally or Resend in hosted environments, records provider IDs and retries, and
+uses stable provider idempotency keys. Publication messages include signed
+unsubscribe links plus one-click unsubscribe headers. The administrator can
+inspect and retry delivery records without exposing them to visitors.
 
 ### Phase 6: destination polls
 

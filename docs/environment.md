@@ -21,6 +21,11 @@ story editor searches the bundled Japanese city catalog. With it, the
 administrator-only server route adds worldwide city search; the token is never
 sent to the browser.
 
+Publication email uses Mailpit automatically when the application URL is local.
+Hosted environments set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, a verified
+`EMAIL_FROM`, and a unique `UNSUBSCRIBE_SIGNING_SECRET` of at least 32
+characters. Never reuse the unsubscribe secret between preview and production.
+
 ## Runtime
 
 - Node.js: 24 LTS, pinned in `.nvmrc`.
@@ -40,6 +45,10 @@ After adding those keys to `.env.local`, run `npm run local:bootstrap-admin`.
 The synthetic `admin@example.test` invitation appears only in Mailpit at
 http://127.0.0.1:54324. `npm run local:reset` recreates the local database from
 migrations; it must never be pointed at a hosted environment.
+
+Publication notifications also appear in that Mailpit inbox. The application
+uses Mailpit's loopback-only HTTP send endpoint locally, so development messages
+cannot reach real recipients.
 
 ## Provider separation
 

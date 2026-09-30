@@ -46,6 +46,13 @@ export default async function AdminPage() {
             display copies.
           </p>
         </Link>
+        <Link className="admin-card" href="/admin/notifications">
+          <span>Phase 5</span>
+          <h2>Publication email</h2>
+          <p>
+            Inspect first-publication deliveries and retry temporary failures.
+          </p>
+        </Link>
         <article className="admin-card admin-card--muted">
           <span>Coming later</span>
           <h2>Destination polls</h2>
