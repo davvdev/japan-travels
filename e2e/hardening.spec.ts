@@ -233,7 +233,19 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       .not.toBe(startingTransform);
     await map.getByRole('button', { name: 'Zoom in' }).click();
     await page.getByRole('button', { name: 'Japan view' }).click();
-    await expect(map.getByText('Tokyo', { exact: true })).toBeInViewport();
+    const [mapBoundsAfterReset, tokyoBounds] = await Promise.all([
+      map.boundingBox(),
+      map.getByText('Tokyo', { exact: true }).boundingBox(),
+    ]);
+    expect(tokyoBounds).not.toBeNull();
+    expect(tokyoBounds!.x).toBeGreaterThanOrEqual(mapBoundsAfterReset!.x);
+    expect(tokyoBounds!.x + tokyoBounds!.width).toBeLessThanOrEqual(
+      mapBoundsAfterReset!.x + mapBoundsAfterReset!.width,
+    );
+    expect(tokyoBounds!.y).toBeGreaterThanOrEqual(mapBoundsAfterReset!.y);
+    expect(tokyoBounds!.y + tokyoBounds!.height).toBeLessThanOrEqual(
+      mapBoundsAfterReset!.y + mapBoundsAfterReset!.height,
+    );
     const viewport = page.viewportSize()!;
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

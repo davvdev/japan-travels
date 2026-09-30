@@ -102,6 +102,10 @@
 .archive-record:hover .record-label {
   color: var(--vermilion);
 }
+.archive-record .record-label,
+.archive-record:hover .record-label {
+  color: var(--vermilion-dark);
+}
 .archive-record:hover .record-places a {
   color: var(--ink);
   border-color: var(--ink);

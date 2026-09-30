@@ -517,8 +517,11 @@ async function verifyPublishing(
     link.includes('/api/unsubscribe?token='),
   );
 
+  const applicationOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
+  ).replace(/\/$/, '');
   expect(emailLinks).toContain(
-    `http://localhost:3000/journal/${storyTitle
+    `${applicationOrigin}/journal/${storyTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')}`,
