@@ -20,6 +20,13 @@ export default async function UnsubscribePage({
   return (
     <main className="auth-shell">
       <section className="auth-card unsubscribe-card">
+        <span
+          className="display-kanji auth-card__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          通知
+        </span>
         <div className="auth-card__mark">
           <BrandMark />
           <strong>DAVIDOKO</strong>

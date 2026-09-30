@@ -163,6 +163,13 @@ export function HomeContent({
   return (
     <>
       <section className="hero" id="map">
+        <span
+          className="display-kanji hero__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          旅
+        </span>
         <div className="hero__copy">
           <p className="eyebrow">Private travel record / Japan</p>
           <h1>
@@ -185,6 +192,13 @@ export function HomeContent({
         id="latest"
         aria-labelledby="latest-heading"
       >
+        <span
+          className="display-kanji content-preview__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          最新
+        </span>
         <div className="section-heading">
           <div>
             <p className="eyebrow">Latest transmission</p>

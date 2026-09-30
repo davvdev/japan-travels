@@ -31,6 +31,13 @@ export default async function StoryPage(
       </nav>
 
       <header className="story-preview__hero">
+        <span
+          className="display-kanji story-preview__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          旅
+        </span>
         <p className="eyebrow">
           Published / {formatPublishedDate(story.post.firstPublishedAt)}
         </p>

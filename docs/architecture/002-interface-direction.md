@@ -1,6 +1,6 @@
 # ADR 002: Initial interface direction
 
-- Status: Superseded by the Davidoko direction
+- Status: Superseded by ADR 004
 - Date: 2026-09-27
 
 ## Context

@@ -29,6 +29,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="auth-shell">
       <section className="auth-card" aria-labelledby="login-heading">
+        <span
+          className="display-kanji auth-card__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          入口
+        </span>
         <div className="auth-card__mark" aria-hidden="true">
           <strong>D</strong>
           <span>どこ</span>

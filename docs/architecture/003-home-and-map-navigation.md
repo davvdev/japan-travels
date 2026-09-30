@@ -30,7 +30,7 @@ travel in other countries.
 - Use city/municipality-level representative coordinates for public markers;
   never use photo GPS. Nearby content should share a place marker rather than
   producing a dense field of street-level pins.
-- Use the accepted stone, charcoal, and taupe Davidoko visual system. Borrow the
+- Use the accepted Davidoko editorial visual system from ADR 004. Borrow the
   references' hierarchy and geographic discovery model, not their branding,
   assets, fictional language, or exact interaction design.
 - Do not show country-switching controls until published content exists outside

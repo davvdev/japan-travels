@@ -30,6 +30,13 @@ export default async function PlacePage(
       </nav>
 
       <header className="place-page__hero">
+        <span
+          className="display-kanji place-page__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          場所
+        </span>
         <div>
           <p className="eyebrow">
             {[place.region, countryName(place.countryCode)]

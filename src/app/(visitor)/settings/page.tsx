@@ -29,6 +29,13 @@ export default async function SettingsPage({
   return (
     <section className="settings-page">
       <header className="settings-page__intro">
+        <span
+          className="display-kanji settings-page__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          通知
+        </span>
         <p className="eyebrow">Account / notifications</p>
         <h1>Choose when Davidoko writes to you.</h1>
         <p>

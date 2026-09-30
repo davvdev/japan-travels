@@ -13,6 +13,13 @@ export default async function PlacesPage() {
   return (
     <div className="archive-page places-page">
       <header className="page-intro">
+        <span
+          className="display-kanji page-intro__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          場所
+        </span>
         <div>
           <p className="eyebrow">Places / Published locations</p>
           <h1>Find a place in the archive.</h1>

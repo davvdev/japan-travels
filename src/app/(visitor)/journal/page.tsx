@@ -13,6 +13,13 @@ export default async function JournalPage() {
   return (
     <div className="archive-page">
       <header className="page-intro">
+        <span
+          className="display-kanji page-intro__kanji"
+          lang="ja"
+          aria-hidden="true"
+        >
+          記録
+        </span>
         <div>
           <p className="eyebrow">Journal / Published records</p>
           <h1>Stories in travel order.</h1>
