@@ -2,8 +2,10 @@ export function contentSecurityPolicy(
   nonce: string,
   isDevelopment: boolean,
   supabaseUrl: string,
+  applicationUrl: string,
 ) {
   const databaseOrigin = new URL(supabaseUrl).origin;
+  const applicationOrigin = new URL(applicationUrl).origin;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDevelopment ? " 'unsafe-eval'" : ''}`,
@@ -15,7 +17,11 @@ export function contentSecurityPolicy(
     'frame-src https://www.youtube-nocookie.com',
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // An explicit origin keeps same-origin POST forms working with the
+    // privacy-preserving `Referrer-Policy: no-referrer` header. Chromium can
+    // otherwise serialize the form's request origin as `null` and reject a
+    // legitimate submission when this directive contains only `self`.
+    `form-action 'self' ${applicationOrigin}`,
     "frame-ancestors 'none'",
   ].join('; ');
 }

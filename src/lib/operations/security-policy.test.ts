@@ -7,6 +7,7 @@ describe('request security policy', () => {
       'randomnonce',
       false,
       'https://database.example.test',
+      'https://journal.example.test',
     );
     expect(policy).toContain(
       "script-src 'self' 'nonce-randomnonce' 'strict-dynamic'",
@@ -15,6 +16,7 @@ describe('request security policy', () => {
       "connect-src 'self' https://database.example.test",
     );
     expect(policy).toContain('frame-src https://www.youtube-nocookie.com');
+    expect(policy).toContain("form-action 'self' https://journal.example.test");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain('unsafe-eval');
     expect(policy).not.toContain('ws:');
@@ -24,10 +26,20 @@ describe('request security policy', () => {
   });
   it('permits Next debugging and loopback HMR only in development', () => {
     expect(
-      contentSecurityPolicy('devnonce', true, 'http://127.0.0.1:54321'),
+      contentSecurityPolicy(
+        'devnonce',
+        true,
+        'http://127.0.0.1:54321',
+        'http://127.0.0.1:3000',
+      ),
     ).toContain("'unsafe-eval'");
     expect(
-      contentSecurityPolicy('devnonce', true, 'http://127.0.0.1:54321'),
+      contentSecurityPolicy(
+        'devnonce',
+        true,
+        'http://127.0.0.1:54321',
+        'http://127.0.0.1:3000',
+      ),
     ).toContain('ws://localhost:*');
   });
 });

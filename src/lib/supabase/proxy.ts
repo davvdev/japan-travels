@@ -12,6 +12,7 @@ export async function updateSupabaseSession(request: NextRequest) {
     nonce,
     process.env.NODE_ENV === 'development',
     config.url,
+    request.nextUrl.origin,
   );
   request.headers.set('x-nonce', nonce);
   request.headers.set('Content-Security-Policy', policy);
