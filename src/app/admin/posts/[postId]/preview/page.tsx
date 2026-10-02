@@ -53,8 +53,7 @@ export default async function PostPreviewPage({
           </span>
         </div>
         <div>
-          <Link href={`/admin/posts/${story.post.id}`}>Back to editor</Link>
-          <Link href="/admin/posts">All stories</Link>
+          <Link href={`/admin/posts/${story.post.id}`}>Edit story</Link>
         </div>
       </aside>
 

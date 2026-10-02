@@ -16,6 +16,11 @@ describe('request security policy', () => {
       "connect-src 'self' https://database.example.test",
     );
     expect(policy).toContain('frame-src https://www.youtube-nocookie.com');
+    expect(policy).toContain("worker-src 'self'");
+    expect(policy).toContain(
+      'https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com',
+    );
+    expect(policy).not.toContain('connect-src *');
     expect(policy).toContain("form-action 'self' https://journal.example.test");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain('unsafe-eval');

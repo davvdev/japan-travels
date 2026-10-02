@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { requireAdmin } from '@/lib/auth/dal';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
@@ -44,19 +42,7 @@ export default async function NotificationsPage({
 
   return (
     <main className="admin-shell">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">Phase 5 / delivery log</p>
-          <h1>Publication email</h1>
-          <p>
-            First-publication notifications, provider receipts, and retry state.
-          </p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin">Journal desk</Link>
-          <Link href="/settings">My preference</Link>
-        </nav>
-      </header>
+      <h1 className="sr-only">Publication email</h1>
 
       {failedRun ? (
         <p className="notice notice--error" role="status">
@@ -72,7 +58,7 @@ export default async function NotificationsPage({
 
       <section className="notification-toolbar">
         <div>
-          <p className="eyebrow">Retryable worker</p>
+          <p className="eyebrow">Publication email</p>
           <h2>Process due deliveries</h2>
           <p>
             First publication runs this automatically. Use this control after a
@@ -101,24 +87,24 @@ export default async function NotificationsPage({
           </p>
         ) : (
           <div className="invitation-table-wrap">
-            <table className="invitation-table">
+            <table className="invitation-table" role="table">
               <thead>
                 <tr>
-                  <th>Story / recipient</th>
-                  <th>State</th>
-                  <th>Attempts</th>
-                  <th>Created</th>
-                  <th>Provider / error</th>
+                  <th scope="col">Story / recipient</th>
+                  <th scope="col">State</th>
+                  <th scope="col">Attempts</th>
+                  <th scope="col">Created</th>
+                  <th scope="col">Provider / error</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {deliveries.map((delivery) => (
-                  <tr key={delivery.id}>
-                    <td>
+                  <tr key={delivery.id} role="row">
+                    <td data-label="Story / recipient" role="cell">
                       {delivery.post_title}
                       <small>{delivery.recipient_email}</small>
                     </td>
-                    <td>
+                    <td data-label="State" role="cell">
                       <span
                         className={`status-tag status-tag--${delivery.state}`}
                       >
@@ -128,9 +114,17 @@ export default async function NotificationsPage({
                         <small>{displayDate(delivery.sent_at)}</small>
                       ) : null}
                     </td>
-                    <td>{delivery.attempt_count}</td>
-                    <td>{displayDate(delivery.created_at)}</td>
-                    <td className="notification-log__detail">
+                    <td data-label="Attempts" role="cell">
+                      {delivery.attempt_count}
+                    </td>
+                    <td data-label="Created" role="cell">
+                      {displayDate(delivery.created_at)}
+                    </td>
+                    <td
+                      className="notification-log__detail"
+                      data-label="Provider / error"
+                      role="cell"
+                    >
                       {delivery.provider_message_id ??
                         delivery.last_error ??
                         '—'}

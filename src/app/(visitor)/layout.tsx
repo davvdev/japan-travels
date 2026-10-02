@@ -7,26 +7,30 @@ import {
 } from '@/components/visitor-chrome';
 import { signOut } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/dal';
-import { listPublishedPlaces } from '@/lib/content/visitor-dal';
+import { getVisitorLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
+import { VisitorLocaleProvider } from '@/components/visitor-locale';
 
 export default async function VisitorLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const profile = await requireUser();
-  const places = await listPublishedPlaces();
+  const locale = await getVisitorLocale();
 
   return (
-    <div className="site-shell">
-      <a className="skip-link" href="#main-content">
-        Skip to journal content
-      </a>
-      <VisitorHeader
-        places={places}
-        role={profile.role}
-        signOutAction={signOut}
-      />
-      <VisitorFrame>{children}</VisitorFrame>
-      <VisitorFooter email={profile.email} />
-    </div>
+    <VisitorLocaleProvider locale={locale}>
+      <div className="site-shell">
+        <a className="skip-link" href="#main-content">
+          {translate(locale, 'skip')}
+        </a>
+        <VisitorHeader
+          role={profile.role}
+          signOutAction={signOut}
+          locale={locale}
+        />
+        <VisitorFrame>{children}</VisitorFrame>
+        <VisitorFooter email={profile.email} locale={locale} />
+      </div>
+    </VisitorLocaleProvider>
   );
 }

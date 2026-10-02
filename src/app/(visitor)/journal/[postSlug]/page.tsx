@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { StoryMedia } from '@/components/story-media';
+import { getVisitorLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 import { contentSlugSchema } from '@/lib/content/schemas';
 import { getPublishedStoryBySlug } from '@/lib/content/visitor-dal';
 import {
@@ -20,36 +22,43 @@ export default async function StoryPage(
 
   if (!story) notFound();
 
-  const tripDates = formatTripDates(story.post.tripStart, story.post.tripEnd);
+  const locale = await getVisitorLocale();
+  const tripDates = formatTripDates(
+    story.post.tripStart,
+    story.post.tripEnd,
+    locale,
+  );
 
   return (
     <article className="visitor-story story-preview">
-      <nav className="record-breadcrumbs" aria-label="Story breadcrumb">
-        <Link href="/journal">Journal</Link>
+      <nav
+        className="record-breadcrumbs"
+        aria-label={translate(locale, 'storyBreadcrumb')}
+      >
+        <Link href="/journal">{translate(locale, 'journal')}</Link>
         <span aria-hidden="true">/</span>
         <span>{story.post.title}</span>
       </nav>
 
       <header className="story-preview__hero">
-        <span
-          className="display-kanji story-preview__kanji"
-          lang="ja"
-          aria-hidden="true"
-        >
-          旅
-        </span>
         <p className="eyebrow">
-          Published / {formatPublishedDate(story.post.firstPublishedAt)}
+          {translate(locale, 'published')} /{' '}
+          {formatPublishedDate(story.post.firstPublishedAt, locale)}
         </p>
         <h1>{story.post.title}</h1>
         {tripDates ? (
-          <p className="story-preview__date">Traveled {tripDates}</p>
+          <p className="story-preview__date">
+            {translate(locale, 'traveled')} {tripDates}
+          </p>
         ) : null}
         {story.post.summary ? (
           <p className="story-preview__summary">{story.post.summary}</p>
         ) : null}
         {story.post.places.length > 0 ? (
-          <ul className="story-place-index" aria-label="Places in this story">
+          <ul
+            className="story-place-index"
+            aria-label={translate(locale, 'storyPlaces')}
+          >
             {story.post.places.map((place) => {
               const firstSection = story.sections.find(
                 (section) => section.place?.id === place.id,
@@ -74,7 +83,8 @@ export default async function StoryPage(
           >
             <header>
               <p className="eyebrow">
-                Section {String(index + 1).padStart(2, '0')}
+                {translate(locale, 'section')}{' '}
+                {String(index + 1).padStart(2, '0')}
               </p>
               <h2>{section.heading}</h2>
               {section.place ? (
@@ -93,7 +103,7 @@ export default async function StoryPage(
               <p className="story-preview__body">{section.body}</p>
             ) : null}
 
-            <StoryMedia media={section.media} />
+            <StoryMedia media={section.media} locale={locale} />
           </section>
         ))}
       </div>

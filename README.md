@@ -1,4 +1,4 @@
-# Davidoko
+# David Abroad
 
 An invite-only travel journal for sharing trips with friends and family.
 
@@ -11,21 +11,40 @@ manages invitations, published content, and poll lifecycles.
 ## Status
 
 Phase 7's local hardening is complete; hosted launch remains a later step.
-Invited visitors can pan and zoom a geographic map with real Japan/world
-outlines, navigate published city markers,
-search the Places menu and directory, browse full photo/video stories, manage
+Invited visitors can pan and zoom a detailed MapLibre map with a CARTO Positron
+vector basemap, navigate published city markers,
+search visited destinations directly on the map, browse full photo/video stories, manage
 publication email consent, and cast or change one choice in an open destination
 poll directly above the home-page map. Closed/expired polls disappear from that
-area. If no stories are published, the home page ends at the map without a
-latest-story placeholder. The administrator can create, close, archive, and inspect polls. Private
+area. The home page contains only the active poll(s), map, header, and footer;
+the newest story's destination pins are marked NEW. There is never a story panel
+or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
 
-The current interface uses Davidoko's paper, ink, vermilion, antique-gold, and
-moss visual system. Weathered material atmosphere is paired with bold,
-asymmetric editorial composition without copying game assets or branding.
+The current interface uses dark charcoal, warm white, and vermilion accents,
+with a text-only Persona-inspired David Abroad wordmark and restrained typography.
+Visitor navigation, map controls, Journal, Places, Settings, and dates support
+English, Canadian French (Montreal), and Japanese via a persistent language
+selector. Author-written stories, captions, place names, and poll options are
+not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
 photography remain usable on desktop and Android-sized screens.
+
+Administration uses one persistent sidebar: Stories, Photo intake, Destination
+polls, Invitations, and Publication email. `/admin` opens Stories rather than a
+separate dashboard. Back to site returns to the last visitor page; redundant
+page introductions are omitted while accessible headings are retained.
+On phones, navigation and forms use larger touch targets, less panel spacing,
+and stacked invitation/delivery records. The map starts at Tokyo on phones only;
+the approved western-Japan desktop camera is unchanged. Mobile map controls use
+one search row and a compact zoom/counter row, preserving visible attribution.
+
+The app and private data remain local. Detailed basemap tiles, labels, and
+fonts require internet access and are fetched directly from CARTO; no journal
+content or photo GPS is sent. If the style request fails, a locally bundled
+Natural Earth country outline is used. OpenStreetMap/CARTO attribution remains
+visible. `predev` and `prebuild` prepare the same-origin MapLibre worker files.
 
 See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
 The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded
@@ -37,6 +56,16 @@ Publication-email behavior is recorded in
 poll lifecycle is recorded in [the destination poll notes](docs/polls.md).
 Rate limits, privacy-safe diagnostics, local backup/export and restore tools,
 and the future hosted-launch checklist are in [the operations guide](docs/operations.md).
+The remaining provider decisions and launch requirements are recorded in
+[the launch readiness checklist](docs/launch-readiness.md).
+
+## Repository privacy
+
+Keep this repository private. Commit only source code, migrations, documentation,
+and synthetic test fixtures. Environment files (except `.env.example`), local
+backups, tooling, generated map workers, and personal design notes are ignored.
+Private photos belong in private storage, never Git or the public asset folder.
+Configure hosted secrets through the hosting provider, not repository files.
 
 ## Local development
 

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import type { PollBuilderPlace } from '@/lib/polls/admin-dal';
+import { montrealDateTimeToUtc } from '@/lib/polls/time';
 
 type BuilderOption = {
   key: number;
@@ -23,7 +24,9 @@ export function PollBuilder({
     { key: 0, label: '', placeId: '' },
     { key: 1, label: '', placeId: '' },
   ]);
-  const closesAt = closesAtLocal ? new Date(closesAtLocal).toISOString() : '';
+  const closesAt = closesAtLocal
+    ? (montrealDateTimeToUtc(closesAtLocal) ?? '')
+    : '';
 
   function updateOption(
     key: number,
@@ -75,10 +78,18 @@ export function PollBuilder({
           id="poll-closes-at"
           type="datetime-local"
           value={closesAtLocal}
-          onChange={(event) => setClosesAtLocal(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            setClosesAtLocal(value);
+            event.target.setCustomValidity(
+              value && !montrealDateTimeToUtc(value)
+                ? 'Choose a valid Montreal time. This hour may not exist during the daylight-saving change.'
+                : '',
+            );
+          }}
         />
         <input name="closesAt" type="hidden" value={closesAt} />
-        <small>Times are entered in the timezone of this device.</small>
+        <small>Montreal time (EST in winter, EDT in summer).</small>
       </div>
 
       <fieldset className="poll-builder__options">

@@ -5,15 +5,18 @@ import {
   formatTripDates,
 } from '@/lib/content/visitor-format';
 import type { VisitorStorySummary } from '@/lib/content/visitor-types';
+import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
 export function StoryRecordCard({
   index,
   story,
+  locale = 'en',
 }: {
   index: number;
   story: VisitorStorySummary;
+  locale?: VisitorLocale;
 }) {
-  const tripDates = formatTripDates(story.tripStart, story.tripEnd);
+  const tripDates = formatTripDates(story.tripStart, story.tripEnd, locale);
 
   return (
     <article className="archive-record">
@@ -22,15 +25,19 @@ export function StoryRecordCard({
       </div>
       <div className="archive-record__body">
         <p className="record-label">
-          Published / {formatPublishedDate(story.firstPublishedAt)}
-          {tripDates ? ` · Traveled ${tripDates}` : ''}
+          {translate(locale, 'published')} /{' '}
+          {formatPublishedDate(story.firstPublishedAt, locale)}
+          {tripDates ? ` · ${translate(locale, 'traveled')} ${tripDates}` : ''}
         </p>
         <h2>
           <Link href={`/journal/${story.slug}`}>{story.title}</Link>
         </h2>
         {story.summary ? <p>{story.summary}</p> : null}
         {story.places.length > 0 ? (
-          <ul className="record-places" aria-label="Places in this story">
+          <ul
+            className="record-places"
+            aria-label={translate(locale, 'storyPlaces')}
+          >
             {story.places.map((place) => (
               <li key={place.id}>
                 <Link href={`/places/${place.slug}`}>{place.name}</Link>
@@ -42,9 +49,9 @@ export function StoryRecordCard({
       <Link
         className="archive-record__action"
         href={`/journal/${story.slug}`}
-        aria-label={`Read ${story.title}`}
+        aria-label={translate(locale, 'readTitle', { title: story.title })}
       >
-        Read →
+        {translate(locale, 'read')}
       </Link>
     </article>
   );

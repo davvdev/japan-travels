@@ -10,7 +10,10 @@ home and is no longer a separate visitor page.
 1. Enter a question and optional description.
 2. Add 2–8 unique choices. A choice may link to an existing place, but does not
    require one.
-3. Optionally choose a closing time in the current device's timezone.
+3. Optionally choose a closing time in Montreal's timezone (`America/Toronto`:
+   EST in winter, EDT in summer), regardless of the device's timezone. The
+   nonexistent spring-forward hour is rejected. For a repeated fall hour, its
+   first occurrence is used.
 4. Open the poll. Voting begins immediately.
 5. Close voting manually or let the deadline make the poll effectively closed.
 6. Archive a formally closed poll when it should move into history.

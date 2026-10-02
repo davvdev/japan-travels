@@ -31,10 +31,14 @@ substitute for it. Administrative revocation is intentionally never throttled.
 
 Responses use anti-framing, no-referrer, no-index, and no-sniff headers. A fresh
 nonce protects scripts on each dynamically rendered page. Production excludes
-`unsafe-eval`; local Next debugging allows it. Leaflet needs inline styles for
-layer positions, but inline scripts remain blocked. YouTube embeds are limited
-to the privacy-enhanced embed origin. No visitor analytics or remote map tiles
-are added.
+`unsafe-eval`; local Next debugging allows it. MapLibre needs inline styles for
+marker positions, but inline scripts remain blocked. Its module worker and shared
+module are prepared by `predev`/`prebuild` and served from `/maplibre/`, excluded
+from the authentication proxy because they contain only public library code.
+Workers are restricted to the same origin. Basemap connections are restricted
+to CARTO's basemap domains; these requests contain map tile coordinates, not
+private story content or photo GPS. YouTube embeds are limited to the
+privacy-enhanced embed origin. No visitor analytics are added.
 
 ## Operational diagnostics
 
@@ -133,8 +137,10 @@ upload quotas, administrator health, and the complete authoring/poll/email flow.
 An Android-sized administrator test uploads 4000x3000 synthetic JPEGs with and
 without EXIF GPS and verifies city suggestions, bounded previews, and cleanup.
 Automated axe checks cover home, journal, settings, login, and mobile photo intake on desktop and
-Pixel-sized Chrome. Decorative `aria-hidden` watermark glyphs are excluded from
-text-contrast checks; actual headings, labels, links, and controls are included.
+Pixel-sized Chrome. Decorative kanji watermarks have been removed; headings,
+labels, links, and controls are included in the contrast checks, including map
+search hover/focus states. Camera gestures cover right-button rotation/tilt and
+Android two-finger rotation/tilt.
 Automated audits do not replace keyboard/screen-reader and physical Android
 tests, especially HEIC uploads, EXIF-on/off images, and pinch gestures.
 

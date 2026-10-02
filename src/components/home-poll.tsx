@@ -2,30 +2,38 @@ import Link from 'next/link';
 import { castPollVoteAction } from '@/app/(visitor)/polls/actions';
 import { pollResultPercentage } from '@/lib/polls/rules';
 import type { VisitorPoll } from '@/lib/polls/types';
+import { formatPollDeadline } from '@/lib/polls/time';
+import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
-export function HomePoll({ poll }: { poll: VisitorPoll }) {
+export function HomePoll({
+  poll,
+  locale = 'en',
+}: {
+  poll: VisitorPoll;
+  locale?: VisitorLocale;
+}) {
   return (
     <article className="home-poll poll-card" id={`poll-${poll.id}`}>
-      <p className="eyebrow">Next destination / Your say</p>
+      <header className="home-poll__header">
+        <p className="eyebrow">{translate(locale, 'nextDestination')}</p>
+        {poll.closesAt ? (
+          <p className="poll-deadline">
+            {translate(locale, 'closes', {
+              date: formatPollDeadline(poll.closesAt, locale),
+            })}
+          </p>
+        ) : null}
+      </header>
       <h2>{poll.question}</h2>
       {poll.description ? (
         <p className="home-poll__description">{poll.description}</p>
       ) : null}
-      {poll.closesAt ? (
-        <p className="poll-deadline">
-          Closes{' '}
-          {new Intl.DateTimeFormat('en-CA', {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-            timeZone: 'UTC',
-          }).format(new Date(poll.closesAt))}{' '}
-          UTC
-        </p>
-      ) : null}
       <form className="poll-vote-form" action={castPollVoteAction}>
         <input type="hidden" name="pollId" value={poll.id} />
         <fieldset>
-          <legend className="sr-only">Choose one destination</legend>
+          <legend className="sr-only">
+            {translate(locale, 'chooseDestination')}
+          </legend>
           <div className="poll-options">
             {poll.options.map((option) => (
               <div
@@ -43,13 +51,17 @@ export function HomePoll({ poll }: { poll: VisitorPoll }) {
                   <span className="poll-option__label">
                     <strong>{option.label}</strong>
                     {option.id === poll.selectedOptionId ? (
-                      <small>Your choice</small>
+                      <small>{translate(locale, 'yourChoice')}</small>
                     ) : null}
                   </span>
                   {poll.resultsVisible ? (
                     <span className="poll-option__count">
                       {option.voteCount ?? 0}{' '}
-                      {(option.voteCount ?? 0) === 1 ? 'vote' : 'votes'} ·{' '}
+                      {translate(
+                        locale,
+                        (option.voteCount ?? 0) === 1 ? 'voteOne' : 'voteMany',
+                      )}{' '}
+                      ·{' '}
                       {pollResultPercentage(
                         option.voteCount ?? 0,
                         poll.totalVotes ?? 0,
@@ -63,7 +75,7 @@ export function HomePoll({ poll }: { poll: VisitorPoll }) {
                     className="poll-option__place"
                     href={`/places/${option.place.slug}`}
                   >
-                    Explore {option.place.name} →
+                    {translate(locale, 'explore', { place: option.place.name })}
                   </Link>
                 ) : null}
               </div>
@@ -73,11 +85,14 @@ export function HomePoll({ poll }: { poll: VisitorPoll }) {
         <div className="poll-vote-form__footer">
           <p>
             {poll.resultsVisible
-              ? `${poll.totalVotes} total votes so far.`
-              : 'Vote to see the results.'}
+              ? translate(locale, 'totalVotes', { count: poll.totalVotes ?? 0 })
+              : translate(locale, 'voteResults')}
           </p>
           <button className="primary-button" type="submit">
-            {poll.selectedOptionId ? 'Change my vote' : 'Cast my vote'}
+            {translate(
+              locale,
+              poll.selectedOptionId ? 'changeVote' : 'castVote',
+            )}
           </button>
         </div>
       </form>

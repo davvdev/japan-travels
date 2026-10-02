@@ -1,6 +1,6 @@
 # ADR 003: Home and map navigation direction
 
-- Status: Accepted
+- Status: Superseded in part by ADR 005 (home layout, title, and navigation)
 - Date: 2026-09-29
 
 ## Context

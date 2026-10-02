@@ -1,5 +1,7 @@
 import { requireUser } from '@/lib/auth/dal';
 import { getSubscription } from '@/lib/email/subscriptions';
+import { getVisitorLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 
 import { updateSubscriptionAction } from './actions';
 
@@ -7,18 +9,17 @@ type SettingsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const messages: Record<string, string> = {
-  failed: 'The notification preference could not be saved. Try again.',
-  invalid: 'Choose a valid notification preference.',
-  subscribed: 'New-story email is now on.',
-  unsubscribed:
-    'New-story email is now off. Your private journal access is unchanged.',
-};
-
 export default async function SettingsPage({
   searchParams,
 }: SettingsPageProps) {
   const profile = await requireUser();
+  const locale = await getVisitorLocale();
+  const messages: Record<string, string> = {
+    failed: translate(locale, 'failedPreference'),
+    invalid: translate(locale, 'invalidPreference'),
+    subscribed: translate(locale, 'subscribed'),
+    unsubscribed: translate(locale, 'unsubscribed'),
+  };
   const [subscription, parameters] = await Promise.all([
     getSubscription(profile.id),
     searchParams,
@@ -27,21 +28,11 @@ export default async function SettingsPage({
     typeof parameters.result === 'string' ? parameters.result : null;
 
   return (
-    <section className="settings-page">
+    <section className="settings-page settings-panel">
       <header className="settings-page__intro">
-        <span
-          className="display-kanji settings-page__kanji"
-          lang="ja"
-          aria-hidden="true"
-        >
-          通知
-        </span>
-        <p className="eyebrow">Account / notifications</p>
-        <h1>Choose when Davidoko writes to you.</h1>
-        <p>
-          Publication email is optional. Turning it off never changes your
-          invitation or access to the private journal.
-        </p>
+        <p className="eyebrow">{translate(locale, 'notifications')}</p>
+        <h1>{translate(locale, 'emailTitle')}</h1>
+        <p>{translate(locale, 'emailDescription')}</p>
       </header>
 
       {result ? (
@@ -53,14 +44,15 @@ export default async function SettingsPage({
         </p>
       ) : null}
 
-      <div className="settings-card">
+      <div className="settings-panel__preference">
         <div>
-          <p className="eyebrow">New field records</p>
-          <h2>{subscription.enabled ? 'Email is on' : 'Email is off'}</h2>
+          <h2>
+            {translate(locale, subscription.enabled ? 'emailOn' : 'emailOff')}
+          </h2>
           <p>
             {subscription.enabled
-              ? `The first publication of each story will be sent to ${profile.email}.`
-              : 'You can still read every published story after signing in.'}
+              ? translate(locale, 'emailUpdates', { email: profile.email })
+              : translate(locale, 'emailOptional')}
           </p>
         </div>
         <form action={updateSubscriptionAction}>
@@ -75,9 +67,10 @@ export default async function SettingsPage({
             }
             type="submit"
           >
-            {subscription.enabled
-              ? 'Turn off publication email'
-              : 'Email me new stories'}
+            {translate(
+              locale,
+              subscription.enabled ? 'emailDisable' : 'emailEnable',
+            )}
           </button>
         </form>
       </div>

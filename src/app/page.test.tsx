@@ -1,11 +1,12 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HomeContent } from '@/components/home-content';
 import { VisitorFooter, VisitorHeader } from '@/components/visitor-chrome';
 import type { VisitorPoll } from '@/lib/polls/types';
 
 afterEach(cleanup);
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const nara = {
   id: 'place-1',
@@ -35,7 +36,7 @@ describe('HomePage', () => {
     const { container } = render(<HomeContent latestStory={null} />);
     expect(
       screen.getByRole('region', {
-        name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+        name: 'Travel map',
       }),
     ).toBeInTheDocument();
     expect(container.querySelector('#latest')).not.toBeInTheDocument();
@@ -91,32 +92,25 @@ describe('HomePage', () => {
     rerender(<HomeContent />);
     expect(container.querySelector('.home-polls')).not.toBeInTheDocument();
   });
-  it('introduces Davidoko with map-first navigation and one latest record', () => {
+  it('uses a text-only title, retains the footer, and never renders a story panel on home', () => {
     render(
       <div className="site-shell">
-        <VisitorHeader
-          places={[nara]}
-          role="visitor"
-          signOutAction={async () => undefined}
-        />
+        <VisitorHeader role="visitor" signOutAction={async () => undefined} />
         <HomeContent latestStory={story} places={[nara]} />
         <VisitorFooter email="friend@example.com" />
       </div>,
     );
 
-    expect(
-      screen.getByRole('heading', {
-        name: 'A record of places and the days between.',
-      }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(document.querySelector('.brand-mark')).not.toBeInTheDocument();
+    expect(screen.queryByText('Private travel record')).not.toBeInTheDocument();
     expect(screen.getByText('Private')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Davidoko home' })).toHaveAttribute(
-      'href',
-      '/',
-    );
+    expect(
+      screen.getByRole('link', { name: 'David Abroad home' }),
+    ).toHaveAttribute('href', '/');
     expect(
       screen.getByRole('region', {
-        name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+        name: 'Travel map',
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Field Log')).not.toBeInTheDocument();
@@ -124,16 +118,40 @@ describe('HomePage', () => {
       screen.queryByRole('link', { name: 'Polls' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Most recent field record.' }),
+      screen.queryByRole('heading', { name: 'Most recent field record.' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Places' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', { name: 'Search published places' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'View stories from Nara' }),
-    ).toHaveAttribute('href', '/places/nara');
-    expect(
-      screen.getByRole('link', { name: 'Read A day in Nara' }),
-    ).toHaveAttribute('href', '/journal/a-day-in-nara');
+      screen.getByRole('combobox', { name: 'Language' }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('friend@example.com · Private by invitation'),
     ).toBeInTheDocument();
+  });
+  it('renders French and Japanese map controls without translating authored content', () => {
+    const { container, rerender } = render(
+      <HomeContent places={[nara]} locale="fr-CA" />,
+    );
+    expect(
+      screen.getByRole('region', { name: 'Carte de voyage' }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.travel-map__counter')).toHaveTextContent(
+      '1 lieu visité',
+    );
+    expect(
+      container.querySelector('.travel-map__counter strong'),
+    ).toHaveTextContent('1');
+    rerender(<HomeContent places={[nara]} locale="ja" />);
+    expect(
+      screen.getByRole('region', { name: '旅の地図' }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.travel-map__counter')).toHaveTextContent(
+      '訪れた場所：1か所',
+    );
   });
 });

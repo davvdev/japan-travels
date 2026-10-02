@@ -13,8 +13,8 @@ test-results/
 
 # Local environment files
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Local tooling
 .DS_Store
@@ -27,3 +27,8 @@ test-results/
 # Private database and media exports
 local-backups/
 .local-tools/
+public/maplibre/
+
+# Personal design notes, not deployment assets
+temp_visuals.txt
+japan_map_notes

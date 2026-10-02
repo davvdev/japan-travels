@@ -1,21 +1,38 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import type { FeatureCollection } from 'geojson';
-import type { Map as LeafletMap } from 'leaflet';
+import type {
+  Map as MapLibreMap,
+  Marker,
+  Popup,
+  StyleSpecification,
+} from 'maplibre-gl';
+import type {
+  HomeLatestStory,
+  HomeMapPlace,
+} from '@/lib/content/visitor-types';
+import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
+import { translate, type VisitorLocale } from '@/lib/i18n/messages';
+import { initialTravelCamera, styleTravelMap } from '@/lib/maps/presentation';
+import { LoadingSpinner } from '@/components/loading-spinner';
 
-import type { HomeMapPlace } from '@/lib/content/visitor-types';
-import { japanCityCatalog } from '@/lib/geocoding/japan-city-catalog';
+const MAP_STYLE =
+  'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 
-const JAPAN_BOUNDS: [[number, number], [number, number]] = [
-  [24, 122],
-  [46, 146],
-];
-
-export function TravelMap({ places }: { places: HomeMapPlace[] }) {
+export function TravelMap({
+  places,
+  latestStory = null,
+  locale = 'en',
+}: {
+  places: HomeMapPlace[];
+  latestStory?: HomeLatestStory | null;
+  locale?: VisitorLocale;
+}) {
   const container = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const selectPlaceRef = useRef<((place: HomeMapPlace) => void) | null>(null);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
@@ -23,106 +40,299 @@ export function TravelMap({ places }: { places: HomeMapPlace[] }) {
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
-    let observer: ResizeObserver | undefined;
+    let dispose: (() => void) | undefined;
 
     async function initialize() {
       try {
-        const [L, response] = await Promise.all([
-          import('leaflet'),
-          fetch('/maps/world.geojson', { signal: controller.signal }),
-        ]);
-        if (!response.ok) throw new Error('Map unavailable');
-        const geography = (await response.json()) as FeatureCollection;
+        const M = await import('maplibre-gl');
+        M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+        let style: StyleSpecification;
+        try {
+          const response = await fetch(MAP_STYLE, {
+            signal: controller.signal,
+            credentials: 'omit',
+          });
+          if (!response.ok) throw new Error('Map detail unavailable');
+          style = (await response.json()) as StyleSpecification;
+        } catch {
+          if (cancelled) return;
+          style = {
+            version: 8,
+            sources: {
+              countries: { type: 'geojson', data: '/maps/world.geojson' },
+            },
+            layers: [
+              {
+                id: 'background',
+                type: 'background',
+                paint: { 'background-color': '#cbd5d7' },
+              },
+              {
+                id: 'countries',
+                type: 'fill',
+                source: 'countries',
+                paint: {
+                  'fill-color': '#f8f6f0',
+                  'fill-outline-color': '#b4b0a8',
+                },
+              },
+            ],
+          };
+        }
         if (cancelled || !container.current) return;
-
-        const map = L.map(container.current, {
+        style = styleTravelMap(style, locale);
+        const isPhone = window.matchMedia(
+          '(max-width: 620px), (pointer: coarse) and (max-height: 620px)',
+        ).matches;
+        const map = new M.Map({
+          container: container.current,
+          style,
+          ...initialTravelCamera(isPhone),
           minZoom: 2,
-          maxZoom: 10,
-          scrollWheelZoom: false,
-          zoomAnimation: false,
-          fadeAnimation: false,
-          zoomSnap: 0.25,
-          attributionControl: true,
+          maxZoom: 18,
+          maxPitch: 60,
+          attributionControl: false,
+          dragRotate: true,
+          pitchWithRotate: true,
+          renderWorldCopies: false,
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          locale: {
+            'Map.Title': translate(locale, 'map'),
+            'NavigationControl.ZoomIn': translate(locale, 'zoomIn'),
+            'NavigationControl.ZoomOut': translate(locale, 'zoomOut'),
+            'Popup.Close': translate(locale, 'closePopup'),
+          },
         });
         mapRef.current = map;
-        map.attributionControl.setPrefix(false);
-        map.attributionControl.addAttribution(
-          '<a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>',
+        dispose = () => {
+          map.remove();
+          mapRef.current = null;
+          selectPlaceRef.current = null;
+        };
+        map.addControl(
+          new M.NavigationControl({ showCompass: false }),
+          'top-left',
         );
-        L.geoJSON(geography, {
-          interactive: false,
-          style: (feature) => ({
-            color: '#56534d',
-            weight: 1,
-            fillColor:
-              feature?.properties?.countryCode === 'JP' ? '#f3ebdd' : '#c9bca7',
-            fillOpacity: 1,
+        map.addControl(
+          new M.AttributionControl({
+            compact: false,
+            customAttribution: style.sources.countries
+              ? 'Natural Earth'
+              : undefined,
           }),
-        }).addTo(map);
+          'bottom-right',
+        );
 
-        const labelLayers = japanCityCatalog.map((city) => {
-          const label = document.createElement('span');
-          label.textContent = city.name;
-          const marker = L.circleMarker([city.latitude, city.longitude], {
-            radius: 2,
-            color: '#6b7060',
-            fillOpacity: 1,
-            interactive: false,
-          }).bindTooltip(label, {
-            permanent: true,
-            direction: 'right',
-            className: 'map-city-label',
-            opacity: 1,
+        const recentPlaceIds = new Set(
+          latestStory?.places.map((place) => place.id),
+        );
+        let markers: Marker[] = [];
+        let openPopup: Popup | undefined;
+        function placePopup(place: HomeMapPlace) {
+          const content = document.createElement('div');
+          content.className = 'map-place-popup';
+          const title = document.createElement('strong');
+          title.textContent = place.name;
+          const region = document.createElement('p');
+          region.className = 'map-place-popup__region';
+          region.textContent = [
+            place.region,
+            countryName(place.countryCode, locale),
+          ]
+            .filter(Boolean)
+            .join(' / ');
+          const count = document.createElement('p');
+          count.textContent = translate(
+            locale,
+            place.storyCount === 1 ? 'storyOne' : 'storyMany',
+            { count: place.storyCount },
+          );
+          content.append(region, title, count);
+          if (latestStory && recentPlaceIds.has(place.id)) {
+            const newest = document.createElement('a');
+            newest.className = 'map-place-popup__new';
+            newest.href = `/journal/${encodeURIComponent(latestStory.slug)}`;
+            const badge = document.createElement('span');
+            badge.className = 'map-new-badge';
+            badge.textContent = 'NEW';
+            const name = document.createElement('span');
+            name.textContent = latestStory.title;
+            const date = document.createElement('time');
+            date.dateTime = latestStory.firstPublishedAt;
+            date.textContent = formatPublishedDate(
+              latestStory.firstPublishedAt,
+              locale,
+            );
+            name.append(date);
+            newest.append(badge, name);
+            newest.setAttribute(
+              'aria-label',
+              translate(locale, 'readTitle', { title: latestStory.title }),
+            );
+            content.append(newest);
+          }
+          const link = document.createElement('a');
+          link.href = `/places/${encodeURIComponent(place.slug)}`;
+          link.textContent = translate(locale, 'viewStories', {
+            place: place.name,
           });
-          return { city, marker };
-        });
-        function updateLabels() {
-          const overview = new Set([
-            'Tokyo',
-            'Sapporo',
-            'Sendai',
-            'Osaka',
-            'Hiroshima',
-            'Fukuoka',
-            'Naha',
-          ]);
-          for (const { city, marker } of labelLayers) {
-            const visible = map.getZoom() >= 7 || overview.has(city.name);
-            if (visible && !map.hasLayer(marker)) marker.addTo(map);
-            if (!visible && map.hasLayer(marker)) map.removeLayer(marker);
+          content.append(link);
+          return content;
+        }
+        selectPlaceRef.current = (place) => {
+          map.flyTo({
+            center: [place.longitude, place.latitude],
+            zoom: Math.max(map.getZoom(), 9),
+            essential: false,
+          });
+          openPopup?.remove();
+          openPopup = new M.Popup({
+            offset: 38,
+            maxWidth: '300px',
+            focusAfterOpen: false,
+          })
+            .setLngLat([place.longitude, place.latitude])
+            .setDOMContent(placePopup(place))
+            .addTo(map);
+        };
+
+        function updateMarkers() {
+          for (const marker of markers) marker.remove();
+          markers = [];
+          const groups: HomeMapPlace[][] = [];
+          for (const place of places) {
+            const point = map.project([place.longitude, place.latitude]);
+            const group = groups.find(
+              ([first]) =>
+                point.dist(map.project([first.longitude, first.latitude])) < 48,
+            );
+            if (group) group.push(place);
+            else groups.push([place]);
+          }
+          for (const group of groups) {
+            const isNew = group.some((place) => recentPlaceIds.has(place.id));
+            const icon = document.createElement('button');
+            icon.type = 'button';
+            icon.className = `travel-marker ${isNew ? 'travel-marker--new' : ''}`;
+            const title =
+              group.length === 1
+                ? translate(locale, 'storiesFrom', { place: group[0].name })
+                : translate(locale, 'groupedPlaces', {
+                    count: group.length,
+                    places: group.map((place) => place.name).join(', '),
+                  });
+            icon.title = title;
+            icon.setAttribute('aria-label', title);
+            const pin = document.createElement('span');
+            pin.className = 'travel-marker__pin';
+            pin.setAttribute('aria-hidden', 'true');
+            pin.textContent = group.length > 1 ? String(group.length) : '';
+            icon.append(pin);
+            const label = document.createElement('span');
+            label.className = 'travel-marker__label';
+            label.setAttribute('aria-hidden', 'true');
+            label.textContent = group.length === 1 ? group[0].name : title;
+            icon.append(label);
+            if (isNew) {
+              const badge = document.createElement('span');
+              badge.className = 'travel-marker__new';
+              badge.textContent = 'NEW';
+              icon.append(badge);
+            }
+            const coordinates: [number, number] = [
+              group.reduce((sum, place) => sum + place.longitude, 0) /
+                group.length,
+              group.reduce((sum, place) => sum + place.latitude, 0) /
+                group.length,
+            ];
+            icon.addEventListener('click', (event) => {
+              event.stopPropagation();
+              openPopup?.remove();
+              const popupContent = document.createElement('div');
+              const sorted = [...group].sort(
+                (a, b) =>
+                  Number(recentPlaceIds.has(b.id)) -
+                  Number(recentPlaceIds.has(a.id)),
+              );
+              for (const place of sorted)
+                popupContent.append(placePopup(place));
+              if (group.length > 1) {
+                const explore = document.createElement('button');
+                explore.type = 'button';
+                explore.className = 'map-cluster-explore';
+                explore.textContent = translate(locale, 'zoomPlaces');
+                explore.addEventListener('click', () => {
+                  const bounds = new M.LngLatBounds();
+                  for (const place of group)
+                    bounds.extend([place.longitude, place.latitude]);
+                  openPopup?.remove();
+                  map.fitBounds(bounds, {
+                    padding: 60,
+                    maxZoom: Math.min(map.getZoom() + 3, 17),
+                  });
+                });
+                popupContent.append(explore);
+              }
+              openPopup = new M.Popup({
+                offset: 38,
+                maxWidth: '300px',
+                focusAfterOpen: true,
+              })
+                .setLngLat(coordinates)
+                .setDOMContent(popupContent)
+                .addTo(map);
+            });
+            markers.push(
+              new M.Marker({
+                element: icon,
+                anchor: 'bottom',
+                pitchAlignment: 'viewport',
+                rotationAlignment: 'viewport',
+              })
+                .setLngLat(coordinates)
+                .addTo(map),
+            );
           }
         }
 
-        for (const place of places) {
-          const content = document.createElement('div');
-          const title = document.createElement('strong');
-          title.textContent = place.name;
-          const link = document.createElement('a');
-          link.href = `/places/${encodeURIComponent(place.slug)}`;
-          link.textContent = `View stories from ${place.name} →`;
-          content.append(title, link);
-          L.marker([place.latitude, place.longitude], {
-            icon: L.divIcon({
-              className: 'travel-marker',
-              html: '<span aria-hidden="true"></span>',
-              iconSize: [24, 24],
-              iconAnchor: [12, 12],
-            }),
-            title: `Stories from ${place.name}`,
-            alt: `Stories from ${place.name}`,
-            keyboard: true,
-          })
-            .bindPopup(content)
-            .addTo(map);
+        // Keep Japan prominent as in the reference. Once there are visits,
+        // frame the actual journey, including destinations in other countries.
+        if (!isPhone && places.some((place) => place.countryCode !== 'JP')) {
+          const bounds = new M.LngLatBounds();
+          for (const place of places)
+            bounds.extend([place.longitude, place.latitude]);
+          map.fitBounds(bounds, { padding: 70, maxZoom: 7, duration: 0 });
         }
-
-        map.fitBounds(JAPAN_BOUNDS, { padding: [20, 20], animate: false });
-        map.on('zoomend', updateLabels);
-        updateLabels();
-        observer = new ResizeObserver(() => map.invalidateSize());
+        // Rotation and tilt change screen-space distances just like zoom does.
+        // Rebuild clusters only when a gesture finishes, not on every frame.
+        map.on('moveend', updateMarkers);
+        function recordCamera() {
+          if (container.current) {
+            container.current.dataset.center = map
+              .getCenter()
+              .toArray()
+              .join(',');
+            container.current.dataset.zoom = String(map.getZoom());
+            container.current.dataset.pitch = String(map.getPitch());
+            container.current.dataset.bearing = String(map.getBearing());
+          }
+        }
+        map.on('moveend', recordCamera);
+        recordCamera();
+        updateMarkers();
+        const observer = new ResizeObserver(() => map.resize());
         observer.observe(container.current);
+        dispose = () => {
+          observer.disconnect();
+          openPopup?.remove();
+          for (const marker of markers) marker.remove();
+          map.remove();
+          mapRef.current = null;
+          selectPlaceRef.current = null;
+        };
         setStatus('ready');
       } catch {
+        dispose?.();
         if (!cancelled) setStatus('failed');
       }
     }
@@ -130,91 +340,102 @@ export function TravelMap({ places }: { places: HomeMapPlace[] }) {
     return () => {
       cancelled = true;
       controller.abort();
-      observer?.disconnect();
-      mapRef.current?.remove();
-      mapRef.current = null;
+      dispose?.();
     };
-  }, [places]);
+  }, [places, latestStory, locale]);
 
-  function resetMap() {
-    mapRef.current?.fitBounds(JAPAN_BOUNDS, {
-      padding: [20, 20],
-      animate: false,
-    });
-  }
-
-  function showVisits() {
-    if (places.length === 0) return;
-    mapRef.current?.fitBounds(
-      places.map((place) => [place.latitude, place.longitude]),
-      {
-        padding: [70, 70],
-        maxZoom: 7,
-        animate: false,
-      },
-    );
-  }
+  const normalizedQuery = query.trim().toLocaleLowerCase(locale);
+  const matches = places
+    .filter((place) =>
+      [place.name, place.region, countryName(place.countryCode, locale)].some(
+        (value) => value?.toLocaleLowerCase(locale).includes(normalizedQuery),
+      ),
+    )
+    .slice(0, 8);
+  const visitedLabel = translate(
+    locale,
+    places.length === 1 ? 'visitedOne' : 'visitedMany',
+    { count: '{count}' },
+  ).split('{count}');
 
   return (
-    <section className="travel-map" aria-label="Interactive travel map">
-      <div className="travel-map__toolbar">
-        <span>Japan / Travel records</span>
-        <div>
-          <button
-            type="button"
-            onClick={resetMap}
-            disabled={status !== 'ready'}
-          >
-            Japan view
-          </button>
-          {places.length > 0 ? (
-            <button
-              type="button"
-              onClick={showVisits}
-              disabled={status !== 'ready'}
-            >
-              Show visited places
-            </button>
-          ) : null}
-        </div>
+    <section
+      className="travel-map"
+      aria-label={translate(locale, 'interactiveMap')}
+    >
+      <div className="travel-map__counter">
+        {visitedLabel[0] ? <span>{visitedLabel[0]}</span> : null}
+        <strong>{places.length}</strong>
+        <span>{visitedLabel[1]}</span>
+      </div>
+      <div
+        className="map-search"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setSearchOpen(false);
+        }}
+      >
+        <input
+          type="search"
+          aria-label={translate(locale, 'searchPlaces')}
+          placeholder={translate(locale, 'searchCity')}
+          value={query}
+          onFocus={() => setSearchOpen(true)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSearchOpen(true);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setSearchOpen(false);
+            if (event.key === 'Enter' && normalizedQuery && matches[0]) {
+              selectPlaceRef.current?.(matches[0]);
+              setSearchOpen(false);
+            }
+          }}
+        />
+        {searchOpen && normalizedQuery ? (
+          <div className="map-search__results">
+            {matches.length ? (
+              matches.map((place) => (
+                <button
+                  type="button"
+                  key={place.id}
+                  onClick={() => {
+                    selectPlaceRef.current?.(place);
+                    setQuery(place.name);
+                    setSearchOpen(false);
+                  }}
+                >
+                  {place.name}
+                  <small>
+                    {[place.region, countryName(place.countryCode, locale)]
+                      .filter(Boolean)
+                      .join(' / ')}
+                  </small>
+                </button>
+              ))
+            ) : (
+              <p role="status">{translate(locale, 'noMatchingPlace')}</p>
+            )}
+          </div>
+        ) : null}
       </div>
       <div
         ref={container}
         className="travel-map__canvas"
         role="region"
-        aria-label="Map of Japan: drag to pan, use plus and minus to zoom"
+        aria-label={translate(locale, 'mapRegion')}
       />
-      {status !== 'ready' ? (
+      {status === 'loading' ? (
+        <div className="travel-map__loading">
+          <LoadingSpinner label={translate(locale, 'loadingMap')} />
+        </div>
+      ) : null}
+      {status === 'failed' ? (
         <p className="travel-map__status" role="status">
-          {status === 'failed'
-            ? 'The map could not load. Places are still available below.'
-            : 'Loading the map…'}
+          {translate(locale, 'failedMap')}
         </p>
       ) : null}
-      <footer className="travel-map__footer">
-        <p>
-          Drag to explore · Pinch or use + / − to zoom · Markers open stories
-        </p>
-        <span>{places.length} visited locations</span>
-      </footer>
-      {places.length > 0 ? (
-        <ul className="travel-map__places" aria-label="Published destinations">
-          {places.map((place) => (
-            <li key={place.id}>
-              <Link
-                href={`/places/${place.slug}`}
-                aria-label={`View stories from ${place.name}`}
-              >
-                {place.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="travel-map__empty">
-          Your published locations will appear as red markers.
-        </p>
-      )}
     </section>
   );
 }

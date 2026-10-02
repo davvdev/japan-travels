@@ -1,11 +1,13 @@
+'use client';
+
+import { LoadingSpinner } from '@/components/loading-spinner';
+import { useVisitorLocale } from '@/components/visitor-locale';
+import { translate } from '@/lib/i18n/messages';
 export default function VisitorLoading() {
+  const locale = useVisitorLocale();
   return (
-    <div className="route-state" aria-live="polite" aria-busy="true">
-      <p className="eyebrow">Davidoko / Loading</p>
-      <div className="route-state__line route-state__line--title" />
-      <div className="route-state__line" />
-      <div className="route-state__panel" />
-      <span className="sr-only">Loading the private journal.</span>
+    <div className="route-loading">
+      <LoadingSpinner label={translate(locale, 'loadingJournal')} />
     </div>
   );
 }

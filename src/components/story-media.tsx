@@ -2,8 +2,15 @@ import Image from 'next/image';
 
 import { youtubeEmbedUrl } from '@/lib/content/youtube';
 import type { VisitorMedia } from '@/lib/content/visitor-types';
+import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
-export function StoryMedia({ media }: { media: VisitorMedia[] }) {
+export function StoryMedia({
+  media,
+  locale = 'en',
+}: {
+  media: VisitorMedia[];
+  locale?: VisitorLocale;
+}) {
   if (media.length === 0) return null;
 
   return (
@@ -25,7 +32,7 @@ export function StoryMedia({ media }: { media: VisitorMedia[] }) {
           ) : item.video ? (
             <iframe
               src={youtubeEmbedUrl(item.video)}
-              title={item.altText || 'YouTube video'}
+              title={item.altText || translate(locale, 'video')}
               loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen

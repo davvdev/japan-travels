@@ -146,23 +146,8 @@ export default async function PostEditorPage({
 
   return (
     <main className="admin-shell content-admin-shell story-editor-shell">
-      <header className="admin-header admin-header--compact story-editor-header">
-        <div>
-          <div className="editor-title-line">
-            <p className="eyebrow">Story editor</p>
-            <span className={`status-tag status-tag--${editor.post.state}`}>
-              {editor.post.state}
-            </span>
-          </div>
-          <h1>{editor.post.title}</h1>
-          <p>
-            Build ordered, city-linked sections from sanitized intake photos.
-          </p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin/posts">All stories</Link>
-          <Link href={`/admin/posts/${editor.post.id}/preview`}>Preview</Link>
-        </nav>
+      <header className="admin-page-heading">
+        <h1>{editor.post.title}</h1>
       </header>
 
       {result ? (
@@ -188,7 +173,7 @@ export default async function PostEditorPage({
             <small>
               {editor.publicationEventCreatedAt
                 ? 'The one-time publication event already exists.'
-                : 'The first publish will create one notification event for Phase 5.'}
+                : 'Subscribers will be notified when this story is first published.'}
             </small>
           </div>
         </div>

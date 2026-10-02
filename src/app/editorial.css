@@ -1,5 +1,5 @@
 /*
- * Davidoko visual direction
+ * David Abroad visual direction
  * Sekiro informs material, restraint, and atmosphere.
  * Persona 5 informs type scale, contrast, and editorial composition.
  */
@@ -1129,20 +1129,6 @@ h3 {
   transform: rotate(-4deg);
 }
 
-.auth-shell::after {
-  position: fixed;
-  right: -3vw;
-  bottom: -0.22em;
-  z-index: -1;
-  color: rgba(197, 43, 32, 0.22);
-  content: '旅';
-  font-family: var(--serif);
-  font-size: min(42vw, 34rem);
-  font-weight: 900;
-  line-height: 1;
-  transform: rotate(7deg);
-}
-
 .auth-card {
   position: relative;
   isolation: isolate;
@@ -1250,20 +1236,6 @@ h3 {
   color: var(--paper);
   background: var(--ink);
   box-shadow: 12px 12px 0 var(--vermilion);
-}
-
-.admin-header::after {
-  position: absolute;
-  right: -0.04em;
-  bottom: -0.28em;
-  z-index: -1;
-  color: rgba(197, 43, 32, 0.3);
-  content: '管理';
-  font-family: var(--serif);
-  font-size: clamp(8rem, 18vw, 15rem);
-  font-weight: 900;
-  line-height: 1;
-  transform: rotate(5deg);
 }
 
 .admin-header h1 {

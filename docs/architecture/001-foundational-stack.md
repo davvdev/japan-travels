@@ -2,6 +2,10 @@
 
 - Status: Accepted
 - Date: 2026-09-27
+- Mapping decision superseded by [ADR 005](005-dark-map-and-languages.md):
+  MapLibre/CARTO renders the map; local city suggestions use an offline catalog.
+  Mapbox is optional for worldwide manual search, not implemented worldwide
+  reverse geocoding. Hosted provider choices remain subject to launch review.
 
 ## Context
 

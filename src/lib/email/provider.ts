@@ -43,7 +43,7 @@ function sender(transport: 'mailpit' | 'resend') {
   const configured = process.env.EMAIL_FROM?.trim();
 
   if (configured) return configured;
-  if (transport === 'mailpit') return 'Davidoko <journal@davidoko.local>';
+  if (transport === 'mailpit') return 'David Abroad <journal@davidoko.local>';
 
   throw new Error('Missing required environment variable: EMAIL_FROM');
 }
@@ -53,10 +53,10 @@ function mailpitSender() {
   const namedAddress = value.match(/^\s*(.*?)\s*<([^<>]+)>\s*$/);
 
   if (namedAddress) {
-    return { Email: namedAddress[2], Name: namedAddress[1] || 'Davidoko' };
+    return { Email: namedAddress[2], Name: namedAddress[1] || 'David Abroad' };
   }
 
-  return { Email: value, Name: 'Davidoko' };
+  return { Email: value, Name: 'David Abroad' };
 }
 
 async function responseError(response: Response) {
@@ -81,7 +81,7 @@ async function sendWithMailpit(
       Text: email.text,
       Headers: {
         ...email.headers,
-        'X-Davidoko-Delivery': email.idempotencyKey,
+        'X-David-Abroad-Delivery': email.idempotencyKey,
       },
       Tags: ['publication'],
     }),

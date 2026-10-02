@@ -310,9 +310,7 @@ export async function getHomeJournalData(): Promise<HomeJournalData> {
   return {
     latestStory: stories[0] ?? null,
     places: publishedPlaces.flatMap((place) =>
-      place.countryCode !== 'JP' ||
-      place.latitude === null ||
-      place.longitude === null
+      place.latitude === null || place.longitude === null
         ? []
         : [{ ...place, latitude: place.latitude, longitude: place.longitude }],
     ),

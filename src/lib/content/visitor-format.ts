@@ -1,5 +1,5 @@
-export function formatPublishedDate(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatPublishedDate(value: string, locale = 'en-US') {
+  return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: 'short',
     timeZone: 'UTC',
@@ -9,10 +9,14 @@ export function formatPublishedDate(value: string) {
     .toUpperCase();
 }
 
-export function formatTripDates(start: string | null, end: string | null) {
+export function formatTripDates(
+  start: string | null,
+  end: string | null,
+  locale = 'en-US',
+) {
   if (!start || !end) return null;
 
-  const formatter = new Intl.DateTimeFormat('en-US', {
+  const formatter = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
     timeZone: 'UTC',
@@ -25,9 +29,9 @@ export function formatTripDates(start: string | null, end: string | null) {
   return `${startLabel} — ${formatter.format(new Date(`${end}T00:00:00Z`))}`;
 }
 
-export function countryName(countryCode: string) {
+export function countryName(countryCode: string, locale = 'en') {
   return (
-    new Intl.DisplayNames(['en'], { type: 'region' }).of(countryCode) ??
+    new Intl.DisplayNames([locale], { type: 'region' }).of(countryCode) ??
     countryCode
   );
 }

@@ -1,6 +1,6 @@
 # ADR 004: Davidoko editorial visual direction
 
-- Status: Accepted
+- Status: Superseded in part by ADR 005 (title and dark palette)
 - Date: 2026-09-29
 
 ## Context

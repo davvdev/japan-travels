@@ -3,13 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
 import type { Database } from '../src/lib/supabase/database.types';
+import { installLocalMapStyle } from './map-fixture';
+
+test.beforeEach(async ({ context }) => {
+  await installLocalMapStyle(context);
+});
 
 function accessibilityAudit(page: Page) {
-  // These aria-hidden watermark glyphs are decorative artwork, not readable
-  // content. Keep actual labels, links, headings, and controls in the audit.
-  return new AxeBuilder({ page })
-    .exclude('.display-kanji')
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']);
+  return new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']);
 }
 
 function clients() {
@@ -191,9 +192,11 @@ test('anonymous browsers cannot retrieve journal data, private media, or adminis
 
 test('invited mobile and desktop visitors have an accessible interactive map and normalized journal controls', async ({
   page,
+  isMobile,
 }, testInfo) => {
   const { admin } = clients();
   const email = `map-check-${testInfo.project.name}-${Date.now()}@example.test`;
+  test.setTimeout(60_000);
   const { data, error } = await admin.auth.admin.createUser({
     email,
     email_confirm: true,
@@ -205,17 +208,52 @@ test('invited mobile and desktop visitors have an accessible interactive map and
   try {
     await signIn(page, email);
     const map = page.getByRole('region', {
-      name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+      name: 'Travel map',
+      exact: true,
     });
-    await expect(
-      page.getByRole('button', { name: 'Japan view' }),
-    ).toBeEnabled();
+    await expect(map.getByRole('button', { name: 'Zoom in' })).toBeEnabled();
     await map.scrollIntoViewIfNeeded();
-    expect(await map.locator('svg path').count()).toBeGreaterThan(200);
-    const pane = map.locator('.leaflet-map-pane');
-    const startingTransform = await pane.evaluate((element) =>
-      element.getAttribute('style'),
-    );
+    await expect(map.locator('canvas')).toBeVisible();
+    for (const control of ['zoom-in', 'zoom-out']) {
+      const icon = map.locator(
+        `.maplibregl-ctrl-${control} .maplibregl-ctrl-icon`,
+      );
+      expect(
+        await icon.evaluate(
+          (element) => getComputedStyle(element).backgroundImage,
+        ),
+      ).toContain('linear-gradient');
+    }
+    const search = page.getByRole('searchbox', {
+      name: 'Search published places',
+    });
+    const searchBounds = await search.boundingBox();
+    const zoomBounds = await map
+      .getByRole('button', { name: 'Zoom out' })
+      .boundingBox();
+    expect(
+      searchBounds!.x >= zoomBounds!.x + zoomBounds!.width ||
+        searchBounds!.x + searchBounds!.width <= zoomBounds!.x ||
+        searchBounds!.y >= zoomBounds!.y + zoomBounds!.height ||
+        searchBounds!.y + searchBounds!.height <= zoomBounds!.y,
+    ).toBe(true);
+    await search.hover();
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await search.focus();
+    expect(
+      await search.evaluate(
+        (element) => getComputedStyle(element).outlineColor,
+      ),
+    ).toBe('rgb(215, 201, 179)');
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await search.fill('not-a-published-city');
+    await expect(page.getByText('No matching published place.')).toBeVisible();
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await search.clear();
+    expect(Number(await map.getAttribute('data-zoom'))).toBe(7);
+    expect(Number(await map.getAttribute('data-pitch'))).toBe(60);
+    expect(Number(await map.getAttribute('data-bearing'))).toBe(20);
+    const startingCenter = await map.getAttribute('data-center');
     const bounds = await map.boundingBox();
     await page.mouse.move(
       bounds!.x + bounds!.width / 2,
@@ -229,41 +267,136 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     );
     await page.mouse.up();
     await expect
-      .poll(() => pane.evaluate((element) => element.getAttribute('style')))
-      .not.toBe(startingTransform);
+      .poll(() => map.getAttribute('data-center'))
+      .not.toBe(startingCenter);
+    // Holding the right mouse button must change both angle and direction,
+    // not just pan. The map must not trap visitors in a fixed perspective.
+    await page.mouse.move(
+      bounds!.x + bounds!.width / 2,
+      bounds!.y + bounds!.height / 2,
+    );
+    await page.mouse.down({ button: 'right' });
+    await page.mouse.move(
+      bounds!.x + bounds!.width / 2 + 90,
+      bounds!.y + bounds!.height / 2 + 80,
+      { steps: 8 },
+    );
+    await page.mouse.up({ button: 'right' });
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-bearing')))
+      .not.toBe(20);
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-pitch')))
+      .toBeLessThan(60);
+    const startingZoom = Number(await map.getAttribute('data-zoom'));
     await map.getByRole('button', { name: 'Zoom in' }).click();
-    await page.getByRole('button', { name: 'Japan view' }).click();
-    const [mapBoundsAfterReset, tokyoBounds] = await Promise.all([
-      map.boundingBox(),
-      map.getByText('Tokyo', { exact: true }).boundingBox(),
-    ]);
-    expect(tokyoBounds).not.toBeNull();
-    expect(tokyoBounds!.x).toBeGreaterThanOrEqual(mapBoundsAfterReset!.x);
-    expect(tokyoBounds!.x + tokyoBounds!.width).toBeLessThanOrEqual(
-      mapBoundsAfterReset!.x + mapBoundsAfterReset!.width,
-    );
-    expect(tokyoBounds!.y).toBeGreaterThanOrEqual(mapBoundsAfterReset!.y);
-    expect(tokyoBounds!.y + tokyoBounds!.height).toBeLessThanOrEqual(
-      mapBoundsAfterReset!.y + mapBoundsAfterReset!.height,
-    );
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeGreaterThan(startingZoom);
+    await map.getByRole('button', { name: 'Zoom out' }).click();
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeCloseTo(startingZoom);
+    if (isMobile) {
+      const cdp = await page.context().newCDPSession(page);
+      const x = bounds!.x + bounds!.width / 2;
+      const y = bounds!.y + bounds!.height / 2;
+      const point = (id: number, px: number, py: number) => ({
+        id,
+        x: px,
+        y: py,
+        radiusX: 5,
+        radiusY: 5,
+        force: 1,
+      });
+      const beforeBearing = Number(await map.getAttribute('data-bearing'));
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point(0, x - 45, y), point(1, x + 45, y)],
+      });
+      for (let i = 1; i <= 12; i++) {
+        const angle = ((Math.PI / 4) * i) / 12;
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            point(0, x - 45 * Math.cos(angle), y - 45 * Math.sin(angle)),
+            point(1, x + 45 * Math.cos(angle), y + 45 * Math.sin(angle)),
+          ],
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+      await expect
+        .poll(async () =>
+          Math.abs(
+            Number(await map.getAttribute('data-bearing')) - beforeBearing,
+          ),
+        )
+        .toBeGreaterThan(10);
+      const beforePitch = Number(await map.getAttribute('data-pitch'));
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point(0, x - 45, y), point(1, x + 45, y)],
+      });
+      for (let i = 1; i <= 12; i++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [
+            point(0, x - 45, y + i * 6),
+            point(1, x + 45, y + i * 6),
+          ],
+        });
+      }
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+      await expect
+        .poll(async () => Number(await map.getAttribute('data-pitch')))
+        .toBeLessThan(beforePitch);
+      await cdp.detach();
+    }
     const viewport = page.viewportSize()!;
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(viewport.width);
-    const headingSize = await page
-      .locator('.hero h1')
-      .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-    expect(headingSize).toBeLessThanOrEqual(
-      testInfo.project.name === 'mobile-chrome' ? 48 : 64,
-    );
+    await expect(
+      page.locator('.hero__copy, #latest, .latest-record'),
+    ).toHaveCount(0);
+    await expect(page.locator('.site-footer')).toBeVisible();
+    await expect(page.locator('.brand-mark')).toHaveCount(0);
+    await expect(page.locator('.display-kanji')).toHaveCount(0);
+    expect(
+      await page
+        .locator('.brand strong')
+        .evaluate((e) => getComputedStyle(e).transform),
+    ).toBe('none');
+    expect(
+      await page
+        .locator('.brand strong span:last-child')
+        .evaluate((e) => getComputedStyle(e).transform),
+    ).toBe('none');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(viewport.height + 2);
     const homeAudit = await accessibilityAudit(page).analyze();
     expect(homeAudit.violations).toEqual([]);
+    for (const label of ['Map', 'Journal', 'Settings']) {
+      await page
+        .locator('.account-nav')
+        .getByRole('link', { name: label, exact: true })
+        .hover();
+      expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    }
     await page.screenshot({
       path: testInfo.outputPath('home-map.png'),
       fullPage: true,
     });
 
     await page.goto('/journal');
+    await expect(page.locator('.display-kanji')).toHaveCount(0);
     const read = page.locator('.archive-record__action').first();
     if (await read.count()) {
       const colors = () =>
@@ -278,7 +411,46 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     const journalAudit = await accessibilityAudit(page).analyze();
     expect(journalAudit.violations).toEqual([]);
     await page.goto('/settings');
+    await expect(page.locator('.display-kanji')).toHaveCount(0);
+    await expect(page.locator('.settings-panel button')).toBeVisible();
+    await expect(page.locator('.site-footer')).toBeVisible();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await page.locator('.settings-panel button').hover();
+    expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
+    await page
+      .getByRole('combobox', { name: 'Language' })
+      .selectOption('fr-CA');
+    await expect(
+      page.getByRole('heading', { name: 'Les nouveaux récits par courriel.' }),
+    ).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'Langue' })).toHaveValue(
+      'fr-CA',
+    );
+    await page.goto('/journal');
+    await expect(
+      page.getByRole('heading', { name: 'Les récits, au fil du voyage.' }),
+    ).toBeVisible();
+    await page.goto('/places');
+    await expect(
+      page.getByRole('heading', { name: 'Trouvez un lieu dans les archives.' }),
+    ).toBeVisible();
+    await page.getByRole('combobox', { name: 'Langue' }).selectOption('ja');
+    await expect(
+      page.getByRole('heading', { name: '訪れた場所を探す。' }),
+    ).toBeVisible();
+    await page.goto('/');
+    await expect(
+      page.getByRole('region', { name: '旅の地図', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '拡大', exact: true }),
+    ).toBeVisible();
+    await page.getByRole('combobox', { name: '言語' }).selectOption('en');
+    await expect(
+      page.getByRole('region', { name: 'Travel map', exact: true }),
+    ).toBeVisible();
     expect(browserErrors).toEqual([]);
 
     const health = await page.request.get('/api/admin/health');

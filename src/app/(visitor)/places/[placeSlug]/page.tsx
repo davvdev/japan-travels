@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { StoryMedia } from '@/components/story-media';
+import { getVisitorLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 import { contentSlugSchema } from '@/lib/content/schemas';
 import { getPublishedPlaceBySlug } from '@/lib/content/visitor-dal';
 import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
@@ -20,33 +22,30 @@ export default async function PlacePage(
   if (!result) notFound();
 
   const { entries, place } = result;
+  const locale = await getVisitorLocale();
 
   return (
     <div className="place-page">
-      <nav className="record-breadcrumbs" aria-label="Place breadcrumb">
-        <Link href="/places">Places</Link>
+      <nav
+        className="record-breadcrumbs"
+        aria-label={translate(locale, 'placeBreadcrumb')}
+      >
+        <Link href="/places">{translate(locale, 'places')}</Link>
         <span aria-hidden="true">/</span>
         <span>{place.name}</span>
       </nav>
 
       <header className="place-page__hero">
-        <span
-          className="display-kanji place-page__kanji"
-          lang="ja"
-          aria-hidden="true"
-        >
-          場所
-        </span>
         <div>
           <p className="eyebrow">
-            {[place.region, countryName(place.countryCode)]
+            {[place.region, countryName(place.countryCode, locale)]
               .filter(Boolean)
               .join(' / ')}
           </p>
           <h1>{place.name}</h1>
         </div>
         <div className="place-page__index">
-          <span>Field records</span>
+          <span>{translate(locale, 'fieldRecords')}</span>
           <strong>{String(place.storyCount).padStart(2, '0')}</strong>
           {place.summary ? <p>{place.summary}</p> : null}
         </div>
@@ -66,7 +65,7 @@ export default async function PlacePage(
               <div>
                 <p className="record-label">
                   {entry.story.title} /{' '}
-                  {formatPublishedDate(entry.story.firstPublishedAt)}
+                  {formatPublishedDate(entry.story.firstPublishedAt, locale)}
                 </p>
                 <h2>{entry.heading}</h2>
               </div>
@@ -74,12 +73,15 @@ export default async function PlacePage(
             {entry.body ? (
               <p className="story-preview__body">{entry.body}</p>
             ) : null}
-            <StoryMedia media={entry.media} />
+            <StoryMedia media={entry.media} locale={locale} />
             <Link
               className="place-entry__story-link"
               href={`/journal/${entry.story.slug}#${entry.anchor}`}
             >
-              Read {entry.story.title} from {place.name} →
+              {translate(locale, 'readFrom', {
+                title: entry.story.title,
+                place: place.name,
+              })}
             </Link>
           </article>
         ))}

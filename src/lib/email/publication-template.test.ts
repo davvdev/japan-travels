@@ -10,7 +10,7 @@ describe('buildPublicationEmail', () => {
       unsubscribeUrl: 'https://example.test/unsubscribe?token=signed',
     });
 
-    expect(message.subject).toBe('New on Davidoko: Nara <morning> & tea');
+    expect(message.subject).toBe('New on David Abroad: Nara <morning> & tea');
     expect(message.html).toContain('Nara &lt;morning&gt; &amp; tea');
     expect(message.html).toContain(
       'href="https://example.test/journal/nara-morning"',

@@ -265,8 +265,8 @@ export function MediaIngestUploader({
   return (
     <section className="media-upload-panel" aria-labelledby="upload-heading">
       <div className="media-upload-copy">
-        <p className="eyebrow">Private photo intake</p>
-        <h2 id="upload-heading">Add a batch from your camera</h2>
+        <p className="eyebrow">PHOTO INTAKE</p>
+        <h2 id="upload-heading">Add photos</h2>
         <p>
           Originals are temporary. Capture time and GPS are read locally on the
           server, city suggestions stay approximate, and publishable copies have

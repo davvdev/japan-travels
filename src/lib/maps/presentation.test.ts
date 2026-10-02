@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import type { StyleSpecification } from 'maplibre-gl';
+import {
+  JAPAN_CAMERA,
+  TOKYO_CAMERA,
+  initialTravelCamera,
+  MAP_PALETTE,
+  styleTravelMap,
+} from './presentation';
+
+function providerStyle(): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: 'https://example.test/fonts/{fontstack}/{range}.pbf',
+    sources: {
+      carto: {
+        type: 'vector',
+        url: 'https://example.test/tiles.json',
+        attribution: 'Provider credit',
+      },
+    },
+    layers: [
+      {
+        id: 'background',
+        type: 'background',
+        paint: { 'background-color': '#fff', 'background-opacity': 1 },
+      },
+      {
+        id: 'water',
+        type: 'fill',
+        source: 'carto',
+        'source-layer': 'water',
+        paint: { 'fill-color': '#ddd' },
+      },
+      {
+        id: 'road_mot_fill',
+        type: 'line',
+        source: 'carto',
+        'source-layer': 'transportation',
+        paint: { 'line-color': '#fff', 'line-width': 2 },
+      },
+      {
+        id: 'place_city',
+        type: 'symbol',
+        source: 'carto',
+        'source-layer': 'place',
+        filter: ['==', 'class', 'city'],
+        layout: { 'text-field': '{name_en}', 'text-size': 12 },
+      },
+      {
+        id: 'housenumber',
+        type: 'symbol',
+        source: 'carto',
+        'source-layer': 'housenumber',
+        layout: { 'text-field': '{housenumber}' },
+      },
+    ],
+  };
+}
+
+describe('travel map presentation', () => {
+  it('preserves the approved reference camera on desktop', () => {
+    expect(JAPAN_CAMERA).toEqual({
+      center: [132.911533, 33.074278],
+      zoom: 7,
+      pitch: 60,
+      bearing: 20,
+    });
+    expect(initialTravelCamera(false)).toEqual(JAPAN_CAMERA);
+  });
+
+  it('starts phone maps around Tokyo without changing the angle or zoom', () => {
+    expect(initialTravelCamera(true)).toEqual(TOKYO_CAMERA);
+    expect(TOKYO_CAMERA).toEqual({
+      center: [139.7671, 35.6812],
+      zoom: JAPAN_CAMERA.zoom,
+      pitch: JAPAN_CAMERA.pitch,
+      bearing: JAPAN_CAMERA.bearing,
+    });
+  });
+
+  it('styles detailed geography without mutating the provider or losing credit/detail', () => {
+    const original = providerStyle();
+    const snapshot = structuredClone(original);
+    const styled = styleTravelMap(original, 'en');
+    expect(original).toEqual(snapshot);
+    expect(styled.sources).toEqual(original.sources);
+    expect(styled.glyphs).toBe(original.glyphs);
+    expect(styled.layers[0]).toMatchObject({
+      paint: { 'background-color': MAP_PALETTE.land, 'background-opacity': 1 },
+    });
+    expect(styled.layers[1]).toMatchObject({
+      paint: { 'fill-color': MAP_PALETTE.water },
+    });
+    expect(styled.layers[2]).toMatchObject({
+      paint: { 'line-color': MAP_PALETTE.highway, 'line-width': 2 },
+    });
+    expect(styled.layers[3]).toMatchObject({
+      filter: ['==', 'class', 'city'],
+      layout: {
+        'text-size': 12,
+        'text-pitch-alignment': 'viewport',
+        'text-rotation-alignment': 'viewport',
+      },
+    });
+    expect(styled.layers[4]).toEqual(original.layers[4]);
+  });
+
+  it.each([
+    ['en', 'en'],
+    ['fr-CA', 'fr'],
+    ['ja', 'ja'],
+  ] as const)(
+    'uses localized labels for %s with fallback names',
+    (locale, language) => {
+      const styled = styleTravelMap(providerStyle(), locale);
+      expect(styled.layers[3]).toMatchObject({
+        layout: {
+          'text-field': [
+            'coalesce',
+            ['get', `name_${language}`],
+            ['get', `name:${language}`],
+            ['get', 'name_en'],
+            ['get', 'name'],
+          ],
+        },
+      });
+    },
+  );
+
+  it('keeps the offline outline fallback consistent with the detailed map palette', () => {
+    const fallback: StyleSpecification = {
+      version: 8,
+      sources: { countries: { type: 'geojson', data: '/maps/world.geojson' } },
+      layers: [
+        { id: 'background', type: 'background' },
+        { id: 'countries', type: 'fill', source: 'countries' },
+      ],
+    };
+    expect(styleTravelMap(fallback, 'en').layers).toMatchObject([
+      { paint: { 'background-color': MAP_PALETTE.water } },
+      {
+        paint: {
+          'fill-color': MAP_PALETTE.land,
+          'fill-outline-color': MAP_PALETTE.boundary,
+        },
+      },
+    ]);
+  });
+
+  it('uses neutral fills for woods, parks and buildings instead of green', () => {
+    const original: StyleSpecification = {
+      ...providerStyle(),
+      layers: [
+        {
+          id: 'landcover',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'landcover',
+        },
+        { id: 'park', type: 'fill', source: 'carto', 'source-layer': 'park' },
+        {
+          id: 'building',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'building',
+        },
+        {
+          id: 'building-top',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'building',
+        },
+      ],
+    };
+    expect(styleTravelMap(original, 'en').layers).toMatchObject([
+      { paint: { 'fill-color': '#ddd9d1' } },
+      { paint: { 'fill-color': '#ddd9d1' } },
+      { paint: { 'fill-color': '#c6c4bd' } },
+      { paint: { 'fill-color': '#d8d6d0' } },
+    ]);
+  });
+});

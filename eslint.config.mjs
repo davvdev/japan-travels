@@ -13,5 +13,6 @@ export default defineConfig([
     'test-results/**',
     'local-backups/**',
     '.local-tools/**',
+    'public/maplibre/**',
   ]),
 ]);

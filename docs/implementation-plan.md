@@ -92,7 +92,8 @@ The first release prioritizes dependable privacy, a fast photo workflow, and sim
 
 ## 3. Proposed technical architecture
 
-The initial stack is intentionally conventional and can be changed before application scaffolding begins.
+The local implementation uses the stack below. Hosted providers remain subject
+to the free-tier and privacy decisions in [launch readiness](launch-readiness.md).
 
 | Concern           | Proposed choice                              | Responsibility                                          |
 | ----------------- | -------------------------------------------- | ------------------------------------------------------- |
@@ -102,7 +103,8 @@ The initial stack is intentionally conventional and can be changed before applic
 | Authentication    | Supabase Auth                                | Admin invitations and passwordless email login          |
 | Photo storage     | Private Supabase Storage buckets             | Temporary uploads and optimized derivatives             |
 | Image processing  | Node runtime using Sharp plus an EXIF parser | Orientation, resizing, thumbnails, metadata removal     |
-| Map and geocoding | Mapbox                                       | Map display, manual place search, reverse city lookup   |
+| Map display       | MapLibre with CARTO Positron                 | Interactive pitched vector map and localized controls   |
+| City lookup       | Offline Japan catalog; optional Mapbox       | Local suggestions; worldwide manual search with a token |
 | Publication email | Resend                                       | New-post notifications and unsubscribe mail flow        |
 | Video             | YouTube embeds                               | Version 1 video delivery                                |
 | Testing           | Vitest and Playwright                        | Unit, integration, and end-to-end coverage              |
@@ -125,24 +127,27 @@ Important architectural rules:
 | --------------------- | ---------------------------------------------------- |
 | `/login`              | Request an email sign-in link for an invited account |
 | `/auth/confirm`       | Complete invitation or sign-in                       |
-| `/`                   | Dominant place map and one latest published story    |
+| `/`                   | Map, optional active poll, shared header and footer  |
 | `/journal`            | Reverse-chronological published posts                |
 | `/journal/[postSlug]` | Full post with anchored location sections            |
 | `/places`             | Searchable/listed place index                        |
 | `/places/[placeSlug]` | Place overview and all relevant story sections       |
-| `/polls`              | Open and archived polls                              |
+| `/polls`              | Redirect to the home-page poll                       |
 | `/settings`           | Notification preference and sign-out                 |
 
 ### Administrator routes
 
-| Route                  | Purpose                                                     |
-| ---------------------- | ----------------------------------------------------------- |
-| `/admin`               | Drafts, recent publications, upload status, and active poll |
-| `/admin/posts/new`     | Start a post and batch upload media                         |
-| `/admin/posts/[id]`    | Edit, preview, publish, or unpublish                        |
-| `/admin/invitations`   | Invite, resend, revoke, and inspect access                  |
-| `/admin/notifications` | Inspect publication delivery state and retry failures       |
-| `/admin/polls`         | Create, close, archive, and inspect polls                   |
+| Route                       | Purpose                                                  |
+| --------------------------- | -------------------------------------------------------- |
+| `/admin`                    | Redirect to Stories; shared sidebar on every admin route |
+| `/admin/posts`              | Story list and new-story entry                           |
+| `/admin/posts/new`          | Start a post and batch upload media                      |
+| `/admin/posts/[id]`         | Edit, preview, publish, or unpublish                     |
+| `/admin/posts/[id]/preview` | Private administrator-only story preview                 |
+| `/admin/media`              | Batch photo intake and review                            |
+| `/admin/invitations`        | Invite, resend, revoke, and inspect access               |
+| `/admin/notifications`      | Inspect publication delivery state and retry failures    |
+| `/admin/polls`              | Create, close, archive, and inspect polls                |
 
 ## 5. Data model
 
@@ -189,7 +194,9 @@ All primary keys use UUIDs. All mutable tables include `created_at` and `updated
 8. The system verifies derivative files, then deletes the temporary full-resolution upload and precise temporary GPS data.
 9. A failed operation remains recoverable and never publishes a partial post.
 
-Before building the full editor, create a technical spike using representative iPhone/Android JPEG, HEIC, PNG, and short video files. Confirm metadata extraction, orientation, browser upload reliability, and derivative metadata removal.
+The completed local spike covers JPEG, HEIC and PNG processing. Before hosting,
+verify real Android camera batches, with and without EXIF, orientation, browser
+upload reliability, and derivative metadata removal. Video remains on YouTube.
 
 ## 7. Delivery phases
 
@@ -327,6 +334,13 @@ pan/zoom and clickable visited markers, shows only active polls above the map,
 and uses more restrained readable text sizes. With no published stories, there
 is no latest-story section or placeholder beneath the map.
 
+The subsequent 2026-09-30 visitor UI refinement supersedes the earlier home
+composition: David Abroad text-only wordmark, dark theme, optional centered poll,
+detailed interactive CARTO/MapLibre map with destination search and NEW markers,
+no home intro/story section, a footer on every visitor page, one notification
+settings card, Montreal poll deadlines, and English/fr-CA/Japanese interfaces.
+See [ADR 005](architecture/005-dark-map-and-languages.md) for the current decisions.
+
 The hosted-launch portion is deliberately pending because this version remains
 local. Production domain, auth SMTP/sender verification, encrypted secrets,
 off-device scheduled backups, provider-specific restore rehearsal, and live
@@ -382,12 +396,15 @@ Configuration groups:
 
 - Application URL and admin identity.
 - Supabase project URL, browser key, server secret, and storage buckets.
-- Mapbox browser token and server geocoding token with appropriately restricted scopes.
+- MapLibre requires no browser token; optional Mapbox city-search credentials
+  stay server-side. Worldwide reverse lookup is a separate remaining decision.
 - Resend API key, sender address, and unsubscribe signing secret.
 - YouTube privacy warning/configuration; no YouTube API credential is required for basic embeds.
 - Rate-limit and error-reporting credentials selected during implementation.
 
-Never commit real environment values. Commit a documented `.env.example` only when application scaffolding begins.
+Never commit real environment values. Only the documented `.env.example` is
+tracked; local environment files, photos, backups, and personal notes stay out
+of Git. Preview and production secrets are configured through the provider.
 
 ## 11. Future-compatible seams
 

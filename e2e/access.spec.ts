@@ -7,8 +7,10 @@ import {
 import { createClient } from '@supabase/supabase-js';
 import exifr from 'exifr';
 import sharp from 'sharp';
+import AxeBuilder from '@axe-core/playwright';
 
 import type { Database } from '../src/lib/supabase/database.types';
+import { installLocalMapStyle } from './map-fixture';
 
 type MailpitSummary = {
   ID: string;
@@ -109,6 +111,7 @@ async function acceptInvite(
   email: string,
 ) {
   const context = await browser.newContext();
+  await installLocalMapStyle(context);
   const page = await context.newPage();
   // Mailpit's inbox is ephemeral across local-stack restarts. Existing users
   // can request a fresh link even when their original invitation is gone.
@@ -132,8 +135,9 @@ async function acceptInvite(
   }
 
   await expect(
-    page.getByRole('heading', {
-      name: 'A record of places and the days between.',
+    page.getByRole('region', {
+      name: 'Travel map',
+      exact: true,
     }),
   ).toBeVisible({ timeout: 10_000 });
   return { context, page };
@@ -229,6 +233,23 @@ async function verifyDestinationPoll(
     hasText: question,
   });
   await expect(visitorPoll).toBeVisible();
+  const pollBounds = await visitorPoll.boundingBox();
+  const mapBounds = await visitorPage.locator('.travel-map').boundingBox();
+  expect(
+    Math.abs(
+      pollBounds!.x +
+        pollBounds!.width / 2 -
+        mapBounds!.x -
+        mapBounds!.width / 2,
+    ),
+  ).toBeLessThan(3);
+  expect(
+    (
+      await new AxeBuilder({ page: visitorPage })
+        .withTags(['wcag2a', 'wcag2aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
   await visitorPoll.getByRole('radio', { name: /Nara day trip/i }).check();
   await visitorPoll.getByRole('button', { name: 'Cast my vote' }).click();
   await expect(
@@ -472,7 +493,7 @@ async function verifyPublishing(
   expect(photoBox).not.toBeNull();
   expect(viewport).not.toBeNull();
   expect(photoBox!.height).toBeLessThanOrEqual(viewport!.height * 0.8);
-  await page.getByRole('link', { name: 'Back to editor' }).click();
+  await page.getByRole('link', { name: 'Edit story', exact: true }).click();
 
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(
@@ -481,7 +502,7 @@ async function verifyPublishing(
     ),
   ).toBeVisible();
 
-  const publicationSubject = `New on Davidoko: ${storyTitle}`;
+  const publicationSubject = `New on David Abroad: ${storyTitle}`;
   let capturedMessage: MailpitSummary | undefined;
   await expect
     .poll(
@@ -554,8 +575,9 @@ async function verifyPublishing(
   ).toBeVisible();
   await notification.visitorPage.goto('/');
   await expect(
-    notification.visitorPage.getByRole('heading', {
-      name: 'A record of places and the days between.',
+    notification.visitorPage.getByRole('region', {
+      name: 'Travel map',
+      exact: true,
     }),
   ).toBeVisible();
 
@@ -579,16 +601,29 @@ async function verifyPublishing(
   expect(story?.state).toBe('published');
 
   await page.goto('/');
-  await expect(
-    page.getByRole('link', { name: `Read ${storyTitle}` }),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Japan view' })).toBeEnabled();
   const map = page.getByRole('region', {
-    name: 'Map of Japan: drag to pan, use plus and minus to zoom',
+    name: 'Travel map',
+    exact: true,
   });
   const marker = map.getByTitle('Stories from Nara', { exact: true });
+  await expect(marker.locator('.travel-marker__new')).toHaveText('NEW');
   await marker.focus();
   await marker.press('Enter');
+  await expect(
+    map.getByRole('link', { name: `Read ${storyTitle}` }),
+  ).toBeVisible();
+  const search = page.getByRole('searchbox', {
+    name: 'Search published places',
+  });
+  await search.fill('Nara');
+  await page
+    .locator('.map-search__results')
+    .getByRole('button')
+    .first()
+    .click();
+  await expect
+    .poll(async () => Number(await map.getAttribute('data-zoom')))
+    .toBeGreaterThanOrEqual(9);
   await map.getByRole('link', { name: 'View stories from Nara →' }).click();
   await expect(page).toHaveURL(/\/places\//);
   await expect(
@@ -608,6 +643,10 @@ async function verifyPublishing(
   await expect(
     page.getByRole('heading', { name: sectionHeading }),
   ).toBeVisible();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
+      .violations,
+  ).toEqual([]);
   await expect(page.getByText('A browser-test caption.')).toBeVisible();
   await expect
     .poll(() =>
@@ -760,6 +799,7 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
     name: 'Email me new stories',
   });
 
+  await expect(visitor.page.locator('.settings-panel button')).toBeVisible();
   if (await subscribeButton.count()) {
     await subscribeButton.click();
     await expect(

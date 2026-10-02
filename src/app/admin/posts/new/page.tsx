@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import { createPostAction } from '@/app/admin/posts/actions';
 import { requireAdmin } from '@/lib/auth/dal';
 
@@ -22,17 +20,7 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
 
   return (
     <main className="admin-shell content-admin-shell">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">New story</p>
-          <h1>Start quietly.</h1>
-          <p>Create the shell now, then build its places and photographs.</p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin/posts">All stories</Link>
-          <Link href="/admin">Admin home</Link>
-        </nav>
-      </header>
+      <h1 className="sr-only">New story</h1>
 
       {result ? (
         <p className="notice notice--error" role="alert">

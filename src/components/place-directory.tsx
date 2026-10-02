@@ -5,8 +5,11 @@ import { useMemo, useState } from 'react';
 
 import { countryName } from '@/lib/content/visitor-format';
 import type { VisitorPlaceSummary } from '@/lib/content/visitor-types';
+import { useVisitorLocale } from './visitor-locale';
+import { translate } from '@/lib/i18n/messages';
 
 export function PlaceDirectory({ places }: { places: VisitorPlaceSummary[] }) {
+  const locale = useVisitorLocale();
   const [query, setQuery] = useState('');
   const filteredPlaces = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase('en');
@@ -14,22 +17,24 @@ export function PlaceDirectory({ places }: { places: VisitorPlaceSummary[] }) {
     if (!normalizedQuery) return places;
 
     return places.filter((place) =>
-      [place.name, place.region, countryName(place.countryCode)]
+      [place.name, place.region, countryName(place.countryCode, locale)]
         .filter(Boolean)
         .some((value) =>
           value!.toLocaleLowerCase('en').includes(normalizedQuery),
         ),
     );
-  }, [places, query]);
+  }, [places, query, locale]);
 
   return (
     <div className="place-directory">
-      <label htmlFor="place-directory-search">Find a published place</label>
+      <label htmlFor="place-directory-search">
+        {translate(locale, 'findPlace')}
+      </label>
       <input
         autoComplete="off"
         id="place-directory-search"
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search a city, region, or country"
+        placeholder={translate(locale, 'searchCountry')}
         type="search"
         value={query}
       />
@@ -43,14 +48,17 @@ export function PlaceDirectory({ places }: { places: VisitorPlaceSummary[] }) {
                 </span>
                 <div>
                   <p>
-                    {[place.region, countryName(place.countryCode)]
+                    {[place.region, countryName(place.countryCode, locale)]
                       .filter(Boolean)
                       .join(' / ')}
                   </p>
                   <h2>{place.name}</h2>
                   <small>
-                    {place.storyCount}{' '}
-                    {place.storyCount === 1 ? 'field record' : 'field records'}
+                    {translate(
+                      locale,
+                      place.storyCount === 1 ? 'recordOne' : 'recordMany',
+                      { count: place.storyCount },
+                    )}
                   </small>
                 </div>
                 <span aria-hidden="true">→</span>
@@ -60,7 +68,7 @@ export function PlaceDirectory({ places }: { places: VisitorPlaceSummary[] }) {
         </ul>
       ) : (
         <p className="directory-empty">
-          No published location matches that search.
+          {translate(locale, 'noSearchResults')}
         </p>
       )}
     </div>

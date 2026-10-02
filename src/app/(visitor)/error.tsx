@@ -1,4 +1,6 @@
 'use client';
+import { useVisitorLocale } from '@/components/visitor-locale';
+import { translate } from '@/lib/i18n/messages';
 
 export default function VisitorError({
   retry,
@@ -6,13 +8,14 @@ export default function VisitorError({
   error: Error & { digest?: string };
   retry: () => void;
 }) {
+  const locale = useVisitorLocale();
   return (
     <div className="route-message" role="alert">
-      <p className="eyebrow">Field log interrupted</p>
-      <h1>The journal could not be loaded.</h1>
-      <p>Your access is unchanged. Try the request again.</p>
+      <p className="eyebrow">{translate(locale, 'interrupted')}</p>
+      <h1>{translate(locale, 'failedJournal')}</h1>
+      <p>{translate(locale, 'retryBody')}</p>
       <button className="primary-button" type="button" onClick={retry}>
-        Try again
+        {translate(locale, 'retry')}
       </button>
     </div>
   );

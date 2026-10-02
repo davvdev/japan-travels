@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { getVisitorLocale } from '@/lib/i18n/server';
 
 import './globals.css';
-import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import './editorial.css';
 import './refinements.css';
+import './dark.css';
 
 export const metadata: Metadata = {
-  title: 'Davidoko',
+  title: 'David Abroad',
   description:
-    'Davidoko is a private, photo-led travel journal beginning in Japan.',
+    'David Abroad is a private, photo-led travel journal beginning in Japan.',
   robots: {
     index: false,
     follow: false,
@@ -17,11 +19,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const locale = await getVisitorLocale();
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

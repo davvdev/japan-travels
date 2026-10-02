@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
 import {
   correctMediaCity,
@@ -59,20 +58,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
 
   return (
     <main className="admin-shell media-admin-shell">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">Private workspace / Photos</p>
-          <h1>Photo intake</h1>
-          <p>
-            Private processing before any place or journal entry is published.
-          </p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin">Admin home</Link>
-          <Link href="/admin/posts">Stories</Link>
-          <Link href="/">View journal</Link>
-        </nav>
-      </header>
+      <h1 className="sr-only">Photo intake</h1>
 
       {result ? (
         <p
@@ -92,7 +78,7 @@ export default async function MediaPage({ searchParams }: MediaPageProps) {
         <div className="section-heading section-heading--small">
           <div>
             <p className="eyebrow">Processing ledger</p>
-            <h2 id="intake-heading">Private intake items</h2>
+            <h2 id="intake-heading">Photo intake</h2>
           </div>
           <p>{jobs.length} unattached</p>
         </div>

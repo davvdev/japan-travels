@@ -16,29 +16,19 @@ export default async function PostsPage() {
 
   return (
     <main className="admin-shell content-admin-shell">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">Phase 3 · publishing</p>
-          <h1>Stories</h1>
-          <p>Draft, preview, and publish photo-led journeys by place.</p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin">Admin home</Link>
-          <Link className="nav-action" href="/admin/posts/new">
-            New story
-          </Link>
-        </nav>
-      </header>
+      <h1 className="sr-only" id="story-list-heading">
+        Stories
+      </h1>
+      <div className="admin-page-actions">
+        <span className="admin-page-count">
+          {posts.length} {posts.length === 1 ? 'story' : 'stories'}
+        </span>
+        <Link className="primary-button button-link" href="/admin/posts/new">
+          New story
+        </Link>
+      </div>
 
       <section className="story-index" aria-labelledby="story-list-heading">
-        <div className="section-heading section-heading--small">
-          <div>
-            <p className="eyebrow">Publishing desk</p>
-            <h2 id="story-list-heading">All stories</h2>
-          </div>
-          <p>{posts.length} total</p>
-        </div>
-
         {posts.length === 0 ? (
           <div className="empty-state empty-state--action">
             <p>No stories yet. Start with a title; everything else can wait.</p>

@@ -1,49 +1,38 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import type { VisitorPlaceSummary } from '@/lib/content/visitor-types';
-
-import { PlacesMenu } from './places-menu';
-
-export function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <i />
-      <i />
-    </span>
-  );
-}
+import { LanguagePicker } from './visitor-locale';
+import { AdminEntryLink } from './admin-entry-link';
+import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
 export function VisitorHeader({
-  places,
   role,
   signOutAction,
+  locale = 'en',
 }: {
-  places: VisitorPlaceSummary[];
   role: 'admin' | 'visitor';
   signOutAction: () => Promise<void>;
+  locale?: VisitorLocale;
 }) {
   return (
     <header className="site-header">
-      <Link className="brand" href="/" aria-label="Davidoko home">
-        <BrandMark />
-        <span>
-          <strong>DAVIDOKO</strong>
-          <small>DAVID / どこ</small>
-        </span>
+      <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
+        <strong>
+          <span>DAVID</span> <span>ABROAD</span>
+        </strong>
       </Link>
-      <nav className="account-nav" aria-label="Journal navigation">
-        <Link href="/">Map</Link>
-        <Link href="/journal">Journal</Link>
-        <PlacesMenu places={places} />
-        <Link href="/settings">Settings</Link>
+      <nav className="account-nav" aria-label={translate(locale, 'navigation')}>
+        <Link href="/">{translate(locale, 'map')}</Link>
+        <Link href="/journal">{translate(locale, 'journal')}</Link>
+        <Link href="/settings">{translate(locale, 'settings')}</Link>
+        <LanguagePicker locale={locale} />
         <span className="privacy-label">
-          <span aria-hidden="true" /> Private
+          <span aria-hidden="true" /> {translate(locale, 'private')}
         </span>
-        {role === 'admin' ? <Link href="/admin">Admin</Link> : null}
+        {role === 'admin' ? <AdminEntryLink /> : null}
         <form action={signOutAction}>
           <button className="text-button" type="submit">
-            Sign out
+            {translate(locale, 'signOut')}
           </button>
         </form>
       </nav>
@@ -51,11 +40,18 @@ export function VisitorHeader({
   );
 }
 
-export function VisitorFooter({ email }: { email: string }) {
+export function VisitorFooter({
+  email,
+  locale = 'en',
+}: {
+  email: string;
+  locale?: VisitorLocale;
+}) {
   return (
     <footer className="site-footer">
-      <p>DAVIDOKO / どこ</p>
-      <p>{email} · Private by invitation</p>
+      <p>
+        {email} · {translate(locale, 'invitation')}
+      </p>
     </footer>
   );
 }

@@ -1,6 +1,5 @@
 import Link from 'next/link';
 
-import { BrandMark } from '@/components/visitor-chrome';
 import { readUnsubscribeToken } from '@/lib/email/unsubscribe-token';
 
 type UnsubscribePageProps = {
@@ -20,17 +19,9 @@ export default async function UnsubscribePage({
   return (
     <main className="auth-shell">
       <section className="auth-card unsubscribe-card">
-        <span
-          className="display-kanji auth-card__kanji"
-          lang="ja"
-          aria-hidden="true"
-        >
-          通知
-        </span>
         <div className="auth-card__mark">
-          <BrandMark />
-          <strong>DAVIDOKO</strong>
-          <span>DAVID / どこ</span>
+          <strong>DAVID ABROAD</strong>
+          <span>Travel journal</span>
         </div>
         <p className="eyebrow">Publication email</p>
         <h1>{complete ? 'Email updates are off.' : 'Stop new-story email?'}</h1>
@@ -55,7 +46,7 @@ export default async function UnsubscribePage({
         ) : null}
 
         <Link className="auth-card__footnote" href="/login">
-          Return to Davidoko
+          Return to David Abroad
         </Link>
       </section>
     </main>

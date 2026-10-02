@@ -4,6 +4,7 @@ import { PollBuilder } from '@/components/poll-builder';
 import { requireAdmin } from '@/lib/auth/dal';
 import { listAdminPolls, listPollBuilderPlaces } from '@/lib/polls/admin-dal';
 import { pollResultPercentage } from '@/lib/polls/rules';
+import { formatPollDeadline } from '@/lib/polls/time';
 
 import {
   archivePollAction,
@@ -27,10 +28,7 @@ const resultMessages: Record<string, string> = {
 
 function formatDate(value: string | null) {
   if (!value) return 'No automatic close';
-  return new Intl.DateTimeFormat('en-CA', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+  return formatPollDeadline(value);
 }
 
 export default async function PollsAdminPage({
@@ -50,17 +48,7 @@ export default async function PollsAdminPage({
 
   return (
     <main className="admin-shell poll-admin">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">Phase 6 / destination vote</p>
-          <h1>Poll desk</h1>
-          <p>Create the shortlist. Friends make one changeable choice.</p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin">Journal desk</Link>
-          <Link href="/">Visitor view</Link>
-        </nav>
-      </header>
+      <h1 className="sr-only">Destination polls</h1>
 
       {result ? (
         <p
@@ -77,7 +65,7 @@ export default async function PollsAdminPage({
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Open a question</p>
+            <p className="eyebrow">Destination poll</p>
             <h2 id="create-poll-heading">Where to next?</h2>
           </div>
           <p>Voting begins as soon as the poll is created.</p>

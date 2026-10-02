@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 import {
   inviteVisitor,
   resendInvitation,
@@ -60,17 +58,7 @@ export default async function InvitationsPage({
 
   return (
     <main className="admin-shell">
-      <header className="admin-header admin-header--compact">
-        <div>
-          <p className="eyebrow">Private access</p>
-          <h1>Invitations</h1>
-          <p>Every visitor receives an individual, revocable account.</p>
-        </div>
-        <nav aria-label="Administrator navigation">
-          <Link href="/admin">Admin home</Link>
-          <Link href="/">View journal</Link>
-        </nav>
-      </header>
+      <h1 className="sr-only">Invitations</h1>
 
       {result ? (
         <p
@@ -83,8 +71,8 @@ export default async function InvitationsPage({
 
       <section className="invite-panel" aria-labelledby="new-invite-heading">
         <div>
-          <p className="eyebrow">Add one person</p>
-          <h2 id="new-invite-heading">Send a personal invitation</h2>
+          <p className="eyebrow">Invitations</p>
+          <h2 id="new-invite-heading">Send an invitation</h2>
           <p>
             Locally, the message appears in Mailpit instead of leaving this
             computer.
@@ -124,33 +112,37 @@ export default async function InvitationsPage({
           <p className="empty-state">No visitors have been invited yet.</p>
         ) : (
           <div className="invitation-table-wrap">
-            <table className="invitation-table">
+            <table className="invitation-table" role="table">
               <thead>
                 <tr>
-                  <th>Email</th>
-                  <th>Status</th>
-                  <th>Last sent</th>
-                  <th>Accepted</th>
-                  <th>Actions</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Last sent</th>
+                  <th scope="col">Accepted</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {invitations.map((invitation) => (
-                  <tr key={invitation.id}>
-                    <td>{invitation.email}</td>
-                    <td>
+                  <tr key={invitation.id} role="row">
+                    <td data-label="Email" role="cell">
+                      {invitation.email}
+                    </td>
+                    <td data-label="Status" role="cell">
                       <span
                         className={`status-tag status-tag--${invitation.status}`}
                       >
                         {invitation.status}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Last sent" role="cell">
                       {formatDate(invitation.sent_at)}
                       <small>{invitation.send_count} sent</small>
                     </td>
-                    <td>{formatDate(invitation.accepted_at)}</td>
-                    <td>
+                    <td data-label="Accepted" role="cell">
+                      {formatDate(invitation.accepted_at)}
+                    </td>
+                    <td data-label="Actions" role="cell">
                       <div className="table-actions">
                         {invitation.status !== 'revoked' ? (
                           <form action={resendInvitation}>
