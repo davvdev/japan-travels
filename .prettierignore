@@ -8,5 +8,6 @@ playwright-report/
 test-results/
 local-backups/
 .local-tools/
+supabase/.temp/
 public/maps/world.geojson
 public/maplibre/

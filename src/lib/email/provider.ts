@@ -10,7 +10,7 @@ export type PublicationEmail = {
 };
 
 type DeliveryResult = {
-  provider: 'mailpit' | 'resend';
+  provider: 'mailpit' | 'resend' | 'smtp';
   providerMessageId: string;
 };
 
@@ -31,13 +31,16 @@ function emailTransport() {
   if (
     configured === 'disabled' ||
     configured === 'mailpit' ||
-    configured === 'resend'
+    configured === 'resend' ||
+    configured === 'smtp'
   ) {
     return configured;
   }
 
   if (configured) {
-    throw new Error('EMAIL_TRANSPORT must be disabled, mailpit, or resend.');
+    throw new Error(
+      'EMAIL_TRANSPORT must be disabled, mailpit, resend, or smtp.',
+    );
   }
 
   return isLocalApplication() ? 'mailpit' : 'resend';
@@ -47,7 +50,7 @@ export function isPublicationEmailEnabled() {
   return emailTransport() !== 'disabled';
 }
 
-function sender(transport: 'mailpit' | 'resend') {
+function sender(transport: 'mailpit' | 'resend' | 'smtp') {
   const configured = process.env.EMAIL_FROM?.trim();
 
   if (configured) return configured;
@@ -160,6 +163,11 @@ export async function sendPublicationEmail(
 
   if (transport === 'disabled') {
     throw new Error('Publication email delivery is disabled.');
+  }
+
+  if (transport === 'smtp') {
+    const { sendWithSmtp } = await import('./smtp');
+    return sendWithSmtp(email, sender('smtp'));
   }
 
   return transport === 'mailpit'

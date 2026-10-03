@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/dal';
+import { schedulePublicationEmails } from '@/lib/email/schedule';
 import { listPollBuilderPlaces } from '@/lib/polls/admin-dal';
 import { matchingPollPlace } from '@/lib/polls/place-matching';
 import {
@@ -54,6 +55,7 @@ export async function createPollAction(formData: FormData) {
     pollsRedirect('create-failed');
   }
 
+  schedulePublicationEmails();
   pollsRedirect('created');
 }
 

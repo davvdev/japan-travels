@@ -1,17 +1,22 @@
-# Publication email
+# Story and poll email
 
 ## Behavior
 
 Publication notifications are explicit opt-in. The preference in `/settings`
 is independent of invitation and access state. Unsubscribing disables future
-publication email and cancels unsent delivery rows; it never changes the
+story/poll email and cancels unsent delivery rows; it never changes the
 profile's active access status.
 
 The database creates one `publication_events` row only when a story is first
 published. An insert trigger snapshots every currently opted-in active account
 into `email_deliveries`, whose unique event/recipient key prevents duplicate
 work. Previewing, editing, unpublishing, and republishing do not create another
-event or delivery.
+event or delivery. Creating a new open destination poll snapshots the same
+opted-in active recipients into this outbox. Editing, closing or reopening a
+poll does not resend. Existing polls are not backfilled by the migration.
+Queued polls that close or get archived are cancelled before delivery.
+The historical `post_title` field holds either the story title or poll question;
+each row references exactly one publication event or poll.
 
 The worker leases due rows before sending. Successful sends retain the provider
 message ID and timestamp. Temporary failures use exponential backoff for up to
@@ -30,8 +35,12 @@ and sign-in messages. To exercise the complete flow:
 4. Follow its unsubscribe link and confirm the preference changes without
    losing journal access.
 
-The first publication processes its queue immediately. The administrator can
+First publication and poll creation schedule a 50-recipient queue run after
+the publishing response. Three deliveries run concurrently, each with a single
+recipient and no CC/BCC. The administrator can
 retry due records and inspect provider/error history at `/admin/notifications`.
+There is no scheduled retry service: after a temporary failure, process due
+deliveries from that page. New publishing also runs due retries.
 
 ## Hosted configuration
 
@@ -46,7 +55,41 @@ This setting does not disable or configure Supabase Auth emails. Keep public
 signup disabled and use the manually confirmed administrator password account
 until the invitation/sign-in email transport is configured separately.
 
-Set these secrets independently in preview and production:
+### Gmail (chosen free setup)
+
+Apply migration `202610030006_poll_notifications.sql` before deploying the new
+notification worker. Review any old pending deliveries before enabling email.
+Do not use real Gmail credentials in local or preview environments.
+
+Set these variables in Vercel Production:
+
+- `EMAIL_TRANSPORT=smtp`
+- `SMTP_HOST=smtp.gmail.com`
+- `SMTP_PORT=587` (STARTTLS required; 465 is also supported with immediate TLS)
+- `SMTP_USER`, the sender's full Gmail address
+- `SMTP_PASSWORD`, a Google App Password without spaces; mark Sensitive
+- `EMAIL_FROM=David Abroad <the-same-gmail-address@gmail.com>`
+- `UNSUBSCRIBE_SIGNING_SECRET`, at least 32 random characters; mark Sensitive
+- `NEXT_PUBLIC_APP_URL=https://david-abroad.vercel.app`
+
+Never put credentials in `NEXT_PUBLIC_*` variables, templates, source code, or
+chat. Supabase Auth SMTP and its Invite/Magic Link templates are configured
+separately in the dashboard. SMTP credentials are never logged, and raw SMTP
+errors are replaced with a generic message in the outbox.
+
+Gmail is best-effort and shares sending limits with the owner's personal mail.
+Unlike Resend, SMTP offers no idempotency guarantee. Stable Message-IDs and
+database leases reduce duplicate work but a rare crash after acceptance and
+before the sent audit update can still lead to a duplicate on retry.
+
+Friends must enable story/poll emails in Settings before new content is posted.
+Notifications include a signed unsubscribe link and link to the private story
+or homepage. They contain no login credentials or auto-login links. The body
+uses the same dark/red styling as the invitation and magic-link templates.
+
+### Resend (optional alternative)
+
+Set these variables independently in preview and production:
 
 - `EMAIL_TRANSPORT=resend`
 - `RESEND_API_KEY`
@@ -59,6 +102,6 @@ the provider-supplied SPF and DKIM records. Add a DMARC policy for the same
 domain and confirm alignment in a test message. The local Mailpit transport
 requires no sender-domain DNS configuration.
 
-Email logs intentionally contain recipient, story title, provider identifier,
+Email logs intentionally contain recipient, story title or poll question, provider identifier,
 state, attempts, and a bounded error message. They never store story bodies,
 authentication links, image content, or precise photo coordinates.

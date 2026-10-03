@@ -47,11 +47,18 @@ for (const name of ['NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_SUPABASE_URL']) {
 }
 if (!local) {
   if (!emailDisabled) {
-    if (process.env.EMAIL_TRANSPORT !== 'resend')
+    if (!['resend', 'smtp'].includes(process.env.EMAIL_TRANSPORT))
       failures.push(
-        'Hosted publication emails must use EMAIL_TRANSPORT=resend or disabled.',
+        'Hosted notification emails must use EMAIL_TRANSPORT=resend, smtp, or disabled.',
       );
-    requireValue('RESEND_API_KEY');
+    if (process.env.EMAIL_TRANSPORT === 'smtp') {
+      requireValue('SMTP_USER');
+      requireValue('SMTP_PASSWORD');
+      if (!['465', '587'].includes(process.env.SMTP_PORT?.trim() || '587'))
+        failures.push('SMTP_PORT must be 465 or 587.');
+    } else {
+      requireValue('RESEND_API_KEY');
+    }
     requireValue('EMAIL_FROM');
     if (
       process.env.EMAIL_FROM?.includes('.local') ||

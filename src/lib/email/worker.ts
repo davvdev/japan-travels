@@ -4,7 +4,7 @@ import { getAppUrl } from '@/lib/supabase/config';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 import { isPublicationEmailEnabled, sendPublicationEmail } from './provider';
-import { buildPublicationEmail } from './publication-template';
+import { buildPollEmail, buildPublicationEmail } from './publication-template';
 import { createUnsubscribeToken } from './unsubscribe-token';
 
 const maximumAttempts = 5;
@@ -52,21 +52,25 @@ export async function processPublicationEmailQueue(
   };
   const appUrl = getAppUrl().replace(/\/$/, '');
 
-  for (const delivery of deliveries) {
-    const unsubscribeToken = createUnsubscribeToken({
-      deliveryId: delivery.id,
-      userId: delivery.recipient_user_id,
-    });
-    const unsubscribeUrl = `${appUrl}/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-    const oneClickUnsubscribeUrl = `${appUrl}/api/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-    const storyUrl = `${appUrl}/journal/${delivery.post_slug}`;
-    const template = buildPublicationEmail({
-      postTitle: delivery.post_title,
-      storyUrl,
-      unsubscribeUrl,
-    });
-
+  async function deliver(delivery: NonNullable<typeof deliveries>[number]) {
     try {
+      const unsubscribeToken = createUnsubscribeToken({
+        deliveryId: delivery.id,
+        userId: delivery.recipient_user_id,
+      });
+      const unsubscribeUrl = `${appUrl}/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+      const oneClickUnsubscribeUrl = `${appUrl}/api/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+      const template = delivery.poll_id
+        ? buildPollEmail({
+            question: delivery.post_title,
+            pollUrl: appUrl,
+            unsubscribeUrl,
+          })
+        : buildPublicationEmail({
+            postTitle: delivery.post_title,
+            storyUrl: `${appUrl}/journal/${delivery.post_slug}`,
+            unsubscribeUrl,
+          });
       const sent = await sendPublicationEmail({
         ...template,
         to: delivery.recipient_email,
@@ -111,6 +115,12 @@ export async function processPublicationEmailQueue(
         .eq('state', 'processing');
       result.failed += 1;
     }
+  }
+
+  // Small batches limit Gmail connection pressure while keeping 50 recipients
+  // within a serverless invocation. Each email has exactly one recipient.
+  for (let index = 0; index < deliveries.length; index += 3) {
+    await Promise.all(deliveries.slice(index, index + 3).map(deliver));
   }
 
   return result;

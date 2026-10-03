@@ -48,8 +48,8 @@ export default async function NotificationsPage({
 
       {!emailEnabled ? (
         <p className="notice" role="status">
-          Publication emails are paused until a sending provider is configured.
-          Stories can still be published. Pending deliveries are kept without
+          Story and poll emails are paused until a sender is configured. Stories
+          and polls can still be posted. Pending deliveries are kept without
           using retry attempts.
         </p>
       ) : null}
@@ -72,7 +72,7 @@ export default async function NotificationsPage({
           <h2>Process due deliveries</h2>
           <p>
             {emailEnabled
-              ? 'First publication runs this automatically. Use this control after a temporary provider or network failure.'
+              ? 'Publishing a new story or creating a poll runs this automatically. Use this control after a temporary sender or network failure.'
               : 'Email delivery is currently disabled.'}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default async function NotificationsPage({
             <table className="invitation-table" role="table">
               <thead>
                 <tr>
-                  <th scope="col">Story / recipient</th>
+                  <th scope="col">Story or poll / recipient</th>
                   <th scope="col">State</th>
                   <th scope="col">Attempts</th>
                   <th scope="col">Created</th>
@@ -115,7 +115,7 @@ export default async function NotificationsPage({
               <tbody role="rowgroup">
                 {deliveries.map((delivery) => (
                   <tr key={delivery.id} role="row">
-                    <td data-label="Story / recipient" role="cell">
+                    <td data-label="Story or poll / recipient" role="cell">
                       {delivery.post_title}
                       <small>{delivery.recipient_email}</small>
                     </td>

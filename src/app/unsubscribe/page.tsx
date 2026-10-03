@@ -24,12 +24,14 @@ export default async function UnsubscribePage({
           <span>Travel journal</span>
         </div>
         <p className="eyebrow">Publication email</p>
-        <h1>{complete ? 'Email updates are off.' : 'Stop new-story email?'}</h1>
+        <h1>
+          {complete ? 'Email updates are off.' : 'Stop story and poll emails?'}
+        </h1>
         <p className="auth-card__lede">
           {complete
             ? 'Your invitation and private journal access are still active.'
             : validToken
-              ? 'This stops future publication notifications. It does not remove your account or journal access.'
+              ? 'This stops future story and poll notifications. It does not remove your account or journal access.'
               : 'This unsubscribe link is invalid. You can change the same preference after signing in.'}
         </p>
 
@@ -40,7 +42,7 @@ export default async function UnsubscribePage({
             method="post"
           >
             <button className="primary-button" type="submit">
-              Turn off publication email
+              Turn off email updates
             </button>
           </form>
         ) : null}

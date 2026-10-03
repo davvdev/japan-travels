@@ -4,6 +4,8 @@ import { AdminNavigation } from '@/components/admin-navigation';
 import { signOut } from '@/lib/auth/actions';
 import { requireAdmin } from '@/lib/auth/dal';
 
+export const maxDuration = 300;
+
 export default async function AdminLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {

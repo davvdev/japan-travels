@@ -216,6 +216,7 @@ async function cleanupPollFixtures() {
 async function verifyDestinationPoll(
   adminPage: Awaited<ReturnType<typeof acceptInvite>>['page'],
   visitorPage: Awaited<ReturnType<typeof acceptInvite>>['page'],
+  notification: { request: APIRequestContext; recipient: string },
 ) {
   const question = `Browser poll: where next ${Date.now()}?`;
   await cleanupPollFixtures();
@@ -236,6 +237,20 @@ async function verifyDestinationPoll(
     await expect(
       adminPage.getByText('The destination poll is open.'),
     ).toBeVisible();
+
+    await expect
+      .poll(
+        async () =>
+          (
+            await publicationMessages(
+              notification.request,
+              notification.recipient,
+              `New poll on David Abroad: ${question}`,
+            )
+          ).length,
+        { timeout: 10_000 },
+      )
+      .toBe(1);
 
     await visitorPage.goto('/');
     const visitorPoll = visitorPage.locator('.poll-card').filter({
@@ -326,6 +341,13 @@ async function verifyDestinationPoll(
         'The poll is open again. The previous current poll was archived.',
       ),
     ).toBeVisible();
+    expect(
+      await publicationMessages(
+        notification.request,
+        notification.recipient,
+        `New poll on David Abroad: ${question}`,
+      ),
+    ).toHaveLength(1);
     const restoredPoll = adminPage
       .locator('.poll-admin-card')
       .filter({ hasText: question });
@@ -656,11 +678,11 @@ async function verifyPublishing(
   await notification.visitorPage.goto(unsubscribeLink!);
   await expect(
     notification.visitorPage.getByRole('heading', {
-      name: 'Stop new-story email?',
+      name: 'Stop story and poll emails?',
     }),
   ).toBeVisible();
   await notification.visitorPage
-    .getByRole('button', { name: 'Turn off publication email' })
+    .getByRole('button', { name: 'Turn off email updates' })
     .click();
   await expect(
     notification.visitorPage.getByRole('heading', {
@@ -893,7 +915,7 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
 
   await visitor.page.goto('/settings');
   const subscribeButton = visitor.page.getByRole('button', {
-    name: 'Email me new stories',
+    name: 'Email me stories and polls',
   });
 
   await expect(
@@ -902,7 +924,7 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
   if (await subscribeButton.count()) {
     await subscribeButton.click();
     await expect(
-      visitor.page.getByText('New-story email is now on.'),
+      visitor.page.getByText('Story and poll emails are now on.'),
     ).toBeVisible();
   } else {
     await expect(
@@ -910,7 +932,10 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
     ).toBeVisible();
   }
 
-  await verifyDestinationPoll(admin.page, visitor.page);
+  await verifyDestinationPoll(admin.page, visitor.page, {
+    request,
+    recipient: visitorEmail,
+  });
 
   const existingMessageIds = await emailMessageIds(request, visitorEmail);
   await verifyPublishing(admin.page, photo, {

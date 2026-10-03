@@ -36,7 +36,7 @@ import {
 } from '@/lib/content/schemas';
 import { slugify } from '@/lib/content/slug';
 import { parseYouTubeReference } from '@/lib/content/youtube';
-import { processPublicationEmailQueue } from '@/lib/email/worker';
+import { schedulePublicationEmails } from '@/lib/email/schedule';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 function resultFromError(error: unknown) {
@@ -466,12 +466,7 @@ export async function publishPostAction(formData: FormData) {
   }
 
   if (firstPublication) {
-    try {
-      await processPublicationEmailQueue(50);
-    } catch {
-      // Publication is durable even if the delivery provider is unavailable.
-      // The administrator can retry its preserved outbox rows separately.
-    }
+    schedulePublicationEmails();
   }
 
   refreshStoryVisibility(postId.data);

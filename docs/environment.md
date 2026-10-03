@@ -28,9 +28,18 @@ is disabled. No sender credentials or unsubscribe signing secret are required
 in this mode. This controls publication notifications only, not Supabase Auth
 emails; use a confirmed password account until SMTP is configured.
 
-To enable hosted publication emails, set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, a verified
-`EMAIL_FROM`, and a unique `UNSUBSCRIBE_SIGNING_SECRET` of at least 32
-characters. Never reuse the unsubscribe secret between preview and production.
+To enable hosted story and poll emails with Gmail, set `EMAIL_TRANSPORT=smtp`,
+`SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASSWORD`
+(a Google App Password, not the normal account password), `EMAIL_FROM`, and a
+unique `UNSUBSCRIBE_SIGNING_SECRET` of at least 32 characters. Never reuse
+the unsubscribe secret between preview and production. Keep SMTP credentials
+server-only and mark `SMTP_PASSWORD` and the signing secret Sensitive in Vercel.
+Configure Supabase Auth's custom SMTP separately for invitations and sign-in;
+the same sender account can serve both, but saving Supabase SMTP does not
+configure the website's notification sender.
+
+Resend remains an optional alternative with `EMAIL_TRANSPORT=resend`,
+`RESEND_API_KEY`, and a verified-domain `EMAIL_FROM`.
 
 ## Runtime
 

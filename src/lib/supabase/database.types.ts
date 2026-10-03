@@ -52,10 +52,11 @@ export type Database = {
           id: string;
           last_error: string | null;
           next_attempt_at: string;
-          post_slug: string;
+          post_slug: string | null;
+          poll_id: string | null;
           post_title: string;
           provider_message_id: string | null;
-          publication_event_id: string;
+          publication_event_id: string | null;
           recipient_email: string;
           recipient_user_id: string;
           sent_at: string | null;
@@ -69,10 +70,11 @@ export type Database = {
           id?: string;
           last_error?: string | null;
           next_attempt_at?: string;
-          post_slug: string;
+          post_slug?: string | null;
+          poll_id?: string | null;
           post_title: string;
           provider_message_id?: string | null;
-          publication_event_id: string;
+          publication_event_id?: string | null;
           recipient_email: string;
           recipient_user_id: string;
           sent_at?: string | null;
@@ -86,10 +88,11 @@ export type Database = {
           id?: string;
           last_error?: string | null;
           next_attempt_at?: string;
-          post_slug?: string;
+          post_slug?: string | null;
+          poll_id?: string | null;
           post_title?: string;
           provider_message_id?: string | null;
-          publication_event_id?: string;
+          publication_event_id?: string | null;
           recipient_email?: string;
           recipient_user_id?: string;
           sent_at?: string | null;
@@ -97,6 +100,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'email_deliveries_poll_id_fkey';
+            columns: ['poll_id'];
+            isOneToOne: false;
+            referencedRelation: 'polls';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'email_deliveries_publication_event_id_fkey';
             columns: ['publication_event_id'];
@@ -883,10 +893,11 @@ export type Database = {
           id: string;
           last_error: string | null;
           next_attempt_at: string;
-          post_slug: string;
+          post_slug: string | null;
+          poll_id: string | null;
           post_title: string;
           provider_message_id: string | null;
-          publication_event_id: string;
+          publication_event_id: string | null;
           recipient_email: string;
           recipient_user_id: string;
           sent_at: string | null;

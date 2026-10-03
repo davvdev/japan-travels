@@ -13,10 +13,13 @@ describe('publication email transport', () => {
     expect(isPublicationEmailEnabled()).toBe(false);
   });
 
-  it.each(['mailpit', 'resend'])('keeps %s delivery enabled', (transport) => {
-    vi.stubEnv('EMAIL_TRANSPORT', transport);
-    expect(isPublicationEmailEnabled()).toBe(true);
-  });
+  it.each(['mailpit', 'resend', 'smtp'])(
+    'keeps %s delivery enabled',
+    (transport) => {
+      vi.stubEnv('EMAIL_TRANSPORT', transport);
+      expect(isPublicationEmailEnabled()).toBe(true);
+    },
+  );
 
   it('rejects unsupported transports', () => {
     vi.stubEnv('EMAIL_TRANSPORT', 'typo');
