@@ -21,6 +21,8 @@ describe('buildPublicationEmail', () => {
     expect(message.html).not.toContain('Nara <morning>');
     expect(message.html).toContain('background-color:#151515');
     expect(message.html).toContain('Unsubscribe');
+    expect(message.html).toContain('David has published a new story.');
+    expect(message.html).not.toContain('private travel story');
     expect(message.html).not.toContain('token_hash');
   });
 
@@ -34,6 +36,8 @@ describe('buildPublicationEmail', () => {
     expect(message.html).toContain('Nara &lt;or&gt; Tokyo?');
     expect(message.html).toContain('href="https://journal.test"');
     expect(message.html).toContain('VIEW POLL');
+    expect(message.html).toContain('NEW POLL');
+    expect(message.html).not.toContain('NEW DESTINATION POLL');
     expect(message.text).toContain('https://journal.test/unsubscribe');
     expect(message.html).not.toContain('/auth/confirm');
   });

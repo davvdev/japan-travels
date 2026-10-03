@@ -30,7 +30,7 @@ export function buildPublicationEmail(input: PublicationTemplateInput) {
     html: notificationHtml({
       title: input.postTitle,
       eyebrow: 'NEW STORY',
-      description: 'David has published a new private travel story.',
+      description: 'David has published a new story.',
       button: 'READ STORY →',
       url: input.storyUrl,
       unsubscribeUrl: input.unsubscribeUrl,
@@ -54,7 +54,7 @@ export function buildPollEmail(input: {
     ].join('\n'),
     html: notificationHtml({
       title: input.question,
-      eyebrow: 'NEW DESTINATION POLL',
+      eyebrow: 'NEW POLL',
       description: 'Have your say on where David travels next.',
       button: 'VIEW POLL →',
       url: input.pollUrl,
