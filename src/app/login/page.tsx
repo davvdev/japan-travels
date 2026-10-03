@@ -31,10 +31,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="auth-shell">
       <section className="auth-card" aria-labelledby="login-heading">
-        <div className="auth-card__mark" aria-hidden="true">
-          <strong>D</strong>
-          <span>どこ</span>
-        </div>
         <p className="eyebrow">David Abroad / Private access</p>
         <h1 id="login-heading">Welcome back.</h1>
         <p className="auth-card__lede">
@@ -73,7 +69,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             type="email"
             autoComplete="email"
             required
-            placeholder="you@example.com"
           />
           <button className="primary-button" type="submit">
             Email me a sign-in link
@@ -109,11 +104,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             password in Settings.
           </p>
         </details>
-
-        <p className="auth-card__footnote">
-          There is no public registration. Each visitor is invited personally by
-          the journal owner.
-        </p>
       </section>
     </main>
   );
