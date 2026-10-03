@@ -5,6 +5,17 @@ import { contentSecurityPolicy } from '@/lib/operations/security-policy';
 import { getSupabasePublicConfig } from './config';
 import type { Database } from './database.types';
 
+export function isPublicInformationRoute(pathname: string) {
+  return pathname === '/backup-info' || pathname === '/privacy';
+}
+
+function withSecurityHeaders(response: NextResponse, policy: string) {
+  response.headers.set('Content-Security-Policy', policy);
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  return response;
+}
+
 export async function updateSupabaseSession(request: NextRequest) {
   const config = getSupabasePublicConfig();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
@@ -17,6 +28,11 @@ export async function updateSupabaseSession(request: NextRequest) {
   request.headers.set('x-nonce', nonce);
   request.headers.set('Content-Security-Policy', policy);
   let response = NextResponse.next({ request });
+  // These exact, text-only pages must remain accessible to OAuth reviewers,
+  // even if the database is paused. They do not read profiles or journal data.
+  if (isPublicInformationRoute(request.nextUrl.pathname)) {
+    return withSecurityHeaders(response, policy);
+  }
   const supabase = createServerClient<Database>(
     config.url,
     config.publishableKey,
@@ -57,8 +73,5 @@ export async function updateSupabaseSession(request: NextRequest) {
     response = NextResponse.redirect(loginUrl);
   }
 
-  response.headers.set('Content-Security-Policy', policy);
-  response.headers.set('Cache-Control', 'private, no-store');
-  response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
-  return response;
+  return withSecurityHeaders(response, policy);
 }
