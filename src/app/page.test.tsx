@@ -84,11 +84,34 @@ describe('HomePage', () => {
       screen.getByRole('heading', { name: 'Where next?' }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('radio')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Nara' })).toHaveAttribute(
+      'href',
+      '/places/nara',
+    );
     expect(
-      screen.getByRole('link', { name: 'Explore Nara →' }),
-    ).toHaveAttribute('href', '/places/nara');
+      screen.queryByRole('link', { name: 'Kyoto' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Explore Nara →' }),
+    ).not.toBeInTheDocument();
     expect(container.querySelector('.hero .home-polls')).toBeInTheDocument();
     expect(screen.getByText('Vote to see the results.')).toBeInTheDocument();
+    rerender(
+      <HomeContent
+        polls={[{ ...poll, state: 'closed', storedState: 'closed' }]}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Where next?' }),
+    ).toBeInTheDocument();
+    for (const radio of screen.getAllByRole('radio'))
+      expect(radio).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: 'Cast my vote' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Vote to see the results.'),
+    ).not.toBeInTheDocument();
     rerender(<HomeContent />);
     expect(container.querySelector('.home-polls')).not.toBeInTheDocument();
   });

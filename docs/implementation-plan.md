@@ -144,7 +144,6 @@ Important architectural rules:
 | `/admin/posts/new`          | Start a post and batch upload media                      |
 | `/admin/posts/[id]`         | Edit, preview, publish, or unpublish                     |
 | `/admin/posts/[id]/preview` | Private administrator-only story preview                 |
-| `/admin/media`              | Batch photo intake and review                            |
 | `/admin/invitations`        | Invite, resend, revoke, and inspect access               |
 | `/admin/notifications`      | Inspect publication delivery state and retry failures    |
 | `/admin/polls`              | Create, close, archive, and inspect polls                |

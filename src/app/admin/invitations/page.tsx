@@ -87,7 +87,6 @@ export default async function InvitationsPage({
               type="email"
               autoComplete="email"
               required
-              placeholder="friend@example.com"
             />
             <button className="primary-button" type="submit">
               Send invitation

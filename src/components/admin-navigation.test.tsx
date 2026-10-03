@@ -28,24 +28,17 @@ describe('shared admin navigation', () => {
   it('links every section without a separate admin home', () => {
     navigation.pathname = '/admin/posts/example/preview';
     render(<AdminNavigation />);
-    expect(screen.getAllByRole('link')).toHaveLength(5);
+    expect(screen.getAllByRole('link')).toHaveLength(4);
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(
-      [
-        'Stories',
-        'Photo intake',
-        'Destination polls',
-        'Invitations',
-        'Publication email',
-      ],
+      ['Stories', 'Destination polls', 'Invitations', 'Publication email'],
     );
     expect(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(screen.getByRole('link', { name: 'Photo intake' })).toHaveAttribute(
-      'href',
-      '/admin/media',
-    );
+    expect(
+      screen.queryByRole('link', { name: 'Photo intake' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('Admin home')).not.toBeInTheDocument();
   });
 

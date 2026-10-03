@@ -8,15 +8,20 @@ import {
   createDetectedSectionAction,
   moveMediaAction,
   moveSectionAction,
-  publishPostAction,
   removeMediaAction,
   removeSectionAction,
   saveSectionAction,
-  unpublishPostAction,
   updateMediaAction,
   updatePostAction,
 } from '@/app/admin/posts/actions';
 import { SectionLocationPicker } from '@/components/section-location-picker';
+import { StoryPhotoUploads } from '@/components/story-photo-uploads';
+import { StoryActions } from '@/components/story-actions';
+import { storyStatus } from '@/lib/content/story-status';
+import {
+  correctMediaCity,
+  removeMediaIngest,
+} from '@/app/admin/posts/photo-actions';
 import { requireAdmin } from '@/lib/auth/dal';
 import { getPostEditorDTO, type AvailablePhoto } from '@/lib/content/admin-dal';
 import { contentIdSchema } from '@/lib/content/schemas';
@@ -28,6 +33,11 @@ type PostEditorPageProps = {
 };
 
 const resultMessages: Record<string, string> = {
+  'archive-failed': 'This story could not be archived. Try again.',
+  'unarchive-failed': 'Only an archived story can be restored.',
+  'unarchive-required': 'Restore this story before publishing it.',
+  'delete-failed': 'Only a draft or archived story can be deleted.',
+  unarchived: 'The story was restored as a draft.',
   'alt-required': 'Published media must keep meaningful alt text.',
   'draft-created': 'The private draft is ready to build.',
   'duplicate-anchor': 'Each section needs a unique link within this story.',
@@ -46,7 +56,7 @@ const resultMessages: Record<string, string> = {
   'media-saved': 'The media details were saved.',
   'photo-attached':
     'The photo was attached and its temporary precise GPS was removed.',
-  'photo-attach-failed': 'The selected intake photo could not be attached.',
+  'photo-attach-failed': 'The selected photo could not be attached.',
   'post-saved': 'The story details were saved.',
   'publish-alt-required':
     'Add alt text to every photo and video before publishing.',
@@ -65,12 +75,12 @@ const resultMessages: Record<string, string> = {
   'section-location-saved': 'The city was added to this story section.',
   'section-moved': 'The section order was updated.',
   'section-removed':
-    'The section was removed. Its photos returned to private intake.',
+    'The section was removed. Its photos are available to attach again.',
   'section-saved': 'The story section was saved.',
   unpublished:
     'The story is now hidden from visitors; its first-publication record remains.',
   'unpublish-required':
-    'Unpublish this story before removing sections, photos, or videos.',
+    'Archive this story before removing sections, photos, or videos.',
   'video-added': 'The YouTube video was added to the section.',
 };
 
@@ -91,6 +101,7 @@ const successResults = new Set([
   'section-removed',
   'section-saved',
   'unpublished',
+  'unarchived',
   'video-added',
 ]);
 
@@ -143,6 +154,16 @@ export default async function PostEditorPage({
     typeof parameters.result === 'string' ? parameters.result : null;
   const photoGroups = groupAvailablePhotos(editor.availablePhotos);
   const published = editor.post.state === 'published';
+  const status = storyStatus(editor.post);
+  const photoResult =
+    typeof parameters.photoResult === 'string' ? parameters.photoResult : null;
+  const photoMessages: Record<string, string> = {
+    'city-updated': 'The city suggestion was corrected.',
+    deleted: 'The photo and all of its private files were removed.',
+    processed: 'The photo is processed and its temporary original is gone.',
+    'invalid-city': 'Enter a city and a two-letter country code.',
+    limited: 'Please wait before processing more photos.',
+  };
 
   return (
     <main className="admin-shell content-admin-shell story-editor-shell">
@@ -161,9 +182,7 @@ export default async function PostEditorPage({
 
       <section className="publish-bar" aria-label="Publication controls">
         <div>
-          <span className={`status-tag status-tag--${editor.post.state}`}>
-            {editor.post.state}
-          </span>
+          <span className={`status-tag status-tag--${status}`}>{status}</span>
           <div>
             <strong>
               {published
@@ -184,21 +203,7 @@ export default async function PostEditorPage({
           >
             Preview story
           </Link>
-          {published ? (
-            <form action={unpublishPostAction}>
-              <input type="hidden" name="postId" value={editor.post.id} />
-              <button className="danger-button" type="submit">
-                Unpublish
-              </button>
-            </form>
-          ) : (
-            <form action={publishPostAction}>
-              <input type="hidden" name="postId" value={editor.post.id} />
-              <button className="primary-button" type="submit">
-                {editor.post.first_published_at ? 'Publish again' : 'Publish'}
-              </button>
-            </form>
-          )}
+          <StoryActions post={editor.post} />
         </div>
       </section>
 
@@ -275,10 +280,6 @@ export default async function PostEditorPage({
             <p className="eyebrow">Ordered narrative</p>
             <h2 id="sections-heading">Story sections</h2>
           </div>
-          <p>
-            Each city gets its own anchored section, so future city pages can
-            link directly here.
-          </p>
         </div>
 
         {editor.sections.length === 0 ? (
@@ -414,7 +415,7 @@ export default async function PostEditorPage({
                       disabled={published}
                       title={
                         published
-                          ? 'Unpublish before removing a section'
+                          ? 'Archive before removing a section'
                           : undefined
                       }
                     >
@@ -583,7 +584,7 @@ export default async function PostEditorPage({
                                 disabled={published}
                                 title={
                                   published
-                                    ? 'Unpublish before removing media'
+                                    ? 'Archive before removing media'
                                     : undefined
                                 }
                               >
@@ -689,26 +690,31 @@ export default async function PostEditorPage({
       </section>
 
       <section
+        id="story-photos"
         className="intake-picker"
         aria-labelledby="available-photos-heading"
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Metadata review</p>
-            <h2 id="available-photos-heading">Available intake photos</h2>
+            <p className="eyebrow">Photos</p>
+            <h2 id="available-photos-heading">Add photos to this story</h2>
           </div>
-          <p>
-            Grouped by city suggestion and capture order. You choose the story
-            section; metadata never publishes by itself.
-          </p>
         </div>
+
+        {photoResult ? (
+          <p
+            className={`notice ${['city-updated', 'deleted', 'processed'].includes(photoResult) ? 'notice--success' : 'notice--error'}`}
+            role="status"
+          >
+            {photoMessages[photoResult] ??
+              'The photo change could not be completed. Try again.'}
+          </p>
+        ) : null}
+        <StoryPhotoUploads postId={editor.post.id} />
 
         {editor.availablePhotos.length === 0 ? (
           <div className="empty-state empty-state--action">
-            <p>No unattached processed photos are waiting.</p>
-            <Link className="secondary-button button-link" href="/admin/media">
-              Open photo intake
-            </Link>
+            <p>Upload photos above, then choose their story section here.</p>
           </div>
         ) : (
           <div className="intake-group-list">
@@ -804,6 +810,70 @@ export default async function PostEditorPage({
                             disabled={editor.sections.length === 0}
                           >
                             Attach photo
+                          </button>
+                        </form>
+                        <details className="photo-location-review">
+                          <summary>Correct photo location</summary>
+                          <form
+                            className="city-correction"
+                            action={correctMediaCity}
+                          >
+                            <input
+                              type="hidden"
+                              name="postId"
+                              value={editor.post.id}
+                            />
+                            <input
+                              type="hidden"
+                              name="ingestId"
+                              value={photo.id}
+                            />
+                            <label>
+                              City
+                              <input
+                                name="city"
+                                required
+                                defaultValue={photo.suggestedCity ?? ''}
+                              />
+                            </label>
+                            <label>
+                              Region / prefecture
+                              <input
+                                name="region"
+                                defaultValue={photo.suggestedRegion ?? ''}
+                              />
+                            </label>
+                            <label>
+                              Country
+                              <input
+                                name="countryCode"
+                                required
+                                pattern="[A-Za-z]{2}"
+                                maxLength={2}
+                                defaultValue={photo.suggestedCountryCode ?? ''}
+                              />
+                            </label>
+                            <button type="submit" className="text-button">
+                              Save location
+                            </button>
+                          </form>
+                        </details>
+                        <form action={removeMediaIngest}>
+                          <input
+                            type="hidden"
+                            name="postId"
+                            value={editor.post.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="ingestId"
+                            value={photo.id}
+                          />
+                          <button
+                            type="submit"
+                            className="text-button text-button--danger"
+                          >
+                            Remove photo
                           </button>
                         </form>
                       </div>

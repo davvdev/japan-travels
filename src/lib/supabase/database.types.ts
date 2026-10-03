@@ -619,6 +619,7 @@ export type Database = {
       };
       posts: {
         Row: {
+          archived_at: string | null;
           created_at: string;
           created_by: string;
           first_published_at: string | null;
@@ -633,6 +634,7 @@ export type Database = {
           updated_by: string;
         };
         Insert: {
+          archived_at?: string | null;
           created_at?: string;
           created_by: string;
           first_published_at?: string | null;
@@ -647,6 +649,7 @@ export type Database = {
           updated_by: string;
         };
         Update: {
+          archived_at?: string | null;
           created_at?: string;
           created_by?: string;
           first_published_at?: string | null;
@@ -829,6 +832,22 @@ export type Database = {
         };
         Returns: string;
       };
+      archive_post: {
+        Args: { p_actor_id: string; p_post_id: string };
+        Returns: undefined;
+      };
+      unarchive_post: {
+        Args: { p_actor_id: string; p_post_id: string };
+        Returns: undefined;
+      };
+      delete_post: {
+        Args: { p_actor_id: string; p_post_id: string };
+        Returns: undefined;
+      };
+      delete_archived_poll: {
+        Args: { p_actor_id: string; p_poll_id: string };
+        Returns: undefined;
+      };
       attach_ingest_photo: {
         Args: {
           p_actor_id: string;
@@ -882,6 +901,10 @@ export type Database = {
         };
       };
       close_poll: {
+        Args: { p_actor_id: string; p_poll_id: string };
+        Returns: undefined;
+      };
+      unarchive_poll: {
         Args: { p_actor_id: string; p_poll_id: string };
         Returns: undefined;
       };

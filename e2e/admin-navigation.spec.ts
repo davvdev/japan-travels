@@ -36,6 +36,7 @@ test('admin sections share navigation and return to the original visitor page', 
       return { color: style.borderTopColor, width: style.borderTopWidth };
     });
   await page.goto('/journal');
+  await expect(page.locator('.page-intro')).toBeVisible();
   await expect(page.locator('.page-intro h1')).toHaveCSS(
     'font-size',
     settingsHeadingSize,
@@ -74,10 +75,9 @@ test('admin sections share navigation and return to the original visitor page', 
     const navigation = page.getByRole('navigation', {
       name: 'Administrator sections',
     });
-    await expect(navigation.getByRole('link')).toHaveCount(5);
+    await expect(navigation.getByRole('link')).toHaveCount(4);
     await expect(navigation.getByRole('link')).toHaveText([
       'Stories',
-      'Photo intake',
       'Destination polls',
       'Invitations',
       'Publication email',
@@ -93,7 +93,6 @@ test('admin sections share navigation and return to the original visitor page', 
 
     for (const section of [
       { name: 'Invitations', path: '/admin/invitations' },
-      { name: 'Photo intake', path: '/admin/media' },
       { name: 'Publication email', path: '/admin/notifications' },
       { name: 'Destination polls', path: '/admin/polls' },
       { name: 'Stories', path: '/admin/posts' },
@@ -116,20 +115,6 @@ test('admin sections share navigation and return to the original visitor page', 
           page.getByRole('heading', {
             name: 'Send an invitation',
             exact: true,
-          }),
-        ).toBeVisible();
-      } else if (section.path === '/admin/media') {
-        await expect(page.locator('.media-upload-copy .eyebrow')).toHaveText(
-          'PHOTO INTAKE',
-        );
-        await expect(
-          page.getByRole('heading', { name: 'Add photos', exact: true }),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('heading', {
-            name: 'Photo intake',
-            exact: true,
-            level: 2,
           }),
         ).toBeVisible();
       } else if (section.path === '/admin/notifications') {
@@ -183,9 +168,15 @@ test('admin sections share navigation and return to the original visitor page', 
     await expect(
       navigation.getByRole('link', { name: 'Stories', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
-    await navigation
-      .getByRole('link', { name: 'Photo intake', exact: true })
-      .click();
+    await page
+      .getByLabel('Story title')
+      .fill(`Admin navigation upload check ${Date.now()}`);
+    await page.getByRole('button', { name: 'Create draft' }).click();
+    await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f-]+/);
+    const postId = new URL(page.url()).pathname.split('/').at(-1)!;
+    await expect(
+      navigation.getByRole('link', { name: 'Photo intake' }),
+    ).toHaveCount(0);
     const picker = page.locator('.photo-picker');
     await picker.hover();
     await expect(picker).toHaveCSS('background-color', 'rgb(43, 44, 48)');
@@ -220,6 +211,7 @@ test('admin sections share navigation and return to the original visitor page', 
       .getByRole('button', { name: 'Back to site', exact: true })
       .click();
     await expect(page).toHaveURL(origin);
+    await admin.from('posts').delete().eq('id', postId);
   }
 
   await page.evaluate(() => sessionStorage.clear());

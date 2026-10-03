@@ -37,6 +37,7 @@ import {
 import { slugify } from '@/lib/content/slug';
 import { parseYouTubeReference } from '@/lib/content/youtube';
 import { processPublicationEmailQueue } from '@/lib/email/worker';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 function resultFromError(error: unknown) {
   if (!(error instanceof ContentAdminError)) {
@@ -65,7 +66,6 @@ function refreshPost(postId: string) {
   revalidatePath('/admin/posts');
   revalidatePath(`/admin/posts/${postId}`);
   revalidatePath(`/admin/posts/${postId}/preview`);
-  revalidatePath('/admin/media');
 }
 
 function postRedirect(postId: string, result: string): never {
@@ -474,6 +474,12 @@ export async function publishPostAction(formData: FormData) {
     }
   }
 
+  refreshStoryVisibility(postId.data);
+  if (formData.get('returnTo') === 'list') {
+    redirect(
+      `/admin/posts?result=${firstPublication ? 'published-first' : 'published-again'}`,
+    );
+  }
   postRedirect(
     postId.data,
     firstPublication ? 'published-first' : 'published-again',
@@ -498,4 +504,55 @@ export async function unpublishPostAction(formData: FormData) {
   }
 
   postRedirect(postId.data, 'unpublished');
+}
+
+function refreshStoryVisibility(postId: string) {
+  refreshPost(postId);
+  revalidatePath('/');
+  revalidatePath('/journal', 'layout');
+  revalidatePath('/places', 'layout');
+  revalidatePath('/admin/notifications');
+}
+
+export async function archivePostAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  if (!postId.success) redirect('/admin/posts?result=invalid-post');
+  const { error } = await createAdminSupabaseClient().rpc('archive_post', {
+    p_actor_id: administrator.id,
+    p_post_id: postId.data,
+  });
+  if (error) postRedirect(postId.data, 'archive-failed');
+  refreshStoryVisibility(postId.data);
+  redirect('/admin/posts?result=archived');
+}
+
+export async function unarchivePostAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  if (!postId.success) redirect('/admin/posts?result=invalid-post');
+  const { error } = await createAdminSupabaseClient().rpc('unarchive_post', {
+    p_actor_id: administrator.id,
+    p_post_id: postId.data,
+  });
+  if (error) postRedirect(postId.data, 'unarchive-failed');
+  refreshStoryVisibility(postId.data);
+  if (formData.get('returnTo') === 'list')
+    redirect('/admin/posts?result=unarchived');
+  postRedirect(postId.data, 'unarchived');
+}
+
+export async function deletePostAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  if (!postId.success || formData.get('confirmDelete') !== 'yes') {
+    redirect('/admin/posts?result=invalid-post');
+  }
+  const { error } = await createAdminSupabaseClient().rpc('delete_post', {
+    p_actor_id: administrator.id,
+    p_post_id: postId.data,
+  });
+  if (error) postRedirect(postId.data, 'delete-failed');
+  refreshStoryVisibility(postId.data);
+  redirect('/admin/posts?result=deleted');
 }

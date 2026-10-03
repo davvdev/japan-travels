@@ -22,7 +22,13 @@ administrator-only server route adds worldwide city search; the token is never
 sent to the browser.
 
 Publication email uses Mailpit automatically when the application URL is local.
-Hosted environments set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, a verified
+To host before configuring email, set `EMAIL_TRANSPORT=disabled`. The worker
+does not claim deliveries or consume retry attempts, and the admin queue button
+is disabled. No sender credentials or unsubscribe signing secret are required
+in this mode. This controls publication notifications only, not Supabase Auth
+emails; use a confirmed password account until SMTP is configured.
+
+To enable hosted publication emails, set `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, a verified
 `EMAIL_FROM`, and a unique `UNSUBSCRIBE_SIGNING_SECRET` of at least 32
 characters. Never reuse the unsubscribe secret between preview and production.
 

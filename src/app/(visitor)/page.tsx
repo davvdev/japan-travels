@@ -1,7 +1,7 @@
 import { HomeContent } from '@/components/home-content';
 import { getHomeJournalData } from '@/lib/content/visitor-dal';
 import { requireUser } from '@/lib/auth/dal';
-import { listOpenVisitorPolls } from '@/lib/polls/visitor-dal';
+import { listCurrentVisitorPolls } from '@/lib/polls/visitor-dal';
 import { getVisitorLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
@@ -14,7 +14,7 @@ export default async function HomePage({
   const locale = await getVisitorLocale();
   const [journal, polls, parameters] = await Promise.all([
     getHomeJournalData(),
-    listOpenVisitorPolls(profile),
+    listCurrentVisitorPolls(profile),
     searchParams,
   ]);
   const result = parameters.pollResult;
@@ -35,7 +35,7 @@ export default async function HomePage({
       <HomeContent
         latestStory={journal.latestStory}
         places={journal.places}
-        polls={polls.filter((poll) => poll.state === 'open')}
+        polls={polls}
         locale={locale}
       />
     </>

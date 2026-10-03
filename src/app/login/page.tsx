@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { requestSignInLink } from '@/lib/auth/actions';
+import { requestSignInLink, signInWithPassword } from '@/lib/auth/actions';
 import { getCurrentProfile } from '@/lib/auth/dal';
 
 type LoginPageProps = {
@@ -11,6 +11,8 @@ const errorMessages: Record<string, string> = {
   'expired-link': 'That link has expired or has already been used.',
   'invalid-email': 'Enter a valid email address.',
   'invalid-link': 'That sign-in link is not valid.',
+  credentials:
+    'Could not sign in. Check your details, use an email link, or try again later.',
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -37,7 +39,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <h1 id="login-heading">Welcome back.</h1>
         <p className="auth-card__lede">
           Enter the address that received your personal invitation. We will send
-          a one-time sign-in link—no password needed.
+          a one-time sign-in link, or use your password if you have set one.
         </p>
 
         {sent ? (
@@ -77,6 +79,36 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Email me a sign-in link
           </button>
         </form>
+
+        <details className="password-login" open={error === 'credentials'}>
+          <summary>Sign in with a password</summary>
+          <form className="auth-form" action={signInWithPassword}>
+            <label htmlFor="password-email">Account email</label>
+            <input
+              id="password-email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+            />
+            <label htmlFor="password-login">Password</label>
+            <input
+              id="password-login"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              maxLength={128}
+            />
+            <button className="primary-button" type="submit">
+              Sign in
+            </button>
+          </form>
+          <p className="auth-card__footnote">
+            Forgot your password? Use the email link above, then set a new
+            password in Settings.
+          </p>
+        </details>
 
         <p className="auth-card__footnote">
           There is no public registration. Each visitor is invited personally by

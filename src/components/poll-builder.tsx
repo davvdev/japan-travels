@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import type { PollBuilderPlace } from '@/lib/polls/admin-dal';
+import { PollDestinationInput } from './poll-destination-input';
 import { montrealDateTimeToUtc } from '@/lib/polls/time';
 
 type BuilderOption = {
@@ -19,23 +20,19 @@ export function PollBuilder({
   places: PollBuilderPlace[];
 }) {
   const nextKey = useRef(2);
-  const [closesAtLocal, setClosesAtLocal] = useState('');
+  const [closingDate, setClosingDate] = useState('');
   const [options, setOptions] = useState<BuilderOption[]>([
     { key: 0, label: '', placeId: '' },
     { key: 1, label: '', placeId: '' },
   ]);
-  const closesAt = closesAtLocal
-    ? (montrealDateTimeToUtc(closesAtLocal) ?? '')
+  const closesAt = closingDate
+    ? (montrealDateTimeToUtc(`${closingDate}T23:59`) ?? '')
     : '';
 
-  function updateOption(
-    key: number,
-    field: 'label' | 'placeId',
-    value: string,
-  ) {
+  function updateOption(key: number, label: string, placeId: string) {
     setOptions((current) =>
       current.map((option) =>
-        option.key === key ? { ...option, [field]: value } : option,
+        option.key === key ? { ...option, label, placeId } : option,
       ),
     );
   }
@@ -61,7 +58,6 @@ export function PollBuilder({
           type="text"
           required
           maxLength={240}
-          placeholder="Where should I go next?"
         />
 
         <label htmlFor="poll-description">A little context (optional)</label>
@@ -70,74 +66,44 @@ export function PollBuilder({
           name="description"
           rows={4}
           maxLength={2000}
-          placeholder="A day trip, a food stop, or the next longer journey…"
         />
 
         <label htmlFor="poll-closes-at">Close voting (optional)</label>
         <input
           id="poll-closes-at"
-          type="datetime-local"
-          value={closesAtLocal}
+          type="date"
+          value={closingDate}
           onChange={(event) => {
             const value = event.target.value;
-            setClosesAtLocal(value);
+            setClosingDate(value);
             event.target.setCustomValidity(
-              value && !montrealDateTimeToUtc(value)
-                ? 'Choose a valid Montreal time. This hour may not exist during the daylight-saving change.'
+              value && !montrealDateTimeToUtc(`${value}T23:59`)
+                ? 'Choose a valid closing date.'
                 : '',
             );
           }}
         />
         <input name="closesAt" type="hidden" value={closesAt} />
-        <small>Montreal time (EST in winter, EDT in summer).</small>
+        <small>11:59 PM Montreal time.</small>
       </div>
 
       <fieldset className="poll-builder__options">
         <legend>Destinations</legend>
-        <p>Use 2–8 choices. Linking a place is optional.</p>
+        <p>Use 2–8 choices.</p>
 
         {options.map((option, index) => (
           <div className="poll-builder__option" key={option.key}>
             <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <label htmlFor={`poll-option-${option.key}`}>
-                Option {index + 1}
-              </label>
-              <input
-                id={`poll-option-${option.key}`}
-                name="optionLabel"
-                type="text"
-                required
-                maxLength={120}
-                value={option.label}
-                onChange={(event) =>
-                  updateOption(option.key, 'label', event.target.value)
-                }
-                placeholder="Nara"
-              />
-            </div>
-            <div>
-              <label htmlFor={`poll-place-${option.key}`}>
-                Linked place for option {index + 1}
-              </label>
-              <select
-                id={`poll-place-${option.key}`}
-                name="optionPlaceId"
-                value={option.placeId}
-                onChange={(event) =>
-                  updateOption(option.key, 'placeId', event.target.value)
-                }
-              >
-                <option value="">No place link</option>
-                {places.map((place) => (
-                  <option key={place.id} value={place.id}>
-                    {place.name}
-                    {place.region ? `, ${place.region}` : ''} ·{' '}
-                    {place.countryCode}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <PollDestinationInput
+              id={`poll-option-${option.key}`}
+              label={`Option ${index + 1}`}
+              value={option.label}
+              placeId={option.placeId}
+              places={places}
+              onChange={(label, placeId) =>
+                updateOption(option.key, label, placeId)
+              }
+            />
             {options.length > 2 ? (
               <button
                 className="text-button text-button--danger"

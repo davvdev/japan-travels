@@ -31,14 +31,35 @@ not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
 photography remain usable on desktop and Android-sized screens.
 
-Administration uses one persistent sidebar: Stories, Photo intake, Destination
-polls, Invitations, and Publication email. `/admin` opens Stories rather than a
+Administration uses one persistent sidebar: Stories, Destination polls,
+Invitations, and Publication email. Photo uploads, metadata review, correction,
+and processing retries are available directly in the story editor; there is no
+separate Photo Intake page. `/admin` opens Stories rather than a
 separate dashboard. Back to site returns to the last visitor page; redundant
 page introductions are omitted while accessible headings are retained.
 On phones, navigation and forms use larger touch targets, less panel spacing,
 and stacked invitation/delivery records. The map starts at Tokyo on phones only;
 the approved western-Japan desktop camera is unchanged. Mobile map controls use
 one search row and a compact zoom/counter row, preserving visible attribution.
+
+The map uses a muted slate palette rather than bright white or near-black
+geography. Poll choices use free-text inputs with the browser's standard
+existing-city autocomplete dropdowns, rather than custom popups. Exact,
+unambiguous city names also associate automatically without selection.
+Existing destinations with published stories have a simple location link;
+custom choices have no link. Poll closing dates always use 11:59 PM Montreal time.
+Creating or unarchiving a poll automatically archives the prior current one.
+Closed polls remain on home with voting disabled until archived.
+Only the newest poll can be unarchived; older archived polls can only be deleted.
+Archives are hidden by default on both admin lists. Draft or archived stories
+can be deleted; published stories must first be archived. Deletion requires
+confirmation and keeps uploaded story photos available for reuse. Journal
+cards use compact titles and content-sized spacing on desktop and phones.
+
+After accepting an invitation, visitors can optionally set a password in
+Settings. Login supports both passwords and one-time email links. There is no
+public signup, and revoked accounts remain blocked with either sign-in method.
+Forgotten passwords can be replaced after signing in with a fresh email link.
 
 The app and private data remain local. Detailed basemap tiles, labels, and
 fonts require internet access and are fetched directly from CARTO; no journal

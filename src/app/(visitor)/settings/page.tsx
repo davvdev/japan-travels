@@ -2,6 +2,7 @@ import { requireUser } from '@/lib/auth/dal';
 import { getSubscription } from '@/lib/email/subscriptions';
 import { getVisitorLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
+import { setAccountPassword } from '@/lib/auth/actions';
 
 import { updateSubscriptionAction } from './actions';
 
@@ -19,6 +20,11 @@ export default async function SettingsPage({
     invalid: translate(locale, 'invalidPreference'),
     subscribed: translate(locale, 'subscribed'),
     unsubscribed: translate(locale, 'unsubscribed'),
+    'password-invalid': translate(locale, 'passwordInvalid'),
+    'password-limited': translate(locale, 'passwordLimited'),
+    'password-reauth': translate(locale, 'passwordReauth'),
+    'password-failed': translate(locale, 'passwordFailed'),
+    'password-saved': translate(locale, 'passwordSaved'),
   };
   const [subscription, parameters] = await Promise.all([
     getSubscription(profile.id),
@@ -37,7 +43,7 @@ export default async function SettingsPage({
 
       {result ? (
         <p
-          className={`notice ${result === 'subscribed' || result === 'unsubscribed' ? 'notice--success' : 'notice--error'}`}
+          className={`notice ${['subscribed', 'unsubscribed', 'password-saved'].includes(result) ? 'notice--success' : 'notice--error'}`}
           role="status"
         >
           {messages[result] ?? messages.failed}
@@ -74,6 +80,48 @@ export default async function SettingsPage({
           </button>
         </form>
       </div>
+      <details
+        className="settings-password"
+        open={result?.startsWith('password-')}
+      >
+        <summary>{translate(locale, 'passwordTitle')}</summary>
+        <p>{translate(locale, 'passwordDescription')}</p>
+        <form className="auth-form" action={setAccountPassword}>
+          <input
+            type="hidden"
+            name="username"
+            autoComplete="username"
+            value={profile.email}
+          />
+          <label htmlFor="new-password">
+            {translate(locale, 'newPassword')}
+          </label>
+          <input
+            id="new-password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={128}
+            required
+          />
+          <label htmlFor="confirm-password">
+            {translate(locale, 'confirmPassword')}
+          </label>
+          <input
+            id="confirm-password"
+            name="confirmation"
+            type="password"
+            autoComplete="new-password"
+            minLength={12}
+            maxLength={128}
+            required
+          />
+          <button className="secondary-button" type="submit">
+            {translate(locale, 'savePassword')}
+          </button>
+        </form>
+      </details>
     </section>
   );
 }

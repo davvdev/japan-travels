@@ -84,18 +84,31 @@ test('Android-sized administrator can upload a large photo batch with metadata o
     })
     .toBuffer();
   const withoutMetadata = await base().toBuffer();
+  let postId: string | undefined;
   try {
-    await page.goto('/admin/media');
+    await page.goto('/admin/posts/new');
+    await page.getByLabel('Story title').fill(`Android upload check ${suffix}`);
+    await page.getByRole('button', { name: 'Create draft' }).click();
+    await expect(page).toHaveURL(/\/admin\/posts\/[0-9a-f-]+/);
+    postId = new URL(page.url()).pathname.split('/').at(-1);
     await page.locator('input[type="file"]').setInputFiles([
       { name: names[0], mimeType: 'image/jpeg', buffer: tagged },
       { name: names[1], mimeType: 'image/jpeg', buffer: withoutMetadata },
     ]);
     await page.getByRole('button', { name: 'Upload 2 photos' }).click();
-    await expect(page.getByText('Ready for a future post')).toHaveCount(2, {
+    await expect(page.getByText('Ready to add to this story')).toHaveCount(2, {
       timeout: 30000,
     });
-    const gpsCard = page.locator('.media-card').filter({ hasText: names[0] });
-    const noGpsCard = page.locator('.media-card').filter({ hasText: names[1] });
+    const gpsCard = page
+      .locator('.intake-photo-card')
+      .filter({ hasText: names[0] });
+    const noGpsCard = page
+      .locator('.intake-photo-card')
+      .filter({ hasText: names[1] });
+    await gpsCard.getByText('Correct photo location', { exact: true }).click();
+    await noGpsCard
+      .getByText('Correct photo location', { exact: true })
+      .click();
     await expect(gpsCard.getByLabel('City', { exact: true })).toHaveValue(
       'Nara',
     );
@@ -133,6 +146,7 @@ test('Android-sized administrator can upload a large photo batch with metadata o
       );
       expect(response.status()).toBe(204);
     }
+    if (postId) await admin.from('posts').delete().eq('id', postId);
   }
 });
 
@@ -409,13 +423,29 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       expect(await colors()).toEqual(before);
     }
     const journalAudit = await accessibilityAudit(page).analyze();
+    for (const card of await page.locator('.archive-record').all()) {
+      const layout = await card.evaluate((element) => {
+        const title = element.querySelector('.archive-record__body h2')!;
+        const body = element.querySelector('.archive-record__body')!;
+        return {
+          titleSize: parseFloat(getComputedStyle(title).fontSize),
+          padding: parseFloat(getComputedStyle(body).paddingTop),
+          minHeight: getComputedStyle(element).minHeight,
+        };
+      });
+      expect(layout.titleSize).toBeLessThanOrEqual(23);
+      expect(layout.padding).toBeLessThanOrEqual(20);
+      expect(layout.minHeight).toBe('0px');
+    }
     expect(journalAudit.violations).toEqual([]);
     await page.goto('/settings');
     await expect(page.locator('.display-kanji')).toHaveCount(0);
-    await expect(page.locator('.settings-panel button')).toBeVisible();
+    await expect(
+      page.locator('.settings-panel__preference button'),
+    ).toBeVisible();
     await expect(page.locator('.site-footer')).toBeVisible();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
-    await page.locator('.settings-panel button').hover();
+    await page.locator('.settings-panel__preference button').hover();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
     await page
       .getByRole('combobox', { name: 'Language' })

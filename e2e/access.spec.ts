@@ -11,6 +11,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 import type { Database } from '../src/lib/supabase/database.types';
 import { installLocalMapStyle } from './map-fixture';
+import { preserveCurrentPoll } from './poll-state';
 
 type MailpitSummary = {
   ID: string;
@@ -218,86 +219,168 @@ async function verifyDestinationPoll(
 ) {
   const question = `Browser poll: where next ${Date.now()}?`;
   await cleanupPollFixtures();
+  const restorePoll = await preserveCurrentPoll();
+  try {
+    await adminPage.goto('/admin/polls');
+    await adminPage.getByLabel('Question').fill(question);
+    await adminPage
+      .getByLabel('Option 1', { exact: true })
+      .fill('Nara day trip');
+    await adminPage.getByLabel('Option 2', { exact: true }).fill('Kobe harbor');
+    await expect(
+      adminPage.getByLabel('Option 1', { exact: true }),
+    ).not.toHaveAttribute('placeholder');
+    await expect(adminPage.locator('.poll-builder select')).toHaveCount(0);
+    await expect(adminPage.locator('.poll-location-picker')).toHaveCount(0);
+    await adminPage.getByRole('button', { name: 'Open poll' }).click();
+    await expect(
+      adminPage.getByText('The destination poll is open.'),
+    ).toBeVisible();
 
-  await adminPage.goto('/admin/polls');
-  await adminPage.getByLabel('Question').fill(question);
-  await adminPage.getByLabel('Option 1', { exact: true }).fill('Nara day trip');
-  await adminPage.getByLabel('Option 2', { exact: true }).fill('Kobe harbor');
-  await adminPage.getByRole('button', { name: 'Open poll' }).click();
-  await expect(
-    adminPage.getByText('The destination poll is open.'),
-  ).toBeVisible();
+    await visitorPage.goto('/');
+    const visitorPoll = visitorPage.locator('.poll-card').filter({
+      hasText: question,
+    });
+    await expect(visitorPoll.getByRole('link')).toHaveCount(0);
+    await expect(visitorPoll).toBeVisible();
+    const pollBounds = await visitorPoll.boundingBox();
+    const mapBounds = await visitorPage.locator('.travel-map').boundingBox();
+    expect(
+      Math.abs(
+        pollBounds!.x +
+          pollBounds!.width / 2 -
+          mapBounds!.x -
+          mapBounds!.width / 2,
+      ),
+    ).toBeLessThan(3);
+    expect(
+      (
+        await new AxeBuilder({ page: visitorPage })
+          .withTags(['wcag2a', 'wcag2aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await visitorPoll.getByRole('radio', { name: /Nara day trip/i }).check();
+    await visitorPoll.getByRole('button', { name: 'Cast my vote' }).click();
+    await expect(
+      visitorPage.getByText(
+        'Your choice is recorded. You can change it while voting is open.',
+      ),
+    ).toBeVisible();
 
-  await visitorPage.goto('/');
-  const visitorPoll = visitorPage.locator('.poll-card').filter({
-    hasText: question,
-  });
-  await expect(visitorPoll).toBeVisible();
-  const pollBounds = await visitorPoll.boundingBox();
-  const mapBounds = await visitorPage.locator('.travel-map').boundingBox();
-  expect(
-    Math.abs(
-      pollBounds!.x +
-        pollBounds!.width / 2 -
-        mapBounds!.x -
-        mapBounds!.width / 2,
-    ),
-  ).toBeLessThan(3);
-  expect(
-    (
-      await new AxeBuilder({ page: visitorPage })
-        .withTags(['wcag2a', 'wcag2aa'])
-        .analyze()
-    ).violations,
-  ).toEqual([]);
-  await visitorPoll.getByRole('radio', { name: /Nara day trip/i }).check();
-  await visitorPoll.getByRole('button', { name: 'Cast my vote' }).click();
-  await expect(
-    visitorPage.getByText(
-      'Your choice is recorded. You can change it while voting is open.',
-    ),
-  ).toBeVisible();
+    const updatedVisitorPoll = visitorPage.locator('.poll-card').filter({
+      hasText: question,
+    });
+    await expect(updatedVisitorPoll.getByText('1 vote · 100%')).toBeVisible();
+    await updatedVisitorPoll
+      .getByRole('radio', { name: /Kobe harbor/i })
+      .check();
+    await updatedVisitorPoll
+      .getByRole('button', { name: 'Change my vote' })
+      .click();
+    await expect(
+      visitorPage
+        .locator('.poll-card')
+        .filter({ hasText: question })
+        .getByRole('radio', { name: /Kobe harbor/i }),
+    ).toBeChecked();
 
-  const updatedVisitorPoll = visitorPage.locator('.poll-card').filter({
-    hasText: question,
-  });
-  await expect(updatedVisitorPoll.getByText('1 vote · 100%')).toBeVisible();
-  await updatedVisitorPoll.getByRole('radio', { name: /Kobe harbor/i }).check();
-  await updatedVisitorPoll
-    .getByRole('button', { name: 'Change my vote' })
-    .click();
-  await expect(
-    visitorPage
-      .locator('.poll-card')
+    await adminPage.goto('/admin/polls');
+    const adminPoll = adminPage.locator('.poll-admin-card').filter({
+      hasText: question,
+    });
+    await expect(adminPoll.getByText('1 total votes')).toBeVisible();
+    await adminPoll.getByRole('button', { name: 'Close voting' }).click();
+    await expect(adminPage.getByText('Voting is now closed')).toBeVisible();
+
+    await visitorPage.goto('/');
+    const closedPoll = visitorPage.locator('.poll-card').filter({
+      hasText: question,
+    });
+    await expect(closedPoll).toBeVisible();
+    await expect(closedPoll.getByRole('radio').first()).toBeDisabled();
+    await expect(closedPoll.getByRole('button')).toHaveCount(0);
+
+    await adminPage.goto('/admin/polls');
+    await adminPage
+      .locator('.poll-admin-card')
       .filter({ hasText: question })
-      .getByRole('radio', { name: /Kobe harbor/i }),
-  ).toBeChecked();
+      .getByRole('button', { name: 'Archive poll' })
+      .click();
+    await expect(
+      adminPage.getByText('The poll was moved into the archive.'),
+    ).toBeVisible();
+    await expect(
+      adminPage.locator('.poll-admin-card').filter({ hasText: question }),
+    ).toHaveCount(0);
+    await adminPage
+      .getByRole('link', { name: 'Show archives', exact: true })
+      .click();
+    await adminPage
+      .locator('.poll-admin-card')
+      .filter({ hasText: question })
+      .getByRole('button', { name: 'Unarchive poll', exact: true })
+      .click();
+    await expect(
+      adminPage.getByText(
+        'The poll is open again. The previous current poll was archived.',
+      ),
+    ).toBeVisible();
+    const restoredPoll = adminPage
+      .locator('.poll-admin-card')
+      .filter({ hasText: question });
+    await expect(restoredPoll.getByText('1 total votes')).toBeVisible();
+    await expect(
+      restoredPoll.getByRole('button', { name: 'Archive poll' }),
+    ).toBeVisible();
+    await visitorPage.goto('/');
+    await expect(
+      visitorPage.locator('.poll-card').filter({ hasText: question }),
+    ).toBeVisible();
 
-  await adminPage.goto('/admin/polls');
-  const adminPoll = adminPage.locator('.poll-admin-card').filter({
-    hasText: question,
-  });
-  await expect(adminPoll.getByText('1 total votes')).toBeVisible();
-  await adminPoll.getByRole('button', { name: 'Close voting' }).click();
-  await expect(adminPage.getByText('Voting is now closed')).toBeVisible();
-
-  await visitorPage.goto('/');
-  const closedPoll = visitorPage.locator('.poll-card').filter({
-    hasText: question,
-  });
-  await expect(closedPoll).toHaveCount(0);
-
-  await adminPage.goto('/admin/polls');
-  await adminPage
-    .locator('.poll-admin-card')
-    .filter({ hasText: question })
-    .getByRole('button', { name: 'Archive poll' })
-    .click();
-  await expect(
-    adminPage.getByText('The closed poll was moved into the archive.'),
-  ).toBeVisible();
-
-  await cleanupPollFixtures();
+    const secondQuestion = `${question} second`;
+    await adminPage.getByLabel('Question').fill(secondQuestion);
+    await adminPage.getByLabel('Option 1', { exact: true }).fill('Tokyo');
+    await adminPage.getByLabel('Option 2', { exact: true }).fill('Osaka');
+    await adminPage
+      .getByRole('button', { name: 'Open poll', exact: true })
+      .click();
+    await expect(
+      adminPage.getByText('The destination poll is open.'),
+    ).toBeVisible();
+    const firstPoll = adminPage.locator('.poll-admin-card').filter({
+      has: adminPage.getByRole('heading', { name: question, exact: true }),
+    });
+    await expect(firstPoll).toHaveCount(0);
+    await adminPage
+      .getByRole('link', { name: 'Show archives', exact: true })
+      .click();
+    await expect(
+      firstPoll.getByRole('button', { name: 'Unarchive poll' }),
+    ).toHaveCount(0);
+    await expect(
+      firstPoll.getByRole('button', { name: 'Delete poll' }),
+    ).toBeVisible();
+    const secondPoll = adminPage.locator('.poll-admin-card').filter({
+      has: adminPage.getByRole('heading', {
+        name: secondQuestion,
+        exact: true,
+      }),
+    });
+    await expect(
+      secondPoll.getByRole('button', { name: 'Archive poll' }),
+    ).toBeVisible();
+    await visitorPage.goto('/');
+    await expect(visitorPage.locator('.poll-card')).toHaveCount(1);
+    await expect(
+      visitorPage
+        .locator('.poll-card')
+        .getByRole('heading', { name: secondQuestion, exact: true }),
+    ).toBeVisible();
+  } finally {
+    await cleanupPollFixtures();
+    await restorePoll();
+  }
 }
 
 async function verifyPhotoIntake(
@@ -328,19 +411,27 @@ async function verifyPhotoIntake(
     })
     .toBuffer();
 
-  await page.getByRole('link', { name: 'Photo intake' }).click();
+  const storyTitle = `A Browser-Test Day in Nara ${Date.now()}`;
+  await page.goto('/admin/posts/new');
+  await page.getByLabel('Story title').fill(storyTitle);
+  await page.getByRole('button', { name: 'Create draft' }).click();
+  await expect(page.getByRole('heading', { name: storyTitle })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({
     name: filename,
     mimeType: 'image/jpeg',
     buffer: photo,
   });
   await page.getByRole('button', { name: 'Upload 1 photo' }).click();
-  await expect(page.getByText('Ready for a future post')).toBeVisible({
+  await expect(page.getByText('Ready to add to this story')).toBeVisible({
     timeout: 30_000,
   });
 
-  const mediaCard = page.locator('.media-card').filter({ hasText: filename });
+  const storyUrl = page.url();
+  const mediaCard = page
+    .locator('.intake-photo-card')
+    .filter({ hasText: filename });
   await expect(mediaCard).toBeVisible();
+  await mediaCard.getByText('Correct photo location', { exact: true }).click();
   await expect(mediaCard.getByLabel('City')).toHaveValue('Nara');
   await expect
     .poll(() =>
@@ -406,7 +497,7 @@ async function verifyPhotoIntake(
   expect(metadata.xmp).toBeUndefined();
   expect(await exifr.gps(display).catch(() => undefined)).toBeUndefined();
 
-  return { filename, ingestId: job.id };
+  return { filename, ingestId: job.id, storyTitle, storyUrl };
 }
 
 async function verifyPublishing(
@@ -420,12 +511,10 @@ async function verifyPublishing(
   },
 ) {
   const unique = Date.now();
-  const storyTitle = `A Browser-Test Day in Nara ${unique}`;
+  const storyTitle = photo.storyTitle;
   const sectionHeading = `Nara Morning ${unique}`;
 
-  await page.goto('/admin/posts/new');
-  await page.getByLabel('Story title').fill(storyTitle);
-  await page.getByRole('button', { name: 'Create draft' }).click();
+  await page.goto(photo.storyUrl);
   await expect(page.getByRole('heading', { name: storyTitle })).toBeVisible();
 
   const suggestedGroup = page
@@ -454,7 +543,12 @@ async function verifyPublishing(
     page.getByText('The section location was removed.'),
   ).toBeVisible();
   await locationPicker.getByLabel('Search any city').fill('Nara');
-  await locationPicker.getByRole('button', { name: 'Search' }).click();
+  await expect(
+    locationPicker.getByRole('button', { name: /Nara, Nara, Japan/ }),
+  ).toBeVisible();
+  await expect(
+    locationPicker.locator('.location-search-results button').first(),
+  ).toHaveCSS('background-color', 'rgb(36, 38, 43)');
   await locationPicker
     .getByRole('button', { name: /Nara, Nara, Japan/ })
     .click();
@@ -605,7 +699,8 @@ async function verifyPublishing(
     name: 'Travel map',
     exact: true,
   });
-  const marker = map.getByTitle('Stories from Nara', { exact: true });
+  // A nearby real visited city may cluster with this synthetic destination.
+  const marker = map.getByRole('button', { name: /\bNara\b/ }).first();
   await expect(marker.locator('.travel-marker__new')).toHaveText('NEW');
   await marker.focus();
   await marker.press('Enter');
@@ -676,8 +771,10 @@ async function verifyPublishing(
   expect(consumedPhoto?.exact_latitude).toBeNull();
   expect(consumedPhoto?.exact_longitude).toBeNull();
 
-  await page.getByRole('button', { name: 'Unpublish' }).click();
-  await page.getByRole('button', { name: 'Publish again' }).click();
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await page.goto(`/admin/posts/${story!.id}`);
+  await page.getByRole('button', { name: 'Unarchive', exact: true }).click();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(
     page.getByText(
       'The story is published again. No second publication event was created.',
@@ -735,7 +832,8 @@ async function verifyPublishing(
   expect(subscriptionError).toBeNull();
   expect(subscription?.enabled).toBe(false);
 
-  await page.getByRole('button', { name: 'Unpublish' }).click();
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await page.goto(`/admin/posts/${story!.id}`);
   const attachedMedia = page.locator('.attached-media-card');
   await attachedMedia
     .getByRole('button', { name: 'Remove from story' })
@@ -744,16 +842,15 @@ async function verifyPublishing(
     page.getByText('The media item was removed from the story.'),
   ).toBeVisible();
 
-  await page.goto('/admin/media');
-  const returnedPhoto = page.locator('.media-card').filter({
+  const returnedPhoto = page.locator('.intake-photo-card').filter({
     hasText: photo.filename,
   });
   await expect(returnedPhoto).toBeVisible();
-  await returnedPhoto.getByRole('button', { name: 'Remove' }).click();
+  await returnedPhoto
+    .getByRole('button', { name: 'Remove photo', exact: true })
+    .click();
   await expect(
-    page.getByText(
-      'The intake record and all of its private files were removed.',
-    ),
+    page.getByText('The photo and all of its private files were removed.'),
   ).toBeVisible();
 
   await admin.from('posts').delete().eq('id', story!.id);
@@ -799,7 +896,9 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
     name: 'Email me new stories',
   });
 
-  await expect(visitor.page.locator('.settings-panel button')).toBeVisible();
+  await expect(
+    visitor.page.locator('.settings-panel__preference button'),
+  ).toBeVisible();
   if (await subscribeButton.count()) {
     await subscribeButton.click();
     await expect(

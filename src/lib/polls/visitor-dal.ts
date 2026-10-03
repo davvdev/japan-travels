@@ -6,16 +6,15 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { effectivePollState } from './rules';
 import type { PollOption, PollPlace, VisitorPoll } from './types';
 
-export async function listOpenVisitorPolls(
+export async function listCurrentVisitorPolls(
   profile: ActiveProfile,
 ): Promise<VisitorPoll[]> {
   const supabase = await createServerSupabaseClient();
   const { data: polls, error: pollsError } = await supabase
     .from('polls')
     .select('id, question, description, state, opens_at, closes_at, created_at')
-    .eq('state', 'open')
+    .neq('state', 'archived')
     .lte('opens_at', new Date().toISOString())
-    .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`)
     .order('created_at', { ascending: false });
 
   if (pollsError) {
@@ -54,17 +53,24 @@ export async function listOpenVisitorPolls(
   const placesById = new Map<string, PollPlace>();
 
   if (placeIds.length > 0) {
-    const { data: places, error: placesError } = await supabase
-      .from('places')
-      .select('id, name, slug')
-      .in('id', placeIds);
+    const [placesResult, sectionsResult] = await Promise.all([
+      supabase.from('places').select('id, name, slug').in('id', placeIds),
+      supabase
+        .from('post_sections')
+        .select('place_id, posts!inner(state)')
+        .in('place_id', placeIds)
+        .eq('posts.state', 'published'),
+    ]);
 
-    if (placesError) {
+    if (placesResult.error || sectionsResult.error) {
       throw new Error('Linked poll places could not be loaded.');
     }
 
-    for (const place of places) {
-      placesById.set(place.id, place);
+    const publishedIds = new Set(
+      sectionsResult.data.map(({ place_id }) => place_id),
+    );
+    for (const place of placesResult.data) {
+      if (publishedIds.has(place.id)) placesById.set(place.id, place);
     }
   }
 
@@ -72,7 +78,12 @@ export async function listOpenVisitorPolls(
     votesResult.data.map((vote) => [vote.poll_id, vote.option_id]),
   );
   const resultPollIds = polls
-    .filter(({ id }) => profile.role === 'admin' || selectedByPoll.has(id))
+    .filter(
+      (poll) =>
+        profile.role === 'admin' ||
+        selectedByPoll.has(poll.id) ||
+        effectivePollState(poll.state, poll.closes_at, new Date()) === 'closed',
+    )
     .map(({ id }) => id);
   const resultsByPoll = new Map<string, Map<string, number>>();
 

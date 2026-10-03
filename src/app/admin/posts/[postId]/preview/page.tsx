@@ -6,6 +6,7 @@ import { requireAdmin } from '@/lib/auth/dal';
 import { getPostPreviewDTO } from '@/lib/content/admin-dal';
 import { contentIdSchema } from '@/lib/content/schemas';
 import { youtubeEmbedUrl } from '@/lib/content/youtube';
+import { storyStatus } from '@/lib/content/story-status';
 
 type PostPreviewPageProps = {
   params: Promise<{ postId: string }>;
@@ -42,15 +43,14 @@ export default async function PostPreviewPage({
   }
 
   const dateLabel = tripDate(story.post.trip_start, story.post.trip_end);
+  const status = storyStatus(story.post);
 
   return (
     <main className="story-preview-shell">
       <aside className="preview-toolbar">
         <div>
           <strong>Administrator preview</strong>
-          <span className={`status-tag status-tag--${story.post.state}`}>
-            {story.post.state}
-          </span>
+          <span className={`status-tag status-tag--${status}`}>{status}</span>
         </div>
         <div>
           <Link href={`/admin/posts/${story.post.id}`}>Edit story</Link>

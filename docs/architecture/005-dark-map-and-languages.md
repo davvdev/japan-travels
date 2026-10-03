@@ -29,8 +29,9 @@
 - Poll deadlines use Montreal time with daylight-saving transitions, even when
   the administrator travels. Language changes do not change the deadline's zone.
 - Keep notification settings in one card including its consent button.
-- Administration has a persistent sidebar, ordered Stories, Photo intake,
-  Destination polls, Invitations, Publication email. `/admin` redirects to
+- Administration has a persistent sidebar, ordered Stories, Destination polls,
+  Invitations, Publication email. Photo uploading and review are integrated
+  into story editors rather than a separate Photo Intake page. `/admin` redirects to
   Stories. Back to site remembers the visitor page using a validated internal
   route and falls back to the map; there is no separate dashboard or admin-home
   button. Remove redundant visible page titles and explanatory header panels,
@@ -46,7 +47,7 @@
 
 ## Consequences
 
-- Map presentation uses cream land, slate water, neutral warm-gray parks, subdued
+- Map presentation uses medium slate-gray land, muted blue-gray water, neutral parks, subdued
   roads/boundaries, and upright localized labels. Dark map controls and location
   cards use the site's red accents. Pins stay upright while the map tilts.
 - The initial Japan camera matches the reference's close perspective: zoom 7,

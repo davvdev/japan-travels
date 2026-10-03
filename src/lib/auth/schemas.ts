@@ -7,3 +7,16 @@ export const emailAddressSchema = z
   .transform((email) => email.toLowerCase());
 
 export const invitationIdSchema = z.string().uuid();
+
+// Do not trim passwords: spaces are valid and must survive unchanged.
+export const passwordSignInSchema = z.object({
+  email: emailAddressSchema,
+  password: z.string().min(1).max(128),
+});
+
+export const setPasswordSchema = z
+  .object({
+    password: z.string().min(12).max(128),
+    confirmation: z.string(),
+  })
+  .refine(({ password, confirmation }) => password === confirmation);

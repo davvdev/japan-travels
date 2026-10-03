@@ -9,7 +9,6 @@ import {
 
 const sections = [
   { href: '/admin/posts', label: 'Stories' },
-  { href: '/admin/media', label: 'Photo intake' },
   { href: '/admin/polls', label: 'Destination polls' },
   { href: '/admin/invitations', label: 'Invitations' },
   { href: '/admin/notifications', label: 'Publication email' },

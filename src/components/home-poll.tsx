@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { castPollVoteAction } from '@/app/(visitor)/polls/actions';
+import Link from 'next/link';
 import { pollResultPercentage } from '@/lib/polls/rules';
 import type { VisitorPoll } from '@/lib/polls/types';
 import { formatPollDeadline } from '@/lib/polls/time';
@@ -12,11 +12,14 @@ export function HomePoll({
   poll: VisitorPoll;
   locale?: VisitorLocale;
 }) {
+  const open = poll.state === 'open';
   return (
     <article className="home-poll poll-card" id={`poll-${poll.id}`}>
       <header className="home-poll__header">
         <p className="eyebrow">{translate(locale, 'nextDestination')}</p>
-        {poll.closesAt ? (
+        {!open ? (
+          <p className="poll-deadline">{translate(locale, 'votingClosed')}</p>
+        ) : poll.closesAt ? (
           <p className="poll-deadline">
             {translate(locale, 'closes', {
               date: formatPollDeadline(poll.closesAt, locale),
@@ -30,7 +33,7 @@ export function HomePoll({
       ) : null}
       <form className="poll-vote-form" action={castPollVoteAction}>
         <input type="hidden" name="pollId" value={poll.id} />
-        <fieldset>
+        <fieldset disabled={!open}>
           <legend className="sr-only">
             {translate(locale, 'chooseDestination')}
           </legend>
@@ -75,7 +78,7 @@ export function HomePoll({
                     className="poll-option__place"
                     href={`/places/${option.place.slug}`}
                   >
-                    {translate(locale, 'explore', { place: option.place.name })}
+                    {option.place.name} <span aria-hidden="true">↗</span>
                   </Link>
                 ) : null}
               </div>
@@ -85,15 +88,19 @@ export function HomePoll({
         <div className="poll-vote-form__footer">
           <p>
             {poll.resultsVisible
-              ? translate(locale, 'totalVotes', { count: poll.totalVotes ?? 0 })
-              : translate(locale, 'voteResults')}
+              ? translate(locale, 'totalVotes', {
+                  count: poll.totalVotes ?? 0,
+                })
+              : translate(locale, open ? 'voteResults' : 'votingClosed')}
           </p>
-          <button className="primary-button" type="submit">
-            {translate(
-              locale,
-              poll.selectedOptionId ? 'changeVote' : 'castVote',
-            )}
-          </button>
+          {open ? (
+            <button className="primary-button" type="submit">
+              {translate(
+                locale,
+                poll.selectedOptionId ? 'changeVote' : 'castVote',
+              )}
+            </button>
+          ) : null}
         </div>
       </form>
     </article>

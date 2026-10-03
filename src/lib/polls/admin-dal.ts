@@ -37,7 +37,8 @@ export async function listAdminPolls(): Promise<AdminPoll[]> {
   const { data: polls, error: pollsError } = await admin
     .from('polls')
     .select('id, question, description, state, opens_at, closes_at, created_at')
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false });
 
   if (pollsError) {
     throw new Error('Polls could not be loaded.');

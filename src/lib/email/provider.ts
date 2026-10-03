@@ -28,15 +28,23 @@ function isLocalApplication() {
 function emailTransport() {
   const configured = process.env.EMAIL_TRANSPORT?.trim().toLowerCase();
 
-  if (configured === 'mailpit' || configured === 'resend') {
+  if (
+    configured === 'disabled' ||
+    configured === 'mailpit' ||
+    configured === 'resend'
+  ) {
     return configured;
   }
 
   if (configured) {
-    throw new Error('EMAIL_TRANSPORT must be either mailpit or resend.');
+    throw new Error('EMAIL_TRANSPORT must be disabled, mailpit, or resend.');
   }
 
   return isLocalApplication() ? 'mailpit' : 'resend';
+}
+
+export function isPublicationEmailEnabled() {
+  return emailTransport() !== 'disabled';
 }
 
 function sender(transport: 'mailpit' | 'resend') {
@@ -149,6 +157,10 @@ export async function sendPublicationEmail(
   email: PublicationEmail,
 ): Promise<DeliveryResult> {
   const transport = emailTransport();
+
+  if (transport === 'disabled') {
+    throw new Error('Publication email delivery is disabled.');
+  }
 
   return transport === 'mailpit'
     ? sendWithMailpit(email)

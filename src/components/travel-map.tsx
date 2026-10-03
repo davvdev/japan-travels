@@ -154,7 +154,7 @@ export function TravelMap({
             newest.href = `/journal/${encodeURIComponent(latestStory.slug)}`;
             const badge = document.createElement('span');
             badge.className = 'map-new-badge';
-            badge.textContent = 'NEW';
+            badge.textContent = translate(locale, 'newStoryBadge');
             const name = document.createElement('span');
             name.textContent = latestStory.title;
             const date = document.createElement('time');
@@ -236,7 +236,7 @@ export function TravelMap({
             if (isNew) {
               const badge = document.createElement('span');
               badge.className = 'travel-marker__new';
-              badge.textContent = 'NEW';
+              badge.textContent = translate(locale, 'newStoryBadge');
               icon.append(badge);
             }
             const coordinates: [number, number] = [

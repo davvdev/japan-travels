@@ -26,4 +26,9 @@ describe('visitor languages', () => {
       '2026年',
     );
   });
+  it('localizes the latest-story badge in every supported language', () => {
+    expect(translate('en', 'newStoryBadge')).toBe('NEW');
+    expect(translate('fr-CA', 'newStoryBadge')).toBe('NOUVEAU');
+    expect(translate('ja', 'newStoryBadge')).toBe('新着');
+  });
 });

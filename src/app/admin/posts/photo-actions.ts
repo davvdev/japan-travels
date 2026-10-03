@@ -11,10 +11,15 @@ import {
 import { ingestIdSchema, manualCitySchema } from '@/lib/media/schemas';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { consumeRequestLimit } from '@/lib/operations/rate-limit';
+import { contentIdSchema } from '@/lib/content/schemas';
 
-function mediaRedirect(result: string): never {
-  revalidatePath('/admin/media');
-  redirect(`/admin/media?result=${result}`);
+function mediaRedirect(formData: FormData, result: string): never {
+  const postId = contentIdSchema.safeParse(formData.get('postId'));
+  const destination = postId.success
+    ? `/admin/posts/${postId.data}`
+    : '/admin/posts';
+  revalidatePath('/admin/posts', 'layout');
+  redirect(`${destination}?photoResult=${result}#story-photos`);
 }
 
 export async function retryMediaIngest(formData: FormData) {
@@ -22,20 +27,20 @@ export async function retryMediaIngest(formData: FormData) {
   const id = ingestIdSchema.safeParse(formData.get('ingestId'));
 
   if (!id.success) {
-    mediaRedirect('invalid-item');
+    mediaRedirect(formData, 'invalid-item');
   }
 
   if (!(await consumeRequestLimit('processing', administrator.id))) {
-    mediaRedirect('limited');
+    mediaRedirect(formData, 'limited');
   }
 
   try {
     await processMediaIngest(id.data, administrator.id);
   } catch {
-    mediaRedirect('retry-failed');
+    mediaRedirect(formData, 'retry-failed');
   }
 
-  mediaRedirect('processed');
+  mediaRedirect(formData, 'processed');
 }
 
 export async function correctMediaCity(formData: FormData) {
@@ -48,7 +53,7 @@ export async function correctMediaCity(formData: FormData) {
   });
 
   if (!parsed.success) {
-    mediaRedirect('invalid-city');
+    mediaRedirect(formData, 'invalid-city');
   }
 
   const admin = createAdminSupabaseClient();
@@ -63,13 +68,14 @@ export async function correctMediaCity(formData: FormData) {
     })
     .eq('id', parsed.data.ingestId)
     .eq('uploaded_by', administrator.id)
+    .is('attached_media_id', null)
     .eq('state', 'ready');
 
   if (error) {
-    mediaRedirect('city-failed');
+    mediaRedirect(formData, 'city-failed');
   }
 
-  mediaRedirect('city-updated');
+  mediaRedirect(formData, 'city-updated');
 }
 
 export async function removeMediaIngest(formData: FormData) {
@@ -77,14 +83,14 @@ export async function removeMediaIngest(formData: FormData) {
   const id = ingestIdSchema.safeParse(formData.get('ingestId'));
 
   if (!id.success) {
-    mediaRedirect('invalid-item');
+    mediaRedirect(formData, 'invalid-item');
   }
 
   try {
     await deleteMediaIngest(id.data, administrator.id);
   } catch {
-    mediaRedirect('delete-failed');
+    mediaRedirect(formData, 'delete-failed');
   }
 
-  mediaRedirect('deleted');
+  mediaRedirect(formData, 'deleted');
 }

@@ -1,6 +1,6 @@
-import Link from 'next/link';
-
 import { PollBuilder } from '@/components/poll-builder';
+import Link from 'next/link';
+import { ConfirmDeleteForm } from '@/components/confirm-delete-form';
 import { requireAdmin } from '@/lib/auth/dal';
 import { listAdminPolls, listPollBuilderPlaces } from '@/lib/polls/admin-dal';
 import { pollResultPercentage } from '@/lib/polls/rules';
@@ -10,6 +10,8 @@ import {
   archivePollAction,
   closePollAction,
   createPollAction,
+  deletePollAction,
+  unarchivePollAction,
 } from './actions';
 
 type PollsAdminPageProps = {
@@ -17,9 +19,13 @@ type PollsAdminPageProps = {
 };
 
 const resultMessages: Record<string, string> = {
-  archived: 'The closed poll was moved into the archive.',
-  'archive-failed': 'The poll must be closed before it can be archived.',
-  closed: 'Voting is now closed and cannot be reopened.',
+  deleted: 'The poll and its votes were permanently deleted.',
+  'delete-failed': 'Only an archived poll can be deleted.',
+  archived: 'The poll was moved into the archive.',
+  'archive-failed': 'Only the current latest poll can be archived.',
+  unarchived: 'The poll is open again. The previous current poll was archived.',
+  'unarchive-failed': 'Only the latest archived poll can be restored.',
+  closed: 'Voting is now closed.',
   'close-failed': 'That poll is no longer open.',
   created: 'The destination poll is open.',
   'create-failed': 'The poll could not be created. Please try again.',
@@ -35,16 +41,25 @@ export default async function PollsAdminPage({
   searchParams,
 }: PollsAdminPageProps) {
   await requireAdmin();
-  const [parameters, polls, places] = await Promise.all([
+  const [parameters, allPolls, places] = await Promise.all([
     searchParams,
     listAdminPolls(),
     listPollBuilderPlaces(),
   ]);
+  const showArchives = parameters.archives === '1';
+  const latestPollId = allPolls[0]?.id;
+  const polls = allPolls.filter(
+    (poll) => showArchives || poll.storedState !== 'archived',
+  );
   const result =
     typeof parameters.result === 'string' ? parameters.result : null;
-  const successfulResult = ['archived', 'closed', 'created'].includes(
-    result ?? '',
-  );
+  const successfulResult = [
+    'archived',
+    'closed',
+    'created',
+    'unarchived',
+    'deleted',
+  ].includes(result ?? '');
 
   return (
     <main className="admin-shell poll-admin">
@@ -80,14 +95,28 @@ export default async function PollsAdminPage({
         <div className="section-heading section-heading--small">
           <div>
             <p className="eyebrow">Vote ledger</p>
-            <h2 id="poll-ledger-heading">Current and past polls</h2>
+            <h2 id="poll-ledger-heading">
+              {showArchives ? 'Current and past polls' : 'Current polls'}
+            </h2>
           </div>
-          <p>{polls.length} total poll records</p>
+          <div className="archive-visibility">
+            <p>
+              {polls.length} {showArchives ? 'total' : 'current'} poll records
+            </p>
+            <Link
+              className="secondary-button button-link"
+              href={showArchives ? '/admin/polls' : '/admin/polls?archives=1'}
+            >
+              {showArchives ? 'Hide archives' : 'Show archives'}
+            </Link>
+          </div>
         </div>
 
         {polls.length === 0 ? (
           <p className="empty-state">
-            No destination polls have been opened yet.
+            {allPolls.length
+              ? 'No current poll. Show archives to see archived polls.'
+              : 'No destination polls have been opened yet.'}
           </p>
         ) : (
           <div className="poll-admin-grid">
@@ -133,9 +162,7 @@ export default async function PollsAdminPage({
                           <i style={{ width: `${percentage}%` }} />
                         </span>
                         {option.place ? (
-                          <Link href={`/places/${option.place.slug}`}>
-                            View {option.place.name}
-                          </Link>
+                          <small>{option.place.name}</small>
                         ) : null}
                       </li>
                     );
@@ -144,20 +171,47 @@ export default async function PollsAdminPage({
 
                 <footer>
                   <strong>{poll.totalVotes} total votes</strong>
-                  {poll.storedState === 'open' ? (
-                    <form action={closePollAction}>
-                      <input name="pollId" type="hidden" value={poll.id} />
-                      <button className="danger-button" type="submit">
-                        Close voting
-                      </button>
-                    </form>
-                  ) : poll.storedState === 'closed' ? (
+                  {poll.id === latestPollId && poll.storedState === 'open' ? (
+                    <div className="inline-actions">
+                      <form action={closePollAction}>
+                        <input name="pollId" type="hidden" value={poll.id} />
+                        <button className="danger-button" type="submit">
+                          Close voting
+                        </button>
+                      </form>
+                      <form action={archivePollAction}>
+                        <input name="pollId" type="hidden" value={poll.id} />
+                        <button className="secondary-button" type="submit">
+                          Archive poll
+                        </button>
+                      </form>
+                    </div>
+                  ) : poll.id === latestPollId &&
+                    poll.storedState === 'closed' ? (
                     <form action={archivePollAction}>
                       <input name="pollId" type="hidden" value={poll.id} />
                       <button className="secondary-button" type="submit">
                         Archive poll
                       </button>
                     </form>
+                  ) : poll.storedState === 'archived' ? (
+                    <div className="inline-actions">
+                      {poll.id === latestPollId ? (
+                        <form action={unarchivePollAction}>
+                          <input name="pollId" type="hidden" value={poll.id} />
+                          <button className="secondary-button" type="submit">
+                            Unarchive poll
+                          </button>
+                        </form>
+                      ) : null}
+                      <ConfirmDeleteForm
+                        action={deletePollAction}
+                        field="pollId"
+                        id={poll.id}
+                        label="Delete poll"
+                        message={`Permanently delete "${poll.question}" and all its votes? This cannot be undone.`}
+                      />
+                    </div>
                   ) : null}
                 </footer>
               </article>

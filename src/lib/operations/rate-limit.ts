@@ -9,6 +9,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 const policies = {
   login: { max: 5, seconds: 900 },
   'login-global': { max: 100, seconds: 900 },
+  password: { max: 5, seconds: 900 },
   invitation: { max: 30, seconds: 3600 },
   upload: { max: 120, seconds: 3600 },
   processing: { max: 120, seconds: 3600 },

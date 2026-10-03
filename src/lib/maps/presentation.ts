@@ -21,18 +21,18 @@ export function initialTravelCamera(isPhone: boolean): CameraOptions {
 }
 
 export const MAP_PALETTE = {
-  land: '#e9e5dc',
-  water: '#bcc7c9',
-  park: '#ddd9d1',
-  residential: '#e0ded7',
-  building: '#c6c4bd',
-  buildingTop: '#d8d6d0',
-  boundary: '#9eaaa9',
-  road: '#f6f1e8',
-  highway: '#eee5d1',
-  roadEdge: '#c9c5b9',
-  label: '#4b5351',
-  waterLabel: '#52686d',
+  land: '#555961',
+  water: '#343f50',
+  park: '#50555c',
+  residential: '#5e6169',
+  building: '#696c73',
+  buildingTop: '#787b82',
+  boundary: '#91959d',
+  road: '#888b92',
+  highway: '#b1a695',
+  roadEdge: '#484c54',
+  label: '#f1ece2',
+  waterLabel: '#d2dce8',
 };
 
 // Preserve the provider's sources, attribution, glyphs, filters and zoom-dependent
@@ -57,7 +57,7 @@ export function styleTravelMap(
       const color =
         layer.id === 'countries'
           ? MAP_PALETTE.land
-          : layer.id === 'water'
+          : layer.id === 'water' || sourceLayer === 'water'
             ? MAP_PALETTE.water
             : sourceLayer === 'landcover' || sourceLayer === 'park'
               ? MAP_PALETTE.park
@@ -117,6 +117,13 @@ export function styleTravelMap(
         'text-pitch-alignment': 'viewport',
         'text-rotation-alignment':
           layer.layout['symbol-placement'] === 'line' ? 'auto' : 'viewport',
+      };
+    }
+    if (layer.type === 'symbol' && sourceLayer === 'housenumber') {
+      layer.paint = {
+        ...layer.paint,
+        'text-color': MAP_PALETTE.label,
+        'text-halo-color': MAP_PALETTE.land,
       };
     }
   }

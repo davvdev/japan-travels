@@ -1,4 +1,5 @@
 import { requireAdmin } from '@/lib/auth/dal';
+import { isPublicationEmailEnabled } from '@/lib/email/provider';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
 import { processNotificationsAction } from './actions';
@@ -36,6 +37,7 @@ export default async function NotificationsPage({
   }
 
   const deliveries = deliveryResult.data;
+  const emailEnabled = isPublicationEmailEnabled();
   const failedRun = parameters.result === 'failed';
   const claimed =
     typeof parameters.claimed === 'string' ? parameters.claimed : null;
@@ -43,6 +45,14 @@ export default async function NotificationsPage({
   return (
     <main className="admin-shell">
       <h1 className="sr-only">Publication email</h1>
+
+      {!emailEnabled ? (
+        <p className="notice" role="status">
+          Publication emails are paused until a sending provider is configured.
+          Stories can still be published. Pending deliveries are kept without
+          using retry attempts.
+        </p>
+      ) : null}
 
       {failedRun ? (
         <p className="notice notice--error" role="status">
@@ -61,12 +71,17 @@ export default async function NotificationsPage({
           <p className="eyebrow">Publication email</p>
           <h2>Process due deliveries</h2>
           <p>
-            First publication runs this automatically. Use this control after a
-            temporary provider or network failure.
+            {emailEnabled
+              ? 'First publication runs this automatically. Use this control after a temporary provider or network failure.'
+              : 'Email delivery is currently disabled.'}
           </p>
         </div>
         <form action={processNotificationsAction}>
-          <button className="primary-button" type="submit">
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={!emailEnabled}
+          >
             Process email queue
           </button>
         </form>

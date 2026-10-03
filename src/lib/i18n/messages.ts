@@ -5,6 +5,21 @@ export function isVisitorLocale(value: unknown): value is VisitorLocale {
 }
 
 const en = {
+  passwordTitle: 'Optional password',
+  passwordDescription:
+    'Set a password to sign in without an email link. Email links still work, including if you forget your password. Use at least 12 characters.',
+  newPassword: 'New password',
+  confirmPassword: 'Confirm password',
+  savePassword: 'Save password',
+  passwordInvalid:
+    'Use at least 12 characters and enter the same password twice.',
+  passwordLimited: 'Please wait before trying to change your password again.',
+  passwordReauth:
+    'Sign out and sign in again before changing your password. You can use a fresh email link.',
+  passwordFailed:
+    'The password could not be saved. Try signing in again with an email link.',
+  passwordSaved:
+    'Password saved. You can now sign in with your email and password or an email link.',
   map: 'Map',
   journal: 'Journal',
   places: 'Places',
@@ -33,6 +48,7 @@ const en = {
   storyMany: '{count} stories',
   viewStories: 'View stories from {place} →',
   readTitle: 'Read {title}',
+  newStoryBadge: 'NEW',
   zoomPlaces: 'Zoom to these places',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
@@ -46,6 +62,7 @@ const en = {
   explore: 'Explore {place} →',
   totalVotes: '{count} total votes so far.',
   voteResults: 'Vote to see the results.',
+  votingClosed: 'Voting closed.',
   changeVote: 'Change my vote',
   castVote: 'Cast my vote',
   voted: 'Your choice is recorded. You can change it while voting is open.',
@@ -107,6 +124,22 @@ const en = {
 };
 type Messages = Record<keyof typeof en, string>;
 const fr: Messages = {
+  passwordTitle: 'Mot de passe facultatif',
+  passwordDescription:
+    'Choisissez un mot de passe pour vous connecter sans lien par courriel. Les liens restent valides, même si vous oubliez votre mot de passe. Utilisez au moins 12 caractères.',
+  newPassword: 'Nouveau mot de passe',
+  confirmPassword: 'Confirmer le mot de passe',
+  savePassword: 'Enregistrer le mot de passe',
+  passwordInvalid:
+    'Utilisez au moins 12 caractères et saisissez deux fois le même mot de passe.',
+  passwordLimited:
+    'Veuillez attendre avant de modifier à nouveau votre mot de passe.',
+  passwordReauth:
+    'Déconnectez-vous et reconnectez-vous avant de modifier votre mot de passe. Vous pouvez utiliser un nouveau lien par courriel.',
+  passwordFailed:
+    'Impossible d’enregistrer le mot de passe. Essayez de vous reconnecter avec un lien par courriel.',
+  passwordSaved:
+    'Mot de passe enregistré. Vous pouvez vous connecter avec votre adresse et votre mot de passe ou un lien par courriel.',
   map: 'Carte',
   journal: 'Journal',
   places: 'Lieux',
@@ -136,6 +169,7 @@ const fr: Messages = {
   storyMany: '{count} récits',
   viewStories: 'Voir les récits de {place} →',
   readTitle: 'Lire {title}',
+  newStoryBadge: 'NOUVEAU',
   zoomPlaces: 'Voir ces lieux de plus près',
   zoomIn: 'Zoom avant',
   zoomOut: 'Zoom arrière',
@@ -149,6 +183,7 @@ const fr: Messages = {
   explore: 'Découvrir {place} →',
   totalVotes: '{count} votes jusqu’à maintenant.',
   voteResults: 'Votez pour voir les résultats.',
+  votingClosed: 'Le vote est terminé.',
   changeVote: 'Modifier mon vote',
   castVote: 'Voter',
   voted:
@@ -209,6 +244,20 @@ const fr: Messages = {
   loadingJournal: 'Chargement du journal privé.',
 };
 const ja: Messages = {
+  passwordTitle: 'パスワード（任意）',
+  passwordDescription:
+    'パスワードを設定すると、メールのリンクなしでログインできます。パスワードを忘れた場合も、メールのリンクは引き続き使えます。12文字以上で設定してください。',
+  newPassword: '新しいパスワード',
+  confirmPassword: 'パスワードの確認',
+  savePassword: 'パスワードを保存',
+  passwordInvalid: '12文字以上の同じパスワードを2回入力してください。',
+  passwordLimited: 'パスワードを再変更する前に、しばらくお待ちください。',
+  passwordReauth:
+    'パスワードを変更する前に、ログアウトして再度ログインしてください。新しいメールのリンクも使えます。',
+  passwordFailed:
+    'パスワードを保存できませんでした。メールのリンクで再度ログインしてください。',
+  passwordSaved:
+    'パスワードを保存しました。メールアドレスとパスワード、またはメールのリンクでログインできます。',
   map: '地図',
   journal: '旅日記',
   places: '訪れた場所',
@@ -238,6 +287,7 @@ const ja: Messages = {
   storyMany: '旅日記{count}件',
   viewStories: '{place}の旅日記を見る →',
   readTitle: '「{title}」を読む',
+  newStoryBadge: '新着',
   zoomPlaces: 'この場所を拡大',
   zoomIn: '拡大',
   zoomOut: '縮小',
@@ -251,6 +301,7 @@ const ja: Messages = {
   explore: '{place}を見る →',
   totalVotes: '現在の投票数：{count}票',
   voteResults: '投票すると結果が表示されます。',
+  votingClosed: '投票は終了しました。',
   changeVote: '投票を変更',
   castVote: '投票する',
   voted: '投票を記録しました。受付中は変更できます。',

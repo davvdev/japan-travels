@@ -29,6 +29,7 @@ export type AdminPostSummary = Pick<
   | 'slug'
   | 'summary'
   | 'state'
+  | 'archived_at'
   | 'trip_start'
   | 'trip_end'
   | 'first_published_at'
@@ -84,7 +85,7 @@ export async function listAdminPosts(): Promise<AdminPostSummary[]> {
   const { data, error } = await admin
     .from('posts')
     .select(
-      'id, title, slug, summary, state, trip_start, trip_end, first_published_at, updated_at',
+      'id, title, slug, summary, state, archived_at, trip_start, trip_end, first_published_at, updated_at',
     )
     .order('updated_at', { ascending: false });
 
@@ -552,10 +553,7 @@ export async function removeSection(input: {
   const post = await requirePost(input.postId);
 
   if (post.state === 'published') {
-    fail(
-      'unpublish-required',
-      'Unpublish this story before removing a section.',
-    );
+    fail('unpublish-required', 'Archive this story before removing a section.');
   }
 
   await requireSectionInPost(input.sectionId, input.postId);
@@ -712,7 +710,7 @@ export async function removeMedia(input: { postId: string; mediaId: string }) {
   if (post.state === 'published') {
     fail(
       'unpublish-required',
-      'Unpublish this story before removing a photo or video.',
+      'Archive this story before removing a photo or video.',
     );
   }
 
@@ -726,7 +724,9 @@ export async function removeMedia(input: { postId: string; mediaId: string }) {
 }
 
 export async function publishPost(input: { actorId: string; postId: string }) {
-  await requirePost(input.postId);
+  const post = await requirePost(input.postId);
+  if (post.archived_at)
+    fail('unarchive-required', 'Restore this story before publishing.');
   const admin = createAdminSupabaseClient();
   const { data, error } = await admin.rpc('publish_post', {
     p_actor_id: input.actorId,
@@ -765,7 +765,7 @@ export async function getPostEditorDTO(
       admin
         .from('posts')
         .select(
-          'id, title, slug, summary, state, trip_start, trip_end, first_published_at, updated_at',
+          'id, title, slug, summary, state, archived_at, trip_start, trip_end, first_published_at, updated_at',
         )
         .eq('id', postId)
         .maybeSingle(),

@@ -1,8 +1,12 @@
-# Phase 2 photo intake
+# Story photo uploads
 
-The Phase 2 intake is an administrator-only technical spike. It proves the
-private upload, metadata extraction, derivative creation, city suggestion, and
-original cleanup path before those assets become part of a post in Phase 3.
+Uploads live directly in `/admin/posts/[id]`. Create or open a story, choose
+photos, upload them privately, then confirm their section/location and attach
+them without leaving the editor. The standalone `/admin/media` page and
+navigation entry have been removed; the secured `/api/admin/media/...` endpoints
+remain the processing backend. Existing unattached photos are preserved and can
+be attached from any story editor. Processing issues, retry and deletion are
+available in the same screen.
 
 ## Supported input
 
@@ -43,10 +47,10 @@ metadata, and images whose location services were disabled.
 
 The private `media_ingests` record temporarily retains exact coordinates for
 administrator review. Visitors cannot query that table or either storage
-bucket. Phase 3 attachment creates a durable photo asset pointing at the
+bucket. Attachment creates a durable photo asset pointing at the
 sanitized derivatives, records the story section assignment, and clears the
 temporary exact coordinates atomically. Removing that photo from an unpublished
-story returns it to intake without restoring the discarded GPS.
+story returns it to the editor's available photos without restoring the discarded GPS.
 The review interface reports whether GPS was found separately from whether the
 current catalog could match a city, without displaying the coordinates.
 

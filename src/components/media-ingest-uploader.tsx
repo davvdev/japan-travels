@@ -35,7 +35,7 @@ const stageLabels: Record<UploadStage, string> = {
   authorizing: 'Securing upload',
   uploading: 'Uploading privately',
   processing: 'Reading metadata and optimizing',
-  ready: 'Ready for a future post',
+  ready: 'Ready to add to this story',
   failed: 'Needs attention',
 };
 
@@ -265,7 +265,7 @@ export function MediaIngestUploader({
   return (
     <section className="media-upload-panel" aria-labelledby="upload-heading">
       <div className="media-upload-copy">
-        <p className="eyebrow">PHOTO INTAKE</p>
+        <p className="eyebrow">STORY PHOTOS</p>
         <h2 id="upload-heading">Add photos</h2>
         <p>
           Originals are temporary. Capture time and GPS are read locally on the

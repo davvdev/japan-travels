@@ -35,6 +35,17 @@ retry due records and inspect provider/error history at `/admin/notifications`.
 
 ## Hosted configuration
 
+Email setup can be deferred by setting `EMAIL_TRANSPORT=disabled`. Publishing
+still works, while the delivery worker returns without claiming pending rows,
+using retries, or contacting a provider. The admin page shows that delivery is
+paused. Pending deliveries may be sent when email is enabled later; review the
+outbox before enabling it. Sender credentials and an unsubscribe signing secret
+are not required while delivery is disabled.
+
+This setting does not disable or configure Supabase Auth emails. Keep public
+signup disabled and use the manually confirmed administrator password account
+until the invitation/sign-in email transport is configured separately.
+
 Set these secrets independently in preview and production:
 
 - `EMAIL_TRANSPORT=resend`

@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
 
 import { installLocalMapStyle } from './map-fixture';
+import { preserveCurrentPoll } from './poll-state';
 
 async function expectNoPageOverflow(page: Page) {
   expect(
@@ -74,9 +75,13 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
         (await page.locator('.page-intro').boundingBox())!.height,
       ).toBeLessThan(160);
       await page.goto('/settings');
-      await expect(page.locator('.settings-panel button')).toBeVisible();
+      await expect(
+        page.locator('.settings-panel__preference button'),
+      ).toBeVisible();
       await expectNoPageOverflow(page);
-      const button = await page.locator('.settings-panel button').boundingBox();
+      const button = await page
+        .locator('.settings-panel__preference button')
+        .boundingBox();
       expect(button!.height).toBeGreaterThanOrEqual(44);
       expect(button!.width).toBeGreaterThanOrEqual(width - 72);
       if (width === 320 && locale === 'en') {
@@ -103,7 +108,6 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
     }
     for (const route of [
       '/admin/posts',
-      '/admin/media',
       '/admin/polls',
       '/admin/invitations',
       '/admin/notifications',
@@ -156,6 +160,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
   await expect(page.locator('.site-footer')).toBeVisible();
 
   // A long, eight-choice poll must remain usable without covering the map.
+  const restorePoll = await preserveCurrentPoll();
   const { data: poll, error: pollError } = await admin
     .from('polls')
     .insert({
@@ -199,5 +204,6 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       .delete()
       .eq('id', poll!.id);
     expect(cleanupError).toBeNull();
+    await restorePoll();
   }
 });

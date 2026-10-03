@@ -3,7 +3,7 @@ import 'server-only';
 import { getAppUrl } from '@/lib/supabase/config';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 
-import { sendPublicationEmail } from './provider';
+import { isPublicationEmailEnabled, sendPublicationEmail } from './provider';
 import { buildPublicationEmail } from './publication-template';
 import { createUnsubscribeToken } from './unsubscribe-token';
 
@@ -29,6 +29,12 @@ function safeError(error: unknown) {
 export async function processPublicationEmailQueue(
   limit = 20,
 ): Promise<DeliveryRunResult> {
+  // Do not claim leases, consume retries, or require email secrets while
+  // delivery is deliberately deferred. Pending deliveries remain untouched.
+  if (!isPublicationEmailEnabled()) {
+    return { claimed: 0, failed: 0, sent: 0 };
+  }
+
   const admin = createAdminSupabaseClient();
   const { data: deliveries, error } = await admin.rpc(
     'claim_email_deliveries',

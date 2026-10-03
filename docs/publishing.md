@@ -17,7 +17,9 @@ authenticated visitor map, journal, and place routes.
 - Location identity is unique by country, case-insensitive name, and
   case-insensitive region. Location and post slugs are also unique.
 
-The editor groups unattached intake photos by the administrator-reviewed city
+The editor contains the private batch uploader, processing retries, photo
+location corrections and removals directly; there is no separate intake page.
+It groups unattached processed photos by the administrator-reviewed city
 suggestion and capture order. A suggestion can create a city-linked section in
 one click. If metadata is absent or wrong, each section has an inline city
 search. Choosing either option creates or reuses the internal location record;
@@ -26,7 +28,7 @@ chooses the target section and explicitly attaches each photo.
 
 The bundled catalog makes common Japanese cities searchable offline. Setting
 `MAPBOX_SECRET_TOKEN` enables worldwide city search on the server. Search is
-submitted explicitly instead of querying on every keystroke, and provider
+debounced by 350 ms while typing, with stale requests cancelled, and provider
 requests use permanent geocoding because the selected city and representative
 coordinates are retained for future map pages.
 
@@ -38,15 +40,26 @@ clears exact latitude, longitude, and suggestion distance. The durable tables
 contain no precise coordinates.
 
 The sanitized display and thumbnail files are reused rather than copied. If the
-photo is removed from an unpublished story, the intake item becomes available
+photo is removed from a draft or archived story, the intake item becomes available
 again, but precise GPS remains discarded. An attached intake item cannot be
 deleted directly.
 
 ## Publication transition
 
-Posts move from `draft` to `published`, then between `published` and
-`unpublished`. The database publication function verifies that the story has a
+Stories have three visible statuses: Draft, Published, and Archived.
+The database publication function verifies that the story has a
 section, at least one complete media entry, and alt text for every item.
+
+Stories also have a reversible `archived_at` flag. Drafts stay visible in the
+admin list; archived stories appear only after **Show archives** is selected.
+Archiving hides a published story atomically. Restoring returns it to Draft
+without losing its first-publication history. The database forbids publication
+while archived. Publish, Archive, Unarchive, and Delete controls are shared by
+the Stories list and editor. Drafts and archived stories can be permanently
+deleted after confirmation; published stories cannot. Deletion removes sections, attached
+media, publication events and delivery records, while private uploaded photos
+are released for reuse (not erased from storage). All transitions verify the
+active administrator and deletion locks the record against concurrent changes.
 
 The first successful publication writes `first_published_at` and one unique
 `publication_events` row in the same transaction. Edits, unpublishing, and
@@ -54,7 +67,7 @@ republishing preserve that event and never insert another. Phase 5 will consume
 this durable event for notification delivery.
 
 Published stories protect their required structure in the application: the
-administrator must unpublish before removing sections or media, and cannot
+administrator must archive before removing sections or media, and cannot
 erase required alt text while a story is live. Text, ordering, captions, and
 additions can still be edited without producing another publication event.
 
@@ -63,7 +76,7 @@ additions can still be edited without producing another publication event.
 - Anonymous users have no table privileges.
 - Active visitors can read only active places and published posts with their
   related sections and media records.
-- Drafts, unpublished posts, intake metadata, and publication events remain
+- Drafts, archived posts, intake metadata, and publication events remain
   administrator-only.
 - Revoked accounts cannot read published content.
 - Mutation functions are executable only through the server-side service role

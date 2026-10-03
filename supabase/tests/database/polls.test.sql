@@ -1,6 +1,6 @@
 begin;
 
-select plan(26);
+select plan(38);
 
 -- Isolate fixture label lookups from real polls; rollback restores all records.
 delete from public.polls;
@@ -272,6 +272,76 @@ select is(
   (select count(*) from public.poll_votes),
   1::bigint,
   'the administrator can inspect all vote records'
+);
+
+reset role;
+
+select ok(
+  not has_function_privilege('authenticated', 'public.unarchive_poll(uuid, uuid)', 'EXECUTE'),
+  'visitors cannot unarchive polls'
+);
+select ok(
+  not has_function_privilege('anon', 'public.unarchive_poll(uuid, uuid)', 'EXECUTE'),
+  'anonymous clients cannot unarchive polls'
+);
+select throws_ok(
+  $$select public.unarchive_poll(
+    'a2000000-0000-0000-0000-000000000002',
+    (select id from public.polls where question = 'Where should David go next?')
+  )$$,
+  'P0001',
+  'An active administrator is required',
+  'even privileged calls must identify an active administrator'
+);
+select lives_ok(
+  $$select public.unarchive_poll(
+    'a1000000-0000-0000-0000-000000000001',
+    (select id from public.polls where question = 'Where should David go next?')
+  )$$,
+  'the administrator can restore archived history'
+);
+select is(
+  (select state::text from public.polls where question = 'Where should David go next?'),
+  'open',
+  'unarchiving reopens voting'
+);
+select is((select count(*) from public.poll_votes), 1::bigint, 'unarchiving retains every vote');
+select ok(
+  (select closes_at is null from public.polls where question = 'Where should David go next?'),
+  'unarchiving clears an expired closing deadline'
+);
+select throws_ok(
+  $$select public.unarchive_poll(
+    'a1000000-0000-0000-0000-000000000001',
+    (select id from public.polls where question = 'Where should David go next?')
+  )$$,
+  'P0001',
+  'Only an archived poll can be restored',
+  'unarchiving rejects an already current poll'
+);
+
+-- Both creations otherwise share the same transaction timestamp.
+update public.polls set created_at = now() - interval '1 day';
+
+select lives_ok(
+  $$select public.create_poll('a1000000-0000-0000-0000-000000000001', 'Second switch poll', '', null, array['Tokyo', 'Osaka'], array[null, null]::uuid[])$$,
+  'a second poll switches the current destination question'
+);
+select is(
+  (select state::text from public.polls where question = 'Where should David go next?'),
+  'archived',
+  'creating a poll automatically archives the previous poll'
+);
+select throws_ok(
+  $$select public.unarchive_poll('a1000000-0000-0000-0000-000000000001', (select id from public.polls where question = 'Where should David go next?'))$$,
+  'P0001',
+  'Only the latest poll can be restored',
+  'older polls cannot be restored after a newer poll is created'
+);
+select results_eq(
+  $$select question, state::text from public.polls order by question$$,
+  $$values ('Second switch poll', 'open'), ('Where should David go next?', 'archived')$$,
+  'the latest poll stays current and the older poll remains archived'
 );
 
 select * from finish();

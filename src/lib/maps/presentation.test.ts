@@ -103,7 +103,10 @@ describe('travel map presentation', () => {
         'text-rotation-alignment': 'viewport',
       },
     });
-    expect(styled.layers[4]).toEqual(original.layers[4]);
+    expect(styled.layers[4]).toMatchObject({
+      layout: { 'text-field': '{housenumber}' },
+      paint: { 'text-color': MAP_PALETTE.label },
+    });
   });
 
   it.each([
@@ -174,10 +177,10 @@ describe('travel map presentation', () => {
       ],
     };
     expect(styleTravelMap(original, 'en').layers).toMatchObject([
-      { paint: { 'fill-color': '#ddd9d1' } },
-      { paint: { 'fill-color': '#ddd9d1' } },
-      { paint: { 'fill-color': '#c6c4bd' } },
-      { paint: { 'fill-color': '#d8d6d0' } },
+      { paint: { 'fill-color': MAP_PALETTE.park } },
+      { paint: { 'fill-color': MAP_PALETTE.park } },
+      { paint: { 'fill-color': MAP_PALETTE.building } },
+      { paint: { 'fill-color': MAP_PALETTE.buildingTop } },
     ]);
   });
 });

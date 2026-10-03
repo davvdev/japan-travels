@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
 import {
   assignSectionLocationAction,
@@ -30,47 +30,57 @@ export function SectionLocationPicker({
   const [results, setResults] = useState<LocationSearchResult[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [searchRevision, setSearchRevision] = useState(0);
 
-  async function submitSearch(event: FormEvent<HTMLFormElement>) {
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalized = query.trim();
-
-    if (normalized.length < 2) {
+    if (query.trim().length < 2) {
       setMessage('Type at least two characters.');
       setResults([]);
       return;
     }
-
-    setSearching(true);
-    setMessage(null);
-
-    try {
-      const response = await fetch(
-        `/api/admin/locations/search?q=${encodeURIComponent(normalized)}`,
-        { cache: 'no-store' },
-      );
-      const payload = (await response.json()) as SearchResponse;
-
-      if (!response.ok) throw new Error(payload.error || 'Search failed.');
-
-      setResults(payload.results ?? []);
-      setMessage(
-        payload.message ??
-          ((payload.results?.length ?? 0) === 0
-            ? 'No matching city was found. Try the city and country together.'
-            : null),
-      );
-    } catch (error) {
-      setResults([]);
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'The city search could not be completed.',
-      );
-    } finally {
-      setSearching(false);
-    }
+    setSearchRevision((current) => current + 1);
   }
+
+  useEffect(() => {
+    const normalized = query.trim();
+    if (normalized.length < 2) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(async () => {
+      setSearching(true);
+      setMessage(null);
+      try {
+        const response = await fetch(
+          `/api/admin/locations/search?q=${encodeURIComponent(normalized)}`,
+          { cache: 'no-store', signal: controller.signal },
+        );
+        const payload = (await response.json()) as SearchResponse;
+        if (controller.signal.aborted) return;
+        if (!response.ok) throw new Error(payload.error || 'Search failed.');
+        setResults(payload.results ?? []);
+        setMessage(
+          payload.message ??
+            (payload.results?.length
+              ? null
+              : 'No matching city was found. Try the city and country together.'),
+        );
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setResults([]);
+        setMessage(
+          error instanceof Error
+            ? error.message
+            : 'The city search could not be completed.',
+        );
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [query, searchRevision]);
 
   return (
     <section className="section-location-picker" aria-label="Section location">
@@ -97,7 +107,12 @@ export function SectionLocationPicker({
             id={`location-search-${sectionId}`}
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setResults([]);
+              setMessage(null);
+              setSearching(false);
+            }}
             maxLength={100}
             placeholder="Nara or Montréal, Canada"
             autoComplete="off"
