@@ -19,8 +19,9 @@ export default function BackupInformationPage() {
         Google sign-in option for journal visitors.
       </p>
       <p className="public-information__notice">
-        The backup connection is being configured. Automatic Google Drive
-        backups are not active yet.
+        Encrypted Google Drive backups are scheduled daily. The owner checks
+        backup results and keeps the private recovery key separately. Provider
+        outages, paused projects or free-tier limits can interrupt backups.
       </p>
       <section>
         <h2>What the connection is for</h2>
@@ -34,6 +35,11 @@ export default function BackupInformationPage() {
           Backup contents must be encrypted before upload. The private recovery
           key stays with the owner, separate from the automated backup job. This
           Google connection does not grant website access to anyone.
+        </p>
+        <p>
+          The backup job runs in the owner’s private GitHub repository. It
+          exports website records and copies new or changed photo files; it does
+          not publish plaintext files or give GitHub the private recovery key.
         </p>
       </section>
       <section>

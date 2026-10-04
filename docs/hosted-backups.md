@@ -1,9 +1,15 @@
-# Hosted Google Drive backups: setup in progress
+# Encrypted hosted backups
 
 The owner selected their projects Google Drive as the backup destination. The
-Google Cloud project and Drive API have been created/enabled manually. No
-hosted backup export, Drive authorization, scheduled backup workflow or recovery
-key has been configured yet. Do not describe backups as active.
+Google Cloud project and Drive API have been created/enabled manually. The owner
+reports OAuth is in production. Desktop-app owner authorization has completed;
+offline token refresh and the app-marked, owner-only Drive folder have been
+verified. The owner confirmed a separate protected recovery-key copy. The
+hosted database password and private storage authorization have been verified.
+Encrypted hosted exports are implemented, with a private GitHub Actions daily
+schedule and manual-run option. The private recovery identity is never sent to
+GitHub or Vercel. Activation requires a successful hosted workflow run and the
+isolated recovery checks below, not merely an OAuth connection.
 
 ## OAuth publishing prerequisite
 
@@ -39,25 +45,151 @@ External **Testing** refresh tokens with Drive scopes expire after seven days;
 finish production publishing before obtaining the durable refresh token. Tokens
 can still be revoked/expire for other reasons, so failure handling is required.
 
-## Remaining implementation
+## One-time owner connection
 
-1. Finish Google publishing and owner authorization using only `drive.file`.
-2. Generate a recovery encryption key privately. Keep only the public recipient
-   key in automation, with a separate protected copy of the private recovery key
-   retained by the owner.
-3. Export hosted database/schema/migration history and account data using a
-   production-safe supported backup path. Photo objects need separate export.
-   Never call local reset/restore against the hosted project.
-4. Upload encrypted daily database snapshots and incrementally copy encrypted
-   new/changed photo objects, with checksums and an encrypted restore manifest.
-   Exclude deployment secrets and plaintext working files from stored exports.
-5. Use a private GitHub Actions workflow with production credentials in private
-   secrets, no plaintext artifacts, concurrency control, runtime/download/
-   storage budgets, privacy-safe failure notifications and explicit retention.
-   Respect all GitHub, Drive and Supabase free quotas. The computer need not run.
-6. Rehearse restoring an encrypted hosted export into an isolated recovery
-   environment before declaring backups operational. Update both disclosures
-   to reflect the actual runner, retention and enabled status.
+Run from the repository on the same computer where the owner will use their
+browser:
+
+```bash
+npm run backup:connect-drive -- --client /path/to/downloaded-client.json --email projects@gmail.com
+```
+
+The helper listens only on `127.0.0.1`, requests offline `drive.file` with PKCE
+and a random validated state, and prints the Google consent URL (never the
+client secret, verification code, access token or refresh token). The session
+expires after ten minutes. The owner authorizes Google in their own browser.
+It checks the selected Drive account matches the supplied email before creating
+or reusing its own app-marked **David Abroad Backups** folder. It does not share
+that folder or upload website data.
+
+Offline credentials are saved with owner-only file permissions in the
+Git-ignored `.local-tools/backups/google-drive-authorization.json`. Never paste
+or display the file contents. Existing credentials are not overwritten by a
+new session. If authorization succeeds but folder setup fails, the helper
+preserves the credentials with `connectionStatus: authorization-saved` and
+`folderId: null`; finish checking the account/folder before automation uses
+them. Only `connectionStatus: connected` and a valid folder ID indicate a
+finished connection. This step alone does not enable backups.
+
+Run `npm run test:tools` for synthetic permission/state/token/folder tests;
+those tests never use real Google credentials or make external API calls.
+
+## Recovery encryption setup
+
+`npm run backup:setup-encryption` uses the checksum-verified age v1.3.2 Linux
+amd64 release in `.local-tools/age-v1.3.2/age`. Its official archive SHA-256 is
+`cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10`. The helper
+privately generates `.local-tools/backups/recovery-key.txt` and
+`.local-tools/backups/recovery-recipient.txt`, verifies a random probe can be
+encrypted and recovered, and refuses to overwrite an existing identity or
+mismatched recipient. Re-running verifies and reuses the existing key. Nothing
+is uploaded. Both initial generation and re-use have been verified locally.
+See the [age release](https://github.com/FiloSottile/age/releases/tag/v1.3.2)
+and [encryption usage](https://github.com/FiloSottile/age/tree/v1.3.2#usage).
+
+Encryption helper unit tests use synthetic data only. The local real-tool check
+uses a random probe, not private website content. This is not a hosted export or
+database recovery rehearsal.
+
+## Hosted setup and operation
+
+`npm run backup:prepare-hosted` creates owner-only, Git-ignored
+`.local-tools/backups/hosted-config.json` from the existing Drive authorization,
+database password, full production storage secret key, public encryption
+recipient and official Supabase CA certificate. It generates a separate secret
+index key for opaque media-version fingerprints. Never copy the API key's
+display `prefix` field instead of its full `api_key` field. Do not print the
+configuration or send the recovery identity to automation.
+
+Store this configuration through standard input as the repository secret
+`DAVID_ABROAD_BACKUP_CONFIG`. The workflow is
+`.github/workflows/hosted-backups.yml`, restricted to `davvdev/japan-travels`
+on `main`. It uses pinned official checkout/Node actions, Node 24, a
+PostgreSQL 17 client and checksum-pinned age 1.3.2. No npm dependencies,
+plaintext artifacts, SMTP credentials or photo caches are needed. Production
+credentials are supplied only to the export step, not third-party actions.
+
+The job runs at `07:23 UTC` daily (02:23 Montreal in winter, 03:23 in summer).
+GitHub may delay or skip scheduled jobs; the Actions page also supports **Run
+workflow**. Concurrency prevents overlapping hosted runs; timeout is ten
+minutes. Avoid running a local export concurrently with the hosted job.
+Failure is reported in the private workflow using redacted fixed error
+messages. Enable email notifications for failed GitHub Actions runs in the
+owner's GitHub notification settings; this uses GitHub, not website SMTP.
+
+The database export uses a repeatable-read, read-only PostgreSQL snapshot shared
+between the metadata/count query and `pg_dump`. Native connections use
+`sslmode=verify-full` and the official Supabase root certificate. A pooler's
+backend `pg_stat_ssl` result is not the TLS status of the client-to-pooler
+connection. The archive covers `public`, `auth`, `storage`,
+`supabase_migrations`, and extension definitions in the extension namespace;
+application migration SQL is included. Secrets from Vault and deployment
+configuration are excluded. Supabase provider settings/API keys and built-in
+database role passwords must be configured separately after a real disaster.
+The dump is never restored into production by any automated script.
+
+Photo metadata comes from the same database snapshot. New/changed objects from
+the two private media buckets are downloaded with the production secret key,
+checked against snapshot size/ETag, encrypted, and uploaded. Unchanged encrypted
+objects are reused. All filenames and object-version indices on Drive are
+opaque; actual bucket names, photo paths and MIME types are in the encrypted
+manifest, never plaintext Drive filenames. Drive upload MD5 checks verify
+ciphertext transport; SHA-256 checks and age authentication protect recovery.
+
+The encrypted database bundle is uploaded after photos, and the encrypted
+restore manifest is uploaded **last** as the commit point. It references exact
+archive/photo file IDs and ciphertext hashes. The manifest is downloaded again
+to verify its checksum. Partial runs leave reusable encrypted photos, not a
+completed recovery point. Account ownership, narrow scope, folder permissions
+and app markers are checked before each run.
+
+## Retention and free-tier guardrails
+
+- Keep completed recovery points from approximately the last 30 days, always
+  retaining at least the newest seven even after long outages.
+- Retire unreferenced encrypted photo versions only after 45 days and before
+  the oldest retained recovery point. Old orphaned database bundles are also
+  eligible after 45 days. Only resolved, app-marked files in the designated
+  folder are moved to Drive trash. Unrelated Drive files are untouched.
+- Stop at 3 GiB of active app backup files or less than 500 MiB of remaining
+  account storage. Drive trash still counts toward Google's quota; the owner
+  controls when to empty it.
+- Limit new photo downloads to 100 MiB per run and approximately 2 GiB per
+  calendar month, accounting for completed ciphertext uploads including files
+  in trash. Retries/interrupted downloads and recovery drills may consume
+  additional provider transfer; these are operational guardrails, not exact
+  billing meters.
+- Limit a photo object to 32 MiB and the compressed database snapshot to
+  128 MiB. If these become too small, review free-tier use before changing them.
+- GitHub's standard Linux runners use the included private-repository Actions
+  allowance. No paid tiers, credit card or public repository are required. Keep
+  GitHub Actions spending at zero if a payment method is ever added. Quotas are
+  account-wide and can change; exhausting them can interrupt backups.
+
+## Recovery verification and disaster recovery
+
+Run `npm run backup:restore-check` on the owner's computer with the local
+Supabase stack available. It downloads the newest committed encrypted backup,
+checks hashes, and decrypts privately using `.local-tools/backups/recovery-key.txt`.
+It permits only the two expected bundle filenames and only app-owned Drive IDs.
+The restore destination is hard-coded to a newly created local database; no
+production restore destination argument exists.
+
+The rehearsal prepares standard Supabase extension dependencies (including
+`citext`) and omits only the already-created extension schema's CREATE entry
+from the archive's restore list. It restores application/managed schemas and
+data, compares all 52 current source table counts, and checks RLS, anonymous
+read denial, invited-reader privileges, profile-edit denial and private media
+buckets. Each photo is decrypted, checked, uploaded into a temporary **private
+local** bucket and read back. Temporary database/container/plaintext files and
+the bucket are removed afterward. The live journal is not replaced.
+
+The private report is `.local-tools/backups/recovery-check.json`. Repeat a
+rehearsal after major schema or media changes. A local rehearsal verifies
+recoverability, but moving to a fresh hosted Supabase project also requires
+reconfiguring project URLs/API keys, invite-only Auth, SMTP, external provider
+settings and any platform version differences. Never run a reset/restore
+against the existing production project as a test.
 
 Daily protected email retries are a separate remaining implementation; the
 existing first-publication/poll delivery and admin fallback remain unchanged.

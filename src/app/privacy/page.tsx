@@ -19,9 +19,10 @@ export default function BackupPrivacyPage() {
       <p>
         This policy covers David Abroad Backups, an owner-only utility operated
         by David Hamaoui for the private David Abroad travel journal. The Google
-        Drive connection is still being configured; automatic backups are not
-        active yet. This page describes the permitted use of that connection
-        when it is authorized and enabled.
+        Drive connection is authorized for scheduled daily encrypted backups.
+        This page describes the permitted use of that connection. A schedule
+        does not guarantee a successful backup when providers are unavailable or
+        free-tier quotas are reached.
       </p>
       <section>
         <h2>Google data and permissions</h2>
@@ -67,22 +68,26 @@ export default function BackupPrivacyPage() {
           retained after the job.
         </p>
         <p>
-          Google Drive, the backup runner, Supabase and the website host are
-          involved only as needed to operate this connection and the journal.
-          Backup files must not be shared with invited visitors or made
-          available through public links. Access is limited to the owner and the
-          authorized backup process, subject to the providers’ own security and
-          service policies.
+          Google Drive, a GitHub Actions runner in the owner’s private
+          repository, Supabase and the website host are involved only as needed
+          to operate this connection and the journal. Backup files must not be
+          shared with invited visitors or made available through public links.
+          Access is limited to the owner and the authorized backup process,
+          subject to the providers’ own security and service policies.
         </p>
       </section>
       <section>
         <h2>Retention and deletion</h2>
         <p>
-          The owner controls backup retention. Files remain until the owner
-          deletes them or an explicitly configured retention rule removes them.
-          Deleting something from the live website does not immediately remove
-          it from existing recovery copies. No automatic retention schedule has
-          been activated yet.
+          The owner controls backup retention. The automatic job normally
+          retains about 30 days of completed recovery points, and always keeps
+          at least the seven newest completed recovery points. Deleting
+          something from the live website does not immediately remove it from
+          existing recovery copies. Encrypted photo copies are reused across
+          recovery points. Unreferenced copies are eligible for cleanup only
+          after 45 days and after retained recovery points no longer need them.
+          Retired app-owned files are moved to Drive trash, not permanently
+          deleted by the backup job.
         </p>
         <p>
           The owner can delete backup files from the designated Drive folder.

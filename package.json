@@ -30,8 +30,14 @@
     "local:bootstrap-admin": "node scripts/bootstrap-local-admin.mjs",
     "local:backup": "node scripts/backup-local.mjs",
     "local:restore-check": "node scripts/restore-check-local.mjs",
+    "backup:connect-drive": "node scripts/setup-drive-backups.mjs",
+    "backup:setup-encryption": "node scripts/setup-backup-encryption.mjs",
+    "backup:prepare-hosted": "node scripts/prepare-hosted-backups.mjs",
+    "backup:hosted": "node scripts/backup-hosted.mjs",
+    "backup:restore-check": "node scripts/restore-check-hosted.mjs",
+    "test:tools": "node --test scripts/lib/*.test.mjs",
     "launch:check": "node scripts/check-launch.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:unit && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:unit && npm run test:tools && npm run build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

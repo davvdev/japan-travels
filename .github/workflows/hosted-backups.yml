@@ -1,0 +1,55 @@
+name: Encrypted website backups
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 02:23 Montreal in winter, 03:23 in summer. GitHub may delay schedules.
+    - cron: '23 7 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: encrypted-hosted-backups
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.repository == 'davvdev/japan-travels' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out private backup code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Install checksum-verified encryption tool
+        run: node scripts/install-backup-tools.mjs
+
+      - name: Export and upload encrypted recovery copies
+        env:
+          DAVID_ABROAD_BACKUP_CONFIG: ${{ secrets.DAVID_ABROAD_BACKUP_CONFIG }}
+          BACKUP_AGE_BINARY: .local-tools/age-v1.3.2/age/age
+        run: |
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          node scripts/backup-hosted.mjs
+
+      - name: Report failure privately
+        if: failure()
+        run: |
+          echo '::error::Encrypted backup did not complete. The last successful recovery point remains available. Check this private workflow and provider quotas; never paste credentials into an issue.'
+
+    # No artifacts, photo caches, decrypted recovery files, SMTP credentials,
+    # production restore commands or private recovery key belong in this job.

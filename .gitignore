@@ -27,6 +27,7 @@ test-results/
 # Private database and media exports
 local-backups/
 .local-tools/
+client_secret_*.json
 public/maplibre/
 
 # Personal design notes, not deployment assets
