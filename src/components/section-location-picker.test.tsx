@@ -11,6 +11,7 @@ import { SectionLocationPicker } from './section-location-picker';
 vi.mock('@/app/admin/posts/actions', () => ({
   assignSectionLocationAction: vi.fn(),
   clearSectionLocationAction: vi.fn(),
+  saveCustomSectionLocationAction: vi.fn(),
 }));
 
 const nara = {

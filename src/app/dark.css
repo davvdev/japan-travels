@@ -1,4 +1,30 @@
 /* Dark charcoal, warm white, and restrained Persona-inspired red accents. */
+.custom-location-map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid #50505a;
+  border-radius: 1px;
+  background: #202025;
+}
+.custom-location-map .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+  border-color: #50505a;
+}
+.custom-location-map .maplibregl-ctrl-group button:hover {
+  background: #402722;
+}
+.custom-location-map .maplibregl-ctrl-icon {
+  filter: invert(0.9);
+}
+.custom-location-map .maplibregl-ctrl-attrib {
+  color: #333;
+  background: #f8f6f0e8;
+}
+.notification-toolbar .operations-summary {
+  margin-top: 12px;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
 :root {
   color-scheme: dark;
   --paper: #191a1d;

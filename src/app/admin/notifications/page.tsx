@@ -21,7 +21,7 @@ export default async function NotificationsPage({
 }: NotificationsPageProps) {
   await requireAdmin();
   const admin = createAdminSupabaseClient();
-  const [parameters, deliveryResult] = await Promise.all([
+  const [parameters, deliveryResult, operationsResult] = await Promise.all([
     searchParams,
     admin
       .from('email_deliveries')
@@ -30,6 +30,12 @@ export default async function NotificationsPage({
       )
       .order('created_at', { ascending: false })
       .limit(100),
+    admin
+      .from('operations_runs')
+      .select('run_day, state, finished_at')
+      .order('run_day', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   if (deliveryResult.error) {
@@ -72,8 +78,13 @@ export default async function NotificationsPage({
           <h2>Process due deliveries</h2>
           <p>
             {emailEnabled
-              ? 'Publishing a new story or creating a poll runs this automatically. Use this control after a temporary sender or network failure.'
+              ? 'Publishing sends immediately. The daily job retries due emails; this button remains available for manual retries.'
               : 'Email delivery is currently disabled.'}
+          </p>
+          <p className="operations-summary">
+            {operationsResult.data
+              ? `Last daily check: ${displayDate(operationsResult.data.finished_at)} · ${operationsResult.data.state === 'ok' ? 'healthy' : 'needs attention'}`
+              : 'The first daily check has not completed yet.'}
           </p>
         </div>
         <form action={processNotificationsAction}>

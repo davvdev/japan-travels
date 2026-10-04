@@ -15,9 +15,7 @@ import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 import { initialTravelCamera, styleTravelMap } from '@/lib/maps/presentation';
 import { LoadingSpinner } from '@/components/loading-spinner';
-
-const MAP_STYLE =
-  'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+import { cartoResourceUrl, loadBasemapStyle } from '@/lib/maps/basemap';
 
 export function TravelMap({
   places,
@@ -46,39 +44,9 @@ export function TravelMap({
       try {
         const M = await import('maplibre-gl');
         M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
-        let style: StyleSpecification;
-        try {
-          const response = await fetch(MAP_STYLE, {
-            signal: controller.signal,
-            credentials: 'omit',
-          });
-          if (!response.ok) throw new Error('Map detail unavailable');
-          style = (await response.json()) as StyleSpecification;
-        } catch {
-          if (cancelled) return;
-          style = {
-            version: 8,
-            sources: {
-              countries: { type: 'geojson', data: '/maps/world.geojson' },
-            },
-            layers: [
-              {
-                id: 'background',
-                type: 'background',
-                paint: { 'background-color': '#cbd5d7' },
-              },
-              {
-                id: 'countries',
-                type: 'fill',
-                source: 'countries',
-                paint: {
-                  'fill-color': '#f8f6f0',
-                  'fill-outline-color': '#b4b0a8',
-                },
-              },
-            ],
-          };
-        }
+        let style: StyleSpecification = await loadBasemapStyle(
+          controller.signal,
+        );
         if (cancelled || !container.current) return;
         style = styleTravelMap(style, locale);
         const isPhone = window.matchMedia(
@@ -87,6 +55,13 @@ export function TravelMap({
         const map = new M.Map({
           container: container.current,
           style,
+          transformRequest: (url) => ({
+            url: cartoResourceUrl(
+              url,
+              process.env.NEXT_PUBLIC_CARTO_BASEMAP_KEY,
+            ),
+            credentials: 'same-origin',
+          }),
           ...initialTravelCamera(isPhone),
           minZoom: 2,
           maxZoom: 18,

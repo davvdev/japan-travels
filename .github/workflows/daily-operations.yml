@@ -1,0 +1,38 @@
+name: Daily email retries and health checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily 08:41 Montreal in winter / 09:41 in summer; schedules may be delayed.
+    - cron: '41 13 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-hosted-operations
+  cancel-in-progress: false
+
+jobs:
+  operations:
+    if: github.repository == 'davvdev/japan-travels' && github.ref == 'refs/heads/main' && vars.DAVID_ABROAD_OPERATIONS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Check out private operations code
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version-file: .nvmrc
+      - name: Retry email and check service health
+        env:
+          DAVID_ABROAD_OPERATIONS_TOKEN: ${{ secrets.DAVID_ABROAD_OPERATIONS_TOKEN }}
+        run: node scripts/run-daily-operations.mjs
+      - name: Report operational failure privately
+        if: failure()
+        run: echo '::error::David Abroad needs attention. Check Supabase availability, quotas, the token configuration and Publication Email. No visitor details were logged.'
+
+    # No database, storage, SMTP or Drive credentials are sent to this runner.

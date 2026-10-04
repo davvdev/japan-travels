@@ -34,7 +34,10 @@ describe('encrypted SMTP delivery', () => {
     });
     smtp.sendMail.mockResolvedValue({ accepted: [email.to], rejected: [] });
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
 
   it('requires STARTTLS and keeps the recipient and unsubscribe headers private', async () => {
     const sent = await sendWithSmtp(
@@ -116,5 +119,15 @@ describe('encrypted SMTP delivery', () => {
     await expect(sendWithSmtp(email, 'sender@example.test')).rejects.toThrow(
       'SMTP delivery failed',
     );
+  });
+
+  it('bounds an entire stalled SMTP exchange and closes it privately', async () => {
+    vi.useFakeTimers();
+    smtp.sendMail.mockReturnValue(new Promise(() => {}));
+    const sending = sendWithSmtp(email, 'sender@example.test');
+    const rejected = expect(sending).rejects.toThrow('SMTP delivery failed');
+    await vi.advanceTimersByTimeAsync(15_000);
+    await rejected;
+    expect(smtp.close).toHaveBeenCalled();
   });
 });

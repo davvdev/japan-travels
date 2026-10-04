@@ -37,9 +37,10 @@ export async function sendWithSmtp(email: PublicationEmail, from: string) {
   });
   const hash = createHash('sha256').update(email.idempotencyKey).digest('hex');
   const messageId = `<${hash}@${new URL(getAppUrl()).hostname}>`;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
 
   try {
-    const result = await transport.sendMail({
+    const sending = transport.sendMail({
       from,
       to: email.to,
       subject: email.subject,
@@ -48,6 +49,14 @@ export async function sendWithSmtp(email: PublicationEmail, from: string) {
       headers: email.headers,
       messageId,
     });
+    // Bound the whole SMTP exchange, not only each socket phase, so a failed
+    // 50-recipient batch remains inside the hosted function's time budget.
+    const result = await Promise.race([
+      sending,
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('SMTP timed out')), 15_000);
+      }),
+    ]);
     if (!result.accepted?.length || result.rejected?.length) {
       throw new Error('SMTP recipient was not accepted.');
     }
@@ -57,6 +66,7 @@ export async function sendWithSmtp(email: PublicationEmail, from: string) {
       'SMTP delivery failed. Check sender settings or retry later.',
     );
   } finally {
+    clearTimeout(timeout);
     transport.close();
   }
 }

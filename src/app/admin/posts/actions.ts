@@ -1,5 +1,6 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -28,6 +29,7 @@ import {
   attachPhotoSchema,
   contentIdSchema,
   createPostSchema,
+  customLocationSchema,
   directionSchema,
   locationSelectionSchema,
   mediaDetailsSchema,
@@ -223,6 +225,46 @@ export async function assignSectionLocationAction(formData: FormData) {
     postRedirect(parsed.data.postId, resultFromError(error));
   }
 
+  postRedirect(parsed.data.postId, 'section-location-saved');
+}
+
+export async function saveCustomSectionLocationAction(formData: FormData) {
+  const administrator = await requireAdmin();
+  const parsed = customLocationSchema.safeParse(
+    Object.fromEntries(
+      [
+        'postId',
+        'sectionId',
+        'name',
+        'region',
+        'countryCode',
+        'latitude',
+        'longitude',
+      ].map((key) => [key, formData.get(key)]),
+    ),
+  );
+  if (!parsed.success) {
+    const postId = contentIdSchema.safeParse(formData.get('postId'));
+    if (postId.success) postRedirect(postId.data, 'invalid-location');
+    redirect('/admin/posts?result=invalid-location');
+  }
+  try {
+    await assignSectionLocation({
+      actorId: administrator.id,
+      postId: parsed.data.postId,
+      sectionId: parsed.data.sectionId,
+      location: {
+        ...parsed.data,
+        source: 'manual',
+        providerId: `manual:${randomUUID()}`,
+        label: [parsed.data.name, parsed.data.region, parsed.data.countryCode]
+          .filter(Boolean)
+          .join(', '),
+      },
+    });
+  } catch (error) {
+    postRedirect(parsed.data.postId, resultFromError(error));
+  }
   postRedirect(parsed.data.postId, 'section-location-saved');
 }
 

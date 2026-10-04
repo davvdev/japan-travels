@@ -1,5 +1,10 @@
 # Local hardening and later launch
 
+> This document includes the historical local checks. The website is now hosted
+> on Vercel/Supabase with Gmail and verified weekly encrypted Drive backups.
+> See [hosted-backups.md](hosted-backups.md) and
+> [daily-operations.md](daily-operations.md) for current hosted operation.
+
 Phase 7 is implemented and verified locally. Hosted launch is a separate step:
 no production accounts, domain, or external monitoring have been provisioned.
 

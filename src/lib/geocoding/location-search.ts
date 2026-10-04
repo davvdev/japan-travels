@@ -2,7 +2,7 @@ import { japanCityCatalog } from './japan-city-catalog';
 
 export type LocationSearchResult = {
   providerId: string;
-  source: 'local_catalog' | 'mapbox';
+  source: 'local_catalog' | 'mapbox' | 'manual';
   name: string;
   region: string;
   countryCode: string;

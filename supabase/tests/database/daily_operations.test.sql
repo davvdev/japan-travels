@@ -1,0 +1,18 @@
+begin;
+select plan(12);
+select ok(not has_table_privilege('anon', 'public.operations_runs', 'SELECT'), 'anonymous cannot read operational history');
+select ok(not has_table_privilege('authenticated', 'public.operations_runs', 'SELECT'), 'friends cannot read operational history');
+select ok(not has_function_privilege('anon', 'public.claim_operations_run()', 'EXECUTE'), 'anonymous cannot trigger operational work');
+select ok(not has_function_privilege('authenticated', 'public.claim_operations_run()', 'EXECUTE'), 'friends cannot trigger operational work');
+select ok(not has_function_privilege('anon', 'public.operations_metrics()', 'EXECUTE'), 'anonymous cannot read private metrics');
+select ok(not has_function_privilege('authenticated', 'public.operations_metrics()', 'EXECUTE'), 'friends cannot read private metrics');
+select ok(has_function_privilege('service_role', 'public.operations_metrics()', 'EXECUTE'), 'server can read aggregate metrics');
+select is(public.claim_operations_run(), true, 'first daily claim succeeds');
+select is(public.claim_operations_run(), false, 'overlapping daily claim is rejected');
+update public.operations_runs set claimed_at = now() - interval '11 minutes' where run_day = (now() at time zone 'UTC')::date;
+select is(public.claim_operations_run(), true, 'abandoned work can recover after ten minutes');
+update public.operations_runs set finished_at = now(), state = 'ok' where run_day = (now() at time zone 'UTC')::date;
+select is(public.claim_operations_run(), false, 'completed work is never sent twice on the same day');
+select ok(public.operations_metrics() ?& array['databaseBytes','storageBytes','cleanupPending','failedEmails','dueEmails'], 'metrics contain only fixed aggregate fields');
+select * from finish();
+rollback;

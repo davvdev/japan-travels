@@ -7,6 +7,7 @@ import {
   clearSectionLocationAction,
 } from '@/app/admin/posts/actions';
 import type { LocationSearchResult } from '@/lib/geocoding/location-search';
+import { CustomLocationForm } from './custom-location-form';
 
 type SearchResponse = {
   results?: LocationSearchResult[];
@@ -31,6 +32,7 @@ export function SectionLocationPicker({
   const [message, setMessage] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchRevision, setSearchRevision] = useState(0);
+  const [customOpen, setCustomOpen] = useState(false);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,6 +169,21 @@ export function SectionLocationPicker({
             </form>
           ))}
         </div>
+      ) : null}
+      <button
+        className="text-button"
+        type="button"
+        aria-expanded={customOpen}
+        onClick={() => setCustomOpen((open) => !open)}
+      >
+        {customOpen ? 'Cancel custom place' : 'Add a custom place'}
+      </button>
+      {customOpen ? (
+        <CustomLocationForm
+          postId={postId}
+          sectionId={sectionId}
+          suggestedName={query.trim()}
+        />
       ) : null}
     </section>
   );

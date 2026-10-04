@@ -1,5 +1,13 @@
 # David Abroad: remaining launch work
 
+> Historical pre-deployment review below. The live Vercel/Supabase/Gmail setup
+> and verified weekly encrypted Drive backups supersede its provider selection
+> and backup items. Geoapify is not being used. Current custom-location and
+> daily retry/monitoring operation is documented in
+> [daily-operations.md](daily-operations.md); backup operation is in
+> [hosted-backups.md](hosted-backups.md). Do not treat every item below as still
+> unfinished or provision another paid provider based on this historical list.
+
 Reviewed locally on 2026-10-02. No hosted services have been provisioned by this
 review, and no provider migration is authorized or performed.
 

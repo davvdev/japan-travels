@@ -451,7 +451,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       .getByRole('combobox', { name: 'Language' })
       .selectOption('fr-CA');
     await expect(
-      page.getByRole('heading', { name: 'Les nouveaux récits par courriel.' }),
+      page.getByRole('heading', { name: 'Notifications par courriel.' }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
     await page.reload();

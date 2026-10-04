@@ -21,6 +21,20 @@ story editor searches the bundled Japanese city catalog. With it, the
 administrator-only server route adds worldwide city search; the token is never
 sent to the browser.
 
+`NEXT_PUBLIC_CARTO_BASEMAP_KEY` is a browser-visible basemap key, not a database
+or storage secret. Restrict it in CARTO to the website origin. Configure it in
+Vercel Production and redeploy so Next bundles it into the browser. Every CARTO
+style, tile, glyph and sprite request receives this key; other domains never do.
+Without a key or during provider failure, the map uses bundled country outlines.
+Manual custom places are entered and pinned in the story editor without Geoapify.
+
+`OPERATIONS_TOKEN` is a separate, server-only random token of at least 32
+characters. Mark it Sensitive in Vercel Production. The daily private GitHub
+workflow uses the matching `DAVID_ABROAD_OPERATIONS_TOKEN` secret; it receives
+no database, storage, SMTP or Drive credentials. Only enable its repository
+variable after migration/deployment/configuration checks. See
+[daily-operations.md](daily-operations.md).
+
 Publication email uses Mailpit automatically when the application URL is local.
 To host before configuring email, set `EMAIL_TRANSPORT=disabled`. The worker
 does not claim deliveries or consume retry attempts, and the admin queue button

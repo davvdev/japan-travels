@@ -39,8 +39,14 @@ First publication and poll creation schedule a 50-recipient queue run after
 the publishing response. Three deliveries run concurrently, each with a single
 recipient and no CC/BCC. The administrator can
 retry due records and inspect provider/error history at `/admin/notifications`.
-There is no scheduled retry service: after a temporary failure, process due
-deliveries from that page. New publishing also runs due retries.
+A protected daily GitHub job calls `/api/operations/run` to retry up to 50 due
+deliveries and check aggregate database/storage health. It runs after activation
+with `OPERATIONS_TOKEN` in Vercel, the matching repository secret, and the
+repository variable `DAVID_ABROAD_OPERATIONS_ENABLED=true`. The endpoint accepts
+only an exact server-only bearer token at the canonical production origin;
+previews and anonymous callers are rejected. See [daily-operations.md](daily-operations.md).
+The manual admin button remains available. New publishing also runs due retries.
+SMTP exchanges have a 15-second overall timeout; attempts remain capped at five.
 
 ## Hosted configuration
 

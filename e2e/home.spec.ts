@@ -8,8 +8,11 @@ test('requires an invitation before showing the journal', async ({ page }) => {
     page.getByRole('heading', { name: 'Welcome back.' }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('There is no public registration.')).toHaveCount(
+    0,
+  );
   await expect(
-    page.getByText('There is no public registration.'),
+    page.getByRole('textbox', { name: 'Email address', exact: true }),
   ).toBeVisible();
 });
 

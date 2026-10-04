@@ -212,7 +212,7 @@ reconfiguring project URLs/API keys, invite-only Auth, SMTP, external provider
 settings and any platform version differences. Never run a reset/restore
 against the existing production project as a test.
 
-Daily protected email retries are a separate remaining implementation; the
+Daily protected email retries are implemented separately; the
 existing first-publication/poll delivery and admin fallback remain unchanged.
 Maintenance/backups may help with database activity, but Supabase Free does not
 guarantee protection against inactivity pausing.

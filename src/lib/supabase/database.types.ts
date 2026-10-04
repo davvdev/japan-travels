@@ -34,6 +34,29 @@ export type Database = {
   };
   public: {
     Tables: {
+      operations_runs: {
+        Row: {
+          run_day: string;
+          claimed_at: string;
+          finished_at: string | null;
+          state: string;
+          summary: Json;
+        };
+        Insert: {
+          run_day: string;
+          claimed_at?: string;
+          finished_at?: string | null;
+          state?: string;
+          summary?: Json;
+        };
+        Update: {
+          claimed_at?: string;
+          finished_at?: string | null;
+          state?: string;
+          summary?: Json;
+        };
+        Relationships: [];
+      };
       request_limits: {
         Row: { key_hash: string; request_count: number; expires_at: string };
         Insert: { key_hash: string; request_count: number; expires_at: string };
@@ -831,6 +854,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      claim_operations_run: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
+      operations_metrics: { Args: Record<PropertyKey, never>; Returns: Json };
       add_youtube_media: {
         Args: {
           p_actor_id: string;

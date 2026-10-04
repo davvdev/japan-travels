@@ -4,7 +4,7 @@ import type { BrowserContext } from '@playwright/test';
 // availability must not decide whether permission and voting tests pass.
 export async function installLocalMapStyle(context: BrowserContext) {
   await context.route(
-    'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json*',
     (route) =>
       route.fulfill({
         json: {

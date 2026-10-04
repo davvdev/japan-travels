@@ -33,6 +33,11 @@ export async function updateSupabaseSession(request: NextRequest) {
   if (isPublicInformationRoute(request.nextUrl.pathname)) {
     return withSecurityHeaders(response, policy);
   }
+  // An exact machine-only endpoint authenticates its own constant-time bearer
+  // token before touching the database. Do not broaden this to /api/operations/*.
+  if (request.nextUrl.pathname === '/api/operations/run') {
+    return withSecurityHeaders(response, policy);
+  }
   const supabase = createServerClient<Database>(
     config.url,
     config.publishableKey,

@@ -51,7 +51,7 @@ export const locationSelectionSchema = z.object({
   postId: contentIdSchema,
   sectionId: contentIdSchema,
   providerId: z.string().trim().min(1).max(250),
-  source: z.enum(['local_catalog', 'mapbox']),
+  source: z.enum(['local_catalog', 'mapbox', 'manual']),
   name: z.string().trim().min(1).max(100),
   region: z.string().trim().max(100),
   countryCode: z
@@ -61,6 +61,27 @@ export const locationSelectionSchema = z.object({
     .regex(/^[A-Z]{2}$/),
   latitude: z.coerce.number().min(-90).max(90),
   longitude: z.coerce.number().min(-180).max(180),
+});
+
+const coordinate = (minimum: number, maximum: number) =>
+  z.preprocess(
+    (value) =>
+      typeof value === 'string' ? (value.trim() ? Number(value) : NaN) : value,
+    z.number().finite().min(minimum).max(maximum),
+  );
+
+export const customLocationSchema = z.object({
+  postId: contentIdSchema,
+  sectionId: contentIdSchema,
+  name: z.string().trim().min(1).max(100),
+  region: z.string().trim().max(100),
+  countryCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2}$/),
+  latitude: coordinate(-90, 90),
+  longitude: coordinate(-180, 180),
 });
 
 export const mediaDetailsSchema = z.object({
