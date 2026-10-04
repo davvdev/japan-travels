@@ -1,12 +1,15 @@
-# Local hardening and later launch
+# Operations and local development
 
 > This document includes the historical local checks. The website is now hosted
 > on Vercel/Supabase with Gmail and verified weekly encrypted Drive backups.
 > See [hosted-backups.md](hosted-backups.md) and
 > [daily-operations.md](daily-operations.md) for current hosted operation.
 
-Phase 7 is implemented and verified locally. Hosted launch is a separate step:
-no production accounts, domain, or external monitoring have been provisioned.
+The live site uses Vercel, Supabase, Gmail SMTP, and keyed CARTO basemaps.
+Daily GitHub Actions perform email retries and private health/usage checks;
+weekly encrypted database/media backups go to the owner's Google Drive.
+Manual email retry remains available in Administration. No Geoapify is used.
+The local stack below is only for synthetic development and automated tests.
 
 ## Private access and abuse limits
 
@@ -79,6 +82,10 @@ it is not configured to start automatically after a computer reboot.
 
 ## Backup and export
 
+The following commands are **local-only**, not the production backup schedule.
+See [hosted-backups.md](hosted-backups.md) for weekly encrypted production
+backups, retention, recovery-key handling, and the verified restore rehearsal.
+
 Pause editing/uploads and wait for processing/email jobs before a backup so
 the database snapshot, readable JSON export, and storage objects agree.
 
@@ -106,7 +113,7 @@ separate encrypted password manager. Processed full-resolution originals are
 not retained by this app: keep your own camera-photo backup too.
 
 The restore check validates checksums, restores the database into a newly
-generated `davidoko_restore_*` database, compares 53 current table counts and
+generated `davidoko_restore_*` database, compares manifest table counts and
 checks restored RLS/grants and private bucket settings, then uploads each media
 object into a newly generated private test bucket and
 downloads it to verify bytes. It removes only its own temporary database and
@@ -122,10 +129,10 @@ Provider-managed auth/storage permissions may need their supported recovery
 workflow; never point a local restore command at production. Production data
 must not be copied to ordinary local/preview environments.
 
-This workstation's rehearsal passed for 53 tables and 4 media objects. Backups
-are on-demand, not yet scheduled. Before hosting, arrange daily off-device
-encrypted backups, retention, and alerts on failed backups, and rehearse
-recovery in a dedicated protected recovery environment.
+An earlier synthetic workstation rehearsal passed for 53 tables and 4 media
+objects. Local backups are on-demand; production backups run independently
+each week. Daily operations report delivery, quota, and cleanup problems;
+GitHub's failed-workflow notifications also cover failures of either job.
 
 ## Quality checks
 
@@ -149,28 +156,19 @@ Android two-finger rotation/tilt.
 Automated audits do not replace keyboard/screen-reader and physical Android
 tests, especially HEIC uploads, EXIF-on/off images, and pinch gestures.
 
-## Hosted launch checklist (not performed locally)
+## Hosted operation
 
-- Choose hosting, production domain, and separate production/preview Supabase
-  projects. Use Node 24, HTTPS, encrypted environment settings, and separate keys.
-- Set a real sole-administrator email. Disable public signup; configure the
-  invitation/sign-in redirect allowlist to exact HTTPS app origins.
-- Configure authentication SMTP with a verified sender, plus Resend publication
-  delivery with verified `EMAIL_FROM`, SPF/DKIM/DMARC, and a distinct random
-  `UNSUBSCRIBE_SIGNING_SECRET` (at least 32 characters).
-- Apply migrations without resetting data; verify all buckets private and all
-  tables' RLS. Do not reuse local auth users or keys.
-- Schedule publication-queue retries and encrypted daily database/media backups.
-  Verify delivery failures and unsubscribe behavior with real test recipients.
-- Connect privacy-safe log/error monitoring and uptime alerts; redact auth URLs,
-  emails, tokens, and storage paths in hosting/access logs. Restrict retention
-  and operator access. Add provider edge abuse protection and TLS/HSTS policy.
-- Rehearse recovery against production-compatible managed permissions. Establish
-  recovery objectives, retention, encryption, and an off-device backup location.
-- Run `npm run launch:check -- --env .env.production.local` (or with provider
-  environment variables). This validates configuration only; it does not prove
-  DNS, sender verification, SMTP, monitoring, or private access.
-- Repeat clean-browser privacy, revoked-session, role, mobile upload, map,
-  polling, publication-email, and accessibility tests on the HTTPS deployment
-  using dedicated synthetic accounts. Do not run local stateful tests against
-  real production data. Invite friends only after this checklist passes.
+- Keep production secrets in Vercel/Supabase/GitHub's protected configuration,
+  never source files. The public CARTO key is configuration, not a database key.
+- Preserve disabled public signup, private photo buckets, RLS, exact trusted
+  authentication redirects, and server-side role/access checks.
+- Apply future production migrations without resets. Never run local stateful
+  tests or local restore commands against production or copy real accounts into
+  ordinary development/preview environments.
+- Keep daily retries/health checks and weekly encrypted backups enabled. Keep
+  the offline recovery key separate from hosted credentials and backup archives.
+- Watch private failure alerts and provider pause/usage warnings. Database and
+  storage snapshots are not bandwidth, billing, or unlimited-availability meters.
+- Verify real invitation/email delivery and the owner's Android photos with
+  consenting recipients. Automated local checks do not prove inbox delivery or
+  every real camera format. See [hosted readiness](launch-readiness.md).

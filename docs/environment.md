@@ -17,7 +17,8 @@ Production databases, storage objects, authentication users, and secrets must ne
 Variables prefixed with `NEXT_PUBLIC_` are included in browser bundles and must never contain secrets. All administrative Supabase operations, secret Mapbox operations, email delivery, and unsubscribe signing happen on the server.
 
 `MAPBOX_SECRET_TOKEN` is optional during local development. Without it, the
-story editor searches the bundled Japanese city catalog. With it, the
+story editor searches the bundled Japanese city catalog and saved custom
+places; unmatched places can be named and pinned manually. With it, the
 administrator-only server route adds worldwide city search; the token is never
 sent to the browser.
 

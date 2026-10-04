@@ -2399,8 +2399,7 @@ button:disabled {
 
 .account-nav > a,
 .account-nav .text-button,
-.privacy-label,
-.places-menu > summary {
+.privacy-label {
   font-family: var(--display);
   font-size: 0.68rem;
   font-weight: 700;
@@ -2408,64 +2407,6 @@ button:disabled {
   text-transform: uppercase;
 }
 
-.places-menu {
-  position: relative;
-}
-
-.places-menu > summary {
-  color: var(--ink-soft);
-  cursor: pointer;
-  list-style: none;
-}
-
-.places-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.places-menu > summary::after {
-  margin-left: 7px;
-  content: '+';
-}
-
-.places-menu[open] > summary,
-.places-menu > summary:hover {
-  color: var(--ink);
-}
-
-.places-menu[open] > summary::after {
-  content: '−';
-}
-
-.places-menu__panel {
-  position: absolute;
-  top: calc(100% + 20px);
-  right: 0;
-  z-index: 30;
-  width: min(360px, calc(100vw - 36px));
-  padding: 18px;
-  border: 1px solid var(--ink);
-  background: var(--surface);
-  box-shadow: 10px 10px 0 rgba(43, 44, 39, 0.12);
-}
-
-.places-menu__heading {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  font-family: var(--display);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.places-menu__heading a {
-  color: var(--ink-soft);
-}
-
-.places-menu__panel input,
 .place-directory input {
   width: 100%;
   min-height: 46px;
@@ -2474,55 +2415,6 @@ button:disabled {
   border-radius: 0;
   color: var(--ink);
   background: rgba(231, 226, 207, 0.82);
-}
-
-.places-menu__panel ul {
-  display: grid;
-  max-height: min(380px, 55vh);
-  margin: 14px 0 0;
-  padding: 0;
-  overflow-y: auto;
-  border-top: 1px solid var(--line);
-  list-style: none;
-}
-
-.places-menu__panel li {
-  border-bottom: 1px solid var(--line);
-}
-
-.places-menu__panel li a {
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 13px 4px;
-  text-decoration: none;
-}
-
-.places-menu__panel li a:hover {
-  padding-right: 8px;
-  padding-left: 8px;
-  background: rgba(170, 163, 142, 0.22);
-}
-
-.places-menu__panel li span {
-  font-family: var(--display);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.places-menu__panel li small {
-  color: var(--ink-soft);
-  font-size: 0.62rem;
-  text-align: right;
-}
-
-.places-menu__empty {
-  margin: 16px 0 2px;
-  color: var(--ink-soft);
-  font-size: 0.75rem;
 }
 
 .privacy-label span {
@@ -3608,8 +3500,7 @@ a.admin-card:hover,
   }
 
   .account-nav > a,
-  .account-nav .text-button,
-  .places-menu > summary {
+  .account-nav .text-button {
     font-size: 0.62rem;
   }
 
@@ -3687,14 +3578,6 @@ a.admin-card:hover,
 
   .auth-card {
     border-radius: 0;
-  }
-
-  .places-menu__panel {
-    position: fixed;
-    top: 126px;
-    right: 18px;
-    left: 18px;
-    width: auto;
   }
 
   .archive-page,

@@ -301,8 +301,7 @@
   padding: 12px;
 }
 .text-button,
-.account-nav > a,
-.places-menu > summary {
+.account-nav > a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -778,8 +777,7 @@
     padding-top: 0;
   }
   .account-nav > a,
-  .account-nav .text-button,
-  .places-menu > summary {
+  .account-nav .text-button {
     font-size: 0.58rem;
     letter-spacing: 0.04em;
   }

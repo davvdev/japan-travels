@@ -42,6 +42,10 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       await page.goto('/');
       await page.locator('.language-picker').selectOption(locale);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      // Verify the saved preference and measure a settled page rather than
+      // both Suspense trees during the server-action/router refresh transition.
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('.travel-map__canvas')).toHaveAttribute(
         'data-center',
         '139.7671,35.6812',

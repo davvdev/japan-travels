@@ -265,22 +265,19 @@ h3 {
 .brand small,
 .account-nav > a,
 .account-nav .text-button,
-.privacy-label,
-.places-menu > summary {
+.privacy-label {
   color: rgba(243, 235, 221, 0.76);
 }
 
 .account-nav > a,
-.account-nav .text-button,
-.places-menu > summary {
+.account-nav .text-button {
   position: relative;
   font-family: var(--sans);
   font-weight: 900;
   letter-spacing: 0.11em;
 }
 
-.account-nav > a::after,
-.places-menu > summary::before {
+.account-nav > a::after {
   position: absolute;
   right: 0;
   bottom: -8px;
@@ -294,54 +291,17 @@ h3 {
 }
 
 .account-nav > a:hover,
-.account-nav .text-button:hover,
-.places-menu > summary:hover,
-.places-menu[open] > summary {
+.account-nav .text-button:hover {
   color: var(--paper);
 }
 
-.account-nav > a:hover::after,
-.places-menu > summary:hover::before,
-.places-menu[open] > summary::before {
+.account-nav > a:hover::after {
   transform: scaleX(1) skewX(-20deg);
 }
 
 .privacy-label span {
   background: var(--vermilion);
   transform: rotate(45deg);
-}
-
-.places-menu__panel {
-  border: 3px solid var(--ink);
-  color: var(--ink);
-  background: var(--paper);
-  box-shadow: 10px 10px 0 var(--vermilion);
-}
-
-.places-menu__panel::before {
-  position: absolute;
-  top: -12px;
-  right: 28px;
-  width: 36px;
-  height: 20px;
-  background: var(--paper);
-  content: '';
-  clip-path: polygon(0 100%, 50% 0, 100% 100%);
-}
-
-.places-menu__heading {
-  padding-bottom: 11px;
-  border-bottom: 5px solid var(--ink);
-}
-
-.places-menu__heading a,
-.places-menu > summary {
-  color: inherit;
-}
-
-.places-menu__panel li a:hover {
-  color: var(--paper);
-  background: var(--vermilion);
 }
 
 .site-footer {
@@ -755,7 +715,6 @@ h3 {
 }
 
 .place-directory > input,
-.places-menu__panel input,
 .auth-form input,
 .invite-form input,
 .editor-form input,
@@ -771,7 +730,6 @@ h3 {
 }
 
 .place-directory > input:focus,
-.places-menu__panel input:focus,
 .auth-form input:focus,
 .invite-form input:focus,
 .editor-form input:focus,
@@ -2070,8 +2028,7 @@ a.admin-card:hover p {
   .admin-card,
   .archive-record,
   .story-list-item,
-  .account-nav > a::after,
-  .places-menu > summary::before {
+  .account-nav > a::after {
     transition: none;
   }
 }

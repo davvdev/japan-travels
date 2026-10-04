@@ -10,14 +10,19 @@ manages invitations, published content, and poll lifecycles.
 
 ## Status
 
-Phase 7's local hardening is complete; hosted launch remains a later step.
+The site is hosted at [david-abroad.vercel.app](https://david-abroad.vercel.app).
+Vercel runs the app; Supabase provides authentication, Postgres, and private
+photo storage. Gmail SMTP sends invitations, sign-in links, and opt-in story/poll
+notifications. No Geoapify account or paid service is required for this setup.
+
 Invited visitors can pan and zoom a detailed MapLibre map with a CARTO Positron
 vector basemap, navigate published city markers,
 search visited destinations directly on the map, browse full photo/video stories, manage
 publication email consent, and cast or change one choice in an open destination
-poll directly above the home-page map. Closed/expired polls disappear from that
-area. The home page contains only the active poll(s), map, header, and footer;
-the newest story's destination pins are marked NEW. There is never a story panel
+poll directly above the home-page map. Closed polls remain visible with totals
+for invited visitors until archived. The home page contains only the current
+unarchived poll, if one exists, map, header, and footer;
+the newest story's destination pins have a localized NEW indicator. There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
@@ -25,7 +30,7 @@ and current database state.
 The current interface uses dark charcoal, warm white, and vermilion accents,
 with a text-only Persona-inspired David Abroad wordmark and restrained typography.
 Visitor navigation, map controls, Journal, Places, Settings, and dates support
-English, Canadian French (Montreal), and Japanese via a persistent language
+English, French, and Japanese via a persistent language
 selector. Author-written stories, captions, place names, and poll options are
 not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
@@ -61,30 +66,55 @@ Settings. Login supports both passwords and one-time email links. There is no
 public signup, and revoked accounts remain blocked with either sign-in method.
 Forgotten passwords can be replaced after signing in with a fresh email link.
 
-The app and private data remain local. Detailed basemap tiles, labels, and
-fonts require internet access and are fetched directly from CARTO; no journal
-content or photo GPS is sent. If the style request fails, a locally bundled
+Production content stays in private Supabase storage/database tables behind
+invitation-based access. Detailed basemap tiles, labels, and fonts require
+internet access and are fetched directly from CARTO using an origin-restricted,
+browser-visible key; no journal content or photo GPS is sent. If the key is
+absent or the style request fails, a locally bundled
 Natural Earth country outline is used. OpenStreetMap/CARTO attribution remains
 visible. `predev` and `prebuild` prepare the same-origin MapLibre worker files.
 
-See [the implementation plan](docs/implementation-plan.md) for the agreed scope, architecture, phases, and acceptance criteria.
-The Phase 2 formats, limits, privacy behavior, and retry semantics are recorded
+City search includes the bundled Japan catalog and saved custom places. For
+other locations, add a custom city/name, region, country code, and map pin
+directly in the story editor. No worldwide geocoding service is configured.
+
+Daily GitHub Actions retry due publication emails and check database/storage
+usage and delivery/cleanup problems. The manual Publication Email control stays
+available. Healthy runs send no owner alert; workflow failures notify the owner.
+Independent weekly backups encrypt the database and private media before
+uploading to the owner's private Google Drive backup folder. Free tiers remain
+subject to quotas and availability; daily activity does not guarantee Supabase
+will never pause the project.
+
+Five clearly labeled, fictional DEMO stories are temporarily published for
+map/journal testing in Tokyo, Kyoto, Osaka, Nara, and Hiroshima. Their synthetic
+images contain no GPS and no publication emails were sent. Archive/delete them
+through Administration when testing is finished. Exact fixture and image
+ownership is recorded locally in `.local-tools/demo-stories/manifest.json` so
+later cleanup can avoid real stories, photos, and reused destinations.
+
+See [the original implementation plan](docs/implementation-plan.md) for historical scope, phases, and acceptance criteria.
+Formats, limits, privacy behavior, and retry semantics are recorded
 in [the photo intake notes](docs/media-ingest.md).
-The Phase 3 authoring workflow and publication invariants are recorded in
+The authoring workflow and publication invariants are recorded in
 [the publishing notes](docs/publishing.md).
 Publication-email behavior is recorded in
-[the email notification notes](docs/email-notifications.md), and the Phase 6
+[the email notification notes](docs/email-notifications.md), and the
 poll lifecycle is recorded in [the destination poll notes](docs/polls.md).
 Rate limits, privacy-safe diagnostics, local backup/export and restore tools,
-and the future hosted-launch checklist are in [the operations guide](docs/operations.md).
-The remaining provider decisions and launch requirements are recorded in
-[the launch readiness checklist](docs/launch-readiness.md).
+and hosted operations are in [the operations guide](docs/operations.md).
+Current deployment status and remaining hands-on acceptance checks are recorded
+in [hosted readiness](docs/launch-readiness.md). Scheduled jobs and recovery are
+documented in [daily operations](docs/daily-operations.md) and
+[hosted backups](docs/hosted-backups.md).
 
 ## Repository privacy
 
 Keep this repository private. Commit only source code, migrations, documentation,
 and synthetic test fixtures. Environment files (except `.env.example`), local
 backups, tooling, generated map workers, and personal design notes are ignored.
+Original design notes are archived locally in `.local-tools/design-notes/`;
+they are not committed or deployed.
 Private photos belong in private storage, never Git or the public asset folder.
 Configure hosted secrets through the hosting provider, not repository files.
 

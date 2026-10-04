@@ -1,4 +1,13 @@
-# Japan Travels implementation plan
+# Original Japan Travels implementation plan
+
+> Historical phased plan, preserved as a record of the original decisions.
+> The product is now David Abroad and is hosted on Vercel/Supabase. Later
+> changes replaced unpublishing with archiving, added optional passwords and
+> poll notifications, moved photo intake into story editing, and use Gmail SMTP,
+> saved/custom places, keyed CARTO maps, daily operational jobs, and weekly
+> encrypted Drive backups. Refer to [hosted readiness](launch-readiness.md),
+> [daily operations](daily-operations.md), and [hosted backups](hosted-backups.md)
+> for current status; do not treat this original roadmap as unfinished work.
 
 ## 1. Product definition
 
