@@ -11,6 +11,13 @@ schedule and manual-run option. The private recovery identity is never sent to
 GitHub or Vercel. Activation requires a successful hosted workflow run and the
 isolated recovery checks below, not merely an OAuth connection.
 
+As of 2026-10-03, local export/recovery checks passed for 52 source tables and
+a temporary synthetic photo, including private local storage upload/read-back.
+The synthetic production test photo was removed; no user photo was deleted.
+The hosted workflow is deployed but manually disabled pending explicit owner
+approval to export private website records and photos to the connected Drive
+folder. Its first hosted run and recovery check remain outstanding.
+
 ## OAuth publishing prerequisite
 
 Google requires public application information and privacy disclosures before

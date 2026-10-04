@@ -16,7 +16,7 @@ describe('public backup disclosures', () => {
     expect(
       screen.getByRole('link', { name: 'backup privacy policy' }),
     ).toHaveAttribute('href', '/privacy');
-    expect(screen.getByText(/backups are scheduled daily/)).toBeVisible();
+    expect(screen.getByText(/currently paused/)).toBeVisible();
     expect(screen.getByText('drive.file')).toBeVisible();
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelector('img')).toBeNull();
