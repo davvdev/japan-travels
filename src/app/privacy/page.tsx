@@ -19,8 +19,8 @@ export default function BackupPrivacyPage() {
       <p>
         This policy covers David Abroad Backups, an owner-only utility operated
         by David Hamaoui for the private David Abroad travel journal. The Google
-        Drive connection supports daily encrypted backups. Hosted automation is
-        currently paused pending owner approval. This page describes the
+        Drive connection supports weekly encrypted backups. Hosted automation is
+        currently paused until it is activated. This page describes the
         permitted use of that connection. A schedule does not guarantee a
         successful backup when providers are unavailable or free-tier quotas are
         reached.
@@ -82,13 +82,13 @@ export default function BackupPrivacyPage() {
         <p>
           The owner controls backup retention. The automatic job normally
           retains about 30 days of completed recovery points, and always keeps
-          at least the seven newest completed recovery points. Deleting
-          something from the live website does not immediately remove it from
-          existing recovery copies. Encrypted photo copies are reused across
-          recovery points. Unreferenced copies are eligible for cleanup only
-          after 45 days and after retained recovery points no longer need them.
-          Retired app-owned files are moved to Drive trash, not permanently
-          deleted by the backup job.
+          at least the seven newest completed recovery points (roughly seven
+          weeks with successful weekly runs). Deleting something from the live
+          website does not immediately remove it from existing recovery copies.
+          Encrypted photo copies are reused across recovery points. Unreferenced
+          copies are eligible for cleanup only after 45 days and after retained
+          recovery points no longer need them. Retired app-owned files are moved
+          to Drive trash, not permanently deleted by the backup job.
         </p>
         <p>
           The owner can delete backup files from the designated Drive folder.

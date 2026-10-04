@@ -8,7 +8,7 @@ import BackupInformationPage from './page';
 afterEach(cleanup);
 
 describe('public backup disclosures', () => {
-  it('identifies the owner utility, links the policy and discloses daily backups', () => {
+  it('identifies the owner utility, links the policy and discloses weekly backups', () => {
     const { container } = render(<BackupInformationPage />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'David Abroad Backups' }),
@@ -17,6 +17,7 @@ describe('public backup disclosures', () => {
       screen.getByRole('link', { name: 'backup privacy policy' }),
     ).toHaveAttribute('href', '/privacy');
     expect(screen.getByText(/currently paused/)).toBeVisible();
+    expect(screen.getByText(/weekly schedule/)).toBeVisible();
     expect(screen.getByText('drive.file')).toBeVisible();
     expect(container.querySelector('form')).toBeNull();
     expect(container.querySelector('img')).toBeNull();

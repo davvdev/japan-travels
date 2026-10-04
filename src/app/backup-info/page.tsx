@@ -19,10 +19,10 @@ export default function BackupInformationPage() {
         Google sign-in option for journal visitors.
       </p>
       <p className="public-information__notice">
-        Encrypted Google Drive backups have a daily schedule, currently paused
-        pending owner approval of hosted automation. The owner checks backup
-        results and keeps the private recovery key separately. Provider outages,
-        paused projects or free-tier limits can interrupt backups.
+        Encrypted Google Drive backups have a weekly schedule, currently paused
+        until hosted automation is activated. The owner checks backup results
+        and keeps the private recovery key separately. Provider outages, paused
+        projects or free-tier limits can interrupt backups.
       </p>
       <section>
         <h2>What the connection is for</h2>

@@ -6,7 +6,7 @@ reports OAuth is in production. Desktop-app owner authorization has completed;
 offline token refresh and the app-marked, owner-only Drive folder have been
 verified. The owner confirmed a separate protected recovery-key copy. The
 hosted database password and private storage authorization have been verified.
-Encrypted hosted exports are implemented, with a private GitHub Actions daily
+Encrypted hosted exports are implemented, with a private GitHub Actions weekly
 schedule and manual-run option. The private recovery identity is never sent to
 GitHub or Vercel. Activation requires a successful hosted workflow run and the
 isolated recovery checks below, not merely an OAuth connection.
@@ -14,9 +14,11 @@ isolated recovery checks below, not merely an OAuth connection.
 As of 2026-10-03, local export/recovery checks passed for 52 source tables and
 a temporary synthetic photo, including private local storage upload/read-back.
 The synthetic production test photo was removed; no user photo was deleted.
-The hosted workflow is deployed but manually disabled pending explicit owner
-approval to export private website records and photos to the connected Drive
-folder. Its first hosted run and recovery check remain outstanding.
+The owner approved encrypted backups of private website records and photos to
+the connected Drive folder and selected a weekly schedule. The execution guard
+still blocked activation; the hosted workflow remains manually disabled. Its
+first hosted run and recovery check remain outstanding. Folder ownership and
+owner-only permissions were rechecked successfully after approval.
 
 ## OAuth publishing prerequisite
 
@@ -116,7 +118,8 @@ PostgreSQL 17 client and checksum-pinned age 1.3.2. No npm dependencies,
 plaintext artifacts, SMTP credentials or photo caches are needed. Production
 credentials are supplied only to the export step, not third-party actions.
 
-The job runs at `07:23 UTC` daily (02:23 Montreal in winter, 03:23 in summer).
+The job is configured for Sundays at `07:23 UTC` (02:23 Montreal in winter,
+03:23 in summer), once the workflow is enabled.
 GitHub may delay or skip scheduled jobs; the Actions page also supports **Run
 workflow**. Concurrency prevents overlapping hosted runs; timeout is ten
 minutes. Avoid running a local export concurrently with the hosted job.
@@ -153,7 +156,10 @@ and app markers are checked before each run.
 ## Retention and free-tier guardrails
 
 - Keep completed recovery points from approximately the last 30 days, always
-  retaining at least the newest seven even after long outages.
+  retaining at least the newest seven even after long outages. Weekly successful
+  runs therefore keep roughly seven weeks of recovery history. A failure can
+  lose changes since the last successful backup; use a manual run after a large
+  upload when hosted automation is active.
 - Retire unreferenced encrypted photo versions only after 45 days and before
   the oldest retained recovery point. Old orphaned database bundles are also
   eligible after 45 days. Only resolved, app-marked files in the designated

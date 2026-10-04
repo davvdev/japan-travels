@@ -3,8 +3,8 @@ name: Encrypted website backups
 on:
   workflow_dispatch:
   schedule:
-    # 02:23 Montreal in winter, 03:23 in summer. GitHub may delay schedules.
-    - cron: '23 7 * * *'
+    # Sunday 02:23 Montreal in winter, 03:23 in summer. GitHub may delay runs.
+    - cron: '23 7 * * 0'
 
 permissions:
   contents: read
