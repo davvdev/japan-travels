@@ -5,6 +5,27 @@ repository and Vercel app. No Geoapify, additional monitoring provider, paid
 plan or credit card is needed. This is best-effort operation within provider
 quotas, not a guarantee of zero downtime or successful email delivery.
 
+## Verified hosted status
+
+Activated on 2026-10-03 (Montreal time). The production migration was applied
+without resetting data, both Vercel configuration values are deployed, and
+`DAVID_ABROAD_OPERATIONS_ENABLED=true` enables the daily schedule.
+The first [GitHub-hosted run](https://github.com/davvdev/japan-travels/actions/runs/37166913854)
+completed successfully. An earlier direct authorized run returned healthy;
+the workflow safely reused its completed daily lease rather than repeating work.
+Anonymous POST requests returned 401 with no-store headers. A signed-in,
+read-only production browser check loaded the CARTO style and vector tiles,
+with the configured key on every CARTO request and no failed CARTO responses.
+The owner confirmed Actions notifications are set to failed workflows only.
+
+Verification also passed the production build, lint/type/format checks,
+159 unit tests, 21 backup-tool tests, 171 local database assertions and
+23 desktop/Android browser tests (five complementary-device skips).
+Local browser coverage includes photo metadata enabled/disabled, invitations,
+revocation, subscriptions, polls, mobile layouts and custom location pinning,
+reuse and saved-place search. These automated checks do not replace testing
+with the owner's actual Android photos and consenting invited recipients.
+
 ## Work and privacy boundaries
 
 - Retry at most 50 due story/poll deliveries. The existing worker rechecks
