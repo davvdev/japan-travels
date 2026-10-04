@@ -9,7 +9,7 @@ test('backup disclosures are public while journal and admin remain protected', a
   await expect(
     page.getByRole('heading', { level: 1, name: 'David Abroad Backups' }),
   ).toBeVisible();
-  await expect(page.getByText(/currently paused/)).toBeVisible();
+  await expect(page.getByText(/backups are scheduled weekly/)).toBeVisible();
   await page.getByRole('link', { name: 'backup privacy policy' }).click();
   await expect(page).toHaveURL('/privacy');
   await expect(

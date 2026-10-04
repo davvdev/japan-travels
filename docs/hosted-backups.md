@@ -15,10 +15,18 @@ As of 2026-10-03, local export/recovery checks passed for 52 source tables and
 a temporary synthetic photo, including private local storage upload/read-back.
 The synthetic production test photo was removed; no user photo was deleted.
 The owner approved encrypted backups of private website records and photos to
-the connected Drive folder and selected a weekly schedule. The execution guard
-still blocked activation; the hosted workflow remains manually disabled. Its
-first hosted run and recovery check remain outstanding. Folder ownership and
-owner-only permissions were rechecked successfully after approval.
+the connected Drive folder and selected a weekly schedule. After the execution
+guard blocked agent activation, the owner enabled the workflow and initiated
+its first hosted run. The weekly workflow is now active.
+
+[Hosted run 37164367410](https://github.com/davvdev/japan-travels/actions/runs/37164367410)
+succeeded for commit `0d205c602d6e24f1580b336dcd479ea649ea4660`. Recovery of that
+exact encrypted manifest passed for all 52 source table counts, authentication
+records, migration history and privacy permissions. Its live photo buckets had
+zero objects. The separate synthetic photo recovery check above exercises the
+photo path; it does not claim a real user-photo recovery from this hosted run.
+Folder ownership and owner-only permissions were rechecked successfully.
+Temporary local recovery data was removed; production data was not replaced.
 
 ## OAuth publishing prerequisite
 

@@ -19,11 +19,10 @@ export default function BackupPrivacyPage() {
       <p>
         This policy covers David Abroad Backups, an owner-only utility operated
         by David Hamaoui for the private David Abroad travel journal. The Google
-        Drive connection supports weekly encrypted backups. Hosted automation is
-        currently paused until it is activated. This page describes the
-        permitted use of that connection. A schedule does not guarantee a
-        successful backup when providers are unavailable or free-tier quotas are
-        reached.
+        Drive connection is used for scheduled weekly encrypted backups. This
+        page describes the permitted use of that connection. A schedule does not
+        guarantee a successful backup when providers are unavailable or
+        free-tier quotas are reached.
       </p>
       <section>
         <h2>Google data and permissions</h2>
