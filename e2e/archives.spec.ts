@@ -39,6 +39,9 @@ test('admin can delete drafts and archives, while current polls stay visible aft
     await page.goto(
       `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
     );
+    await page
+      .getByRole('button', { name: 'Continue to David Abroad' })
+      .click();
     await expect(page).toHaveURL('/');
     await page.goto('/admin/posts/new');
     await page.getByLabel('Story title').fill(draftTitle);
@@ -337,6 +340,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       0,
     );
     await card.getByRole('button', { name: 'Close voting' }).click();
+    await expect(page.getByText('Voting is now closed.')).toBeVisible();
     await page.goto('/');
     await expect(homePoll).toBeVisible();
     await expect(homePoll.getByRole('radio').first()).toBeDisabled();
@@ -365,6 +369,9 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       await observerPage.goto(
         `/auth/confirm?type=magiclink&token_hash=${observerLink.data.properties!.hashed_token}`,
       );
+      await observerPage
+        .getByRole('button', { name: 'Continue to David Abroad' })
+        .click();
       await expect(observerPage).toHaveURL('/');
       const closed = observerPage
         .locator('.home-poll')

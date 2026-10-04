@@ -230,8 +230,9 @@ secure_password_change = false
 max_frequency = "1s"
 # Number of characters used in the email OTP.
 otp_length = 6
-# Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# One day for unused invitation/sign-in links. Hosted Supabase is configured
+# separately in Authentication -> Email -> Email OTP expiration.
+otp_expiry = 86400
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -246,11 +247,11 @@ otp_expiry = 3600
 # Local emails use token hashes so sessions are established in server-readable
 # cookies by the application's confirmation route.
 [auth.email.template.invite]
-subject = "Your invitation to Davidoko"
+subject = "Your invitation to David Abroad"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
-subject = "Your Davidoko sign-in link"
+subject = "Your David Abroad sign-in link"
 content_path = "./supabase/templates/magic-link.html"
 
 # Uncomment to customize notification email template

@@ -4,13 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireAdmin } from '@/lib/auth/dal';
+import {
+  accessEmailFailure,
+  sendExistingAccountLink,
+} from '@/lib/auth/access-email';
 import { emailAddressSchema, invitationIdSchema } from '@/lib/auth/schemas';
 import { consumeRequestLimit } from '@/lib/operations/rate-limit';
 import { logOperationalEvent } from '@/lib/operations/log';
-import {
-  createAdminSupabaseClient,
-  createStatelessAuthClient,
-} from '@/lib/supabase/admin';
+import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { getAppUrl } from '@/lib/supabase/config';
 
 function invitationsRedirect(result: string): never {
@@ -69,14 +70,17 @@ export async function inviteVisitor(formData: FormData) {
   let authUserId = existingProfile?.id;
 
   if (existingProfile) {
-    const auth = createStatelessAuthClient();
-    const { error: linkError } = await auth.auth.signInWithOtp({
+    const { error: linkError } = await sendExistingAccountLink(
       email,
-      options: { shouldCreateUser: false },
-    });
+      existingProfile.id,
+    );
 
     if (linkError) {
-      invitationsRedirect('send-failed');
+      logOperationalEvent('invitation_delivery_failed', {
+        scope: 'invitation',
+        code: linkError.code,
+      });
+      invitationsRedirect(accessEmailFailure(linkError.code));
     }
 
     const { error: profileError } = await admin
@@ -93,7 +97,11 @@ export async function inviteVisitor(formData: FormData) {
     });
 
     if (error || !data.user) {
-      invitationsRedirect('send-failed');
+      logOperationalEvent('invitation_delivery_failed', {
+        scope: 'invitation',
+        code: error?.code,
+      });
+      invitationsRedirect(accessEmailFailure(error?.code));
     }
 
     authUserId = data.user.id;
@@ -143,18 +151,25 @@ export async function resendInvitation(formData: FormData) {
     .eq('id', idResult.data)
     .maybeSingle();
 
-  if (!invitation || invitation.status === 'revoked') {
+  if (
+    !invitation ||
+    invitation.status === 'revoked' ||
+    !invitation.auth_user_id
+  ) {
     invitationsRedirect('not-active');
   }
 
-  const auth = createStatelessAuthClient();
-  const { error } = await auth.auth.signInWithOtp({
-    email: invitation.email,
-    options: { shouldCreateUser: false },
-  });
+  const { error } = await sendExistingAccountLink(
+    invitation.email,
+    invitation.auth_user_id,
+  );
 
   if (error) {
-    invitationsRedirect('send-failed');
+    logOperationalEvent('invitation_delivery_failed', {
+      scope: 'invitation',
+      code: error.code,
+    });
+    invitationsRedirect(accessEmailFailure(error.code));
   }
 
   if (invitation.auth_user_id) {

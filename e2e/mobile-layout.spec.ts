@@ -34,6 +34,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
   );
+  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
   await expect(page).toHaveURL('/');
 
   for (const width of [320, 360, 412]) {

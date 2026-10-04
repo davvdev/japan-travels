@@ -33,6 +33,9 @@ test('invited accounts can choose a password without losing email-link access; r
     await page.goto(
       `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
     );
+    await page
+      .getByRole('button', { name: 'Continue to David Abroad' })
+      .click();
     await expect(page).toHaveURL('/');
   };
   const passwordLogin = async (value: string) => {

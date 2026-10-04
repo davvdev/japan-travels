@@ -91,7 +91,11 @@ async function latestEmailLink(
           `http://127.0.0.1:54324/api/v1/message/${summary.ID}`,
         );
         const message = (await messageResponse.json()) as MailpitMessage;
-        link = message.HTML.match(/href="([^"]+)"/)?.[1];
+        // The browser decodes HTML entities in hrefs; the API returns raw HTML.
+        link = message.HTML.match(/href="([^"]+)"/)?.[1].replaceAll(
+          '&amp;',
+          '&',
+        );
         messageId = summary.ID;
         return Boolean(link);
       },
@@ -120,6 +124,12 @@ async function acceptInvite(
   if (initialMessageIds.size > 0) {
     const initialMessage = await latestEmailLink(request, email);
     await page.goto(initialMessage.link);
+    if (new URL(page.url()).pathname === '/auth/confirm') {
+      await page
+        .getByRole('button', { name: 'Continue to David Abroad' })
+        .click();
+      await page.waitForURL((url) => url.pathname !== '/auth/confirm');
+    }
   }
 
   if (new URL(page.url()).pathname !== '/') {
@@ -133,6 +143,9 @@ async function acceptInvite(
       existingMessageIds,
     );
     await page.goto(freshMessage.link);
+    await page
+      .getByRole('button', { name: 'Continue to David Abroad' })
+      .click();
   }
 
   await expect(
@@ -794,8 +807,14 @@ async function verifyPublishing(
   expect(consumedPhoto?.exact_longitude).toBeNull();
 
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await expect(
+    page.getByText('The story was moved into the archive.'),
+  ).toBeVisible();
   await page.goto(`/admin/posts/${story!.id}`);
   await page.getByRole('button', { name: 'Unarchive', exact: true }).click();
+  await expect(
+    page.getByText('The story was restored as a draft.'),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Publish', exact: true }).click();
   await expect(
     page.getByText(
@@ -855,6 +874,9 @@ async function verifyPublishing(
   expect(subscription?.enabled).toBe(false);
 
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await expect(
+    page.getByText('The story was moved into the archive.'),
+  ).toBeVisible();
   await page.goto(`/admin/posts/${story!.id}`);
   const attachedMedia = page.locator('.attached-media-card');
   await attachedMedia
@@ -902,7 +924,9 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
   await admin.page.getByLabel('Email address').fill(visitorEmail);
   await admin.page.getByRole('button', { name: 'Send invitation' }).click();
   await expect(
-    admin.page.getByText('Invitation sent to the local email inbox.'),
+    admin.page.getByText(
+      'Invitation sent. Ask them to check their inbox and spam folder.',
+    ),
   ).toBeVisible();
 
   const visitor = await acceptInvite(browser, request, visitorEmail);

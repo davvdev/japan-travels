@@ -8,7 +8,10 @@ type LoginPageProps = {
 };
 
 const errorMessages: Record<string, string> = {
-  'expired-link': 'That link has expired or has already been used.',
+  'expired-link':
+    'That link has expired, was replaced by a newer link, or has already been used. Request a fresh link below.',
+  'link-limited':
+    'Sign-in attempts are temporarily limited. Please wait and try again.',
   'invalid-email': 'Enter a valid email address.',
   'invalid-link': 'That sign-in link is not valid.',
   credentials:

@@ -16,13 +16,18 @@ const resultMessages: Record<string, string> = {
   'invalid-invitation': 'That invitation could not be found.',
   limited:
     'Invitation sending is temporarily limited. Please wait and try again.',
-  invited: 'Invitation sent to the local email inbox.',
+  invited: 'Invitation sent. Ask them to check their inbox and spam folder.',
   'not-active': 'A revoked invitation must be issued again before sending.',
   'not-revocable': 'That account cannot be revoked here.',
   resent: 'A fresh sign-in link was sent.',
   revoked: 'Access was revoked immediately for future requests.',
   'revoke-failed': 'Access could not be revoked. Please try again.',
-  'send-failed': 'The local email service could not send that link.',
+  'send-failed':
+    'The invitation could not be sent. Please try again; if it continues, check Supabase Auth email logs and SMTP settings.',
+  'send-limited':
+    'Email sending is temporarily rate-limited. Wait before requesting another link.',
+  'send-disabled':
+    'Email-link access is disabled in Supabase. Check the Email provider settings.',
 };
 
 function formatDate(value: string | null) {
@@ -73,10 +78,6 @@ export default async function InvitationsPage({
         <div>
           <p className="eyebrow">Invitations</p>
           <h2 id="new-invite-heading">Send an invitation</h2>
-          <p>
-            Locally, the message appears in Mailpit instead of leaving this
-            computer.
-          </p>
         </div>
         <form className="invite-form" action={inviteVisitor}>
           <label htmlFor="invite-email">Email address</label>

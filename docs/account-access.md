@@ -4,6 +4,31 @@ The owner still invites every account. There is no public registration.
 Invitations and later sign-in links are one-time links, not reusable passwords.
 The app keeps the signed-in session so users do not need a new link on each visit.
 
+Opening an email link shows a confirmation button. Only pressing **Continue to
+David Abroad** consumes the token; ordinary email-security GET/HEAD previews do
+not sign in or use it up. The email templates keep the same `/auth/confirm`
+URLs. A consumed, expired, or replaced token cannot be reused.
+
+The admin's Send link action reissues an invitation for an unconfirmed account;
+after acceptance it sends a normal sign-in link. The login page also supports
+re-requesting an unaccepted invitation without enabling public signup or
+auto-confirming email ownership. Unknown and revoked addresses keep the same
+neutral login response and receive no message.
+
+Unused links are intended to last 24 hours (86,400 seconds), as selected by the
+owner. Local `supabase/config.toml` uses that value. Hosted expiry is controlled
+separately in Supabase → Authentication → Sign In / Providers → Email → Email
+OTP expiration; the owner must save `86400` there as well. Supabase defaults to
+3,600 seconds. The setting covers invitation, sign-in, and other email tokens,
+including password recovery. Editing this repository does not change the
+hosted setting, and it has not been independently verified here.
+
+Invitation delivery uses Supabase's custom SMTP, independently of Vercel's
+story/poll SMTP configuration. The admin reports temporary provider limits
+separately and logs only fixed error codes, never addresses or authentication
+tokens. Ask recipients to mark a legitimate invitation as Not spam and add the
+sender to contacts; no app can guarantee inbox placement.
+
 After signing in, visitors may open Settings → Optional password and enter a
 matching password of 12–128 characters. Passwords are sent to Supabase Auth,
 never written to the journal database, logs, or browser storage by the app.

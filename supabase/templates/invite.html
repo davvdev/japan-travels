@@ -1,19 +1,64 @@
 <!doctype html>
 <html lang="en">
-  <body style="font-family: sans-serif; color: #2b2c27; background: #d8d3bd">
-    <p style="letter-spacing: 0.15em">DAVIDOKO / どこ</p>
-    <h2>You have been invited to Davidoko</h2>
-    <p>
-      This is David's private travel journal, shared with a small group of
-      friends and family.
-    </p>
-    <p>
-      <a
-        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite"
+  <body
+    style="
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      color: #f4f0e8;
+      background: #151515;
+    "
+  >
+    <div
+      style="
+        max-width: 480px;
+        margin: auto;
+        padding: 28px;
+        background: #202020;
+        border: 1px solid #393939;
+        border-top: 4px solid #b92330;
+      "
+    >
+      <p
+        style="
+          color: #ed626d;
+          font-size: 12px;
+          font-weight: bold;
+          letter-spacing: 2px;
+        "
       >
-        Accept your invitation
-      </a>
-    </p>
-    <p>This one-time link expires in one hour.</p>
+        DAVID ABROAD
+      </p>
+      <h2 style="font-size: 22px">You're invited to David Abroad</h2>
+      <p>
+        This is David's private travel journal, shared with a small group of
+        friends and family.
+      </p>
+      <p>
+        <a
+          href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite"
+          style="
+            display: inline-block;
+            padding: 14px 24px;
+            color: #ffffff;
+            background: #b92330;
+            border: 1px solid #d74450;
+            border-radius: 3px;
+            font-weight: bold;
+            text-decoration: none;
+          "
+        >
+          Accept your invitation
+        </a>
+      </p>
+      <p style="color: #aaa69f; font-size: 12px; line-height: 1.7">
+        This private link expires and can only be used once. Open it, then press
+        Continue to sign in. If you request a fresh link, use the newest email.
+      </p>
+      <p style="color: #aaa69f; font-size: 12px">
+        If this landed in spam, mark it as Not spam and add the sender to your
+        contacts.
+      </p>
+    </div>
   </body>
 </html>

@@ -8,6 +8,7 @@ import {
   setPasswordSchema,
 } from '@/lib/auth/schemas';
 import { requireUser } from '@/lib/auth/dal';
+import { sendExistingAccountLink } from '@/lib/auth/access-email';
 import { consumeRequestLimit } from '@/lib/operations/rate-limit';
 import { logOperationalEvent } from '@/lib/operations/log';
 import {
@@ -43,11 +44,10 @@ export async function requestSignInLink(formData: FormData) {
     });
 
   if (profile) {
-    const auth = createStatelessAuthClient();
-    const { error } = await auth.auth.signInWithOtp({
-      email: emailResult.data,
-      options: { shouldCreateUser: false },
-    });
+    const { error } = await sendExistingAccountLink(
+      emailResult.data,
+      profile.id,
+    );
     if (error)
       logOperationalEvent('sign_in_delivery_failed', {
         scope: 'auth',

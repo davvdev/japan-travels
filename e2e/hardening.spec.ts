@@ -41,6 +41,7 @@ async function signIn(page: Page, email: string) {
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
   );
+  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
   await expect(page).toHaveURL('/');
 }
 
