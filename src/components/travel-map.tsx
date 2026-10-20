@@ -565,6 +565,7 @@ export function TravelMap({
         map.on('move', positionLabels);
         map.on('resize', positionLabels);
         map.on('load', positionLabels);
+        document.fonts?.addEventListener('loadingdone', positionLabels);
         map.on('load', updateHighlights);
 
         // Keep Japan prominent as in the reference. Once there are visits,
@@ -603,6 +604,7 @@ export function TravelMap({
           ?.querySelector('.home-polls');
         if (pollDock) observer.observe(pollDock);
         dispose = () => {
+          document.fonts?.removeEventListener('loadingdone', positionLabels);
           observer.disconnect();
           openPopup?.remove();
           for (const marker of markers) marker.remove();

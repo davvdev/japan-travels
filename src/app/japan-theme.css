@@ -1,0 +1,576 @@
+/* A shared Japanese editorial identity for visitor, authoring and account pages. */
+body.japan-theme {
+  --serif:
+    'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+  --sans:
+    'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
+  --display: var(--serif);
+  --paper: #142c38;
+  --paper-deep: #0d202d;
+  --surface: #1b3742;
+  --surface-dark: #254951;
+  --ink: #f6eddc;
+  --ink-soft: #b9cbc8;
+  --line: #a6c4b438;
+  --vermilion: #f2ac7c;
+  --vermilion-dark: #f2ac7c;
+  --gold: #e1c18b;
+  --moss: #a6d3b7;
+  --white-wash: #102531f5;
+  --shadow: 0 12px 36px #04121a38;
+  color: var(--ink);
+  background: var(--paper-deep);
+  font-family: var(--sans);
+}
+
+.japan-theme::before {
+  display: none;
+}
+
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell, .public-information) {
+  --paper: #142c38;
+  --paper-deep: #0d202d;
+  --surface: #1b3742;
+  --surface-dark: #254951;
+  --ink: #f6eddc;
+  --ink-soft: #b9cbc8;
+  --line: #a6c4b438;
+  --vermilion: #f2ac7c;
+  --vermilion-dark: #f2ac7c;
+  --gold: #e1c18b;
+  --moss: #a6d3b7;
+  --white-wash: #102531f5;
+  --sans:
+    'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
+  --display: var(--serif);
+  color: var(--ink);
+  background-color: var(--paper-deep);
+  background-image:
+    radial-gradient(ellipse at 100% 0, #a56a3420, transparent 55rem),
+    repeating-linear-gradient(0deg, #b3c9b803 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, #b3c9b803 0 1px, transparent 1px 6px);
+  font-family: var(--sans);
+}
+
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell, .public-information)
+  :is(h1, h2, h3, h4) {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.japan-theme :is(.journal-site, .admin-workspace) > .site-header {
+  --sans:
+    'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
+  --navigation-font: var(--sans);
+  border-color: var(--line);
+  color: var(--ink);
+  background: #0d202de8;
+}
+.japan-theme .journal-site:has(.home-screen) > .site-header {
+  background: transparent;
+}
+.japan-theme .journal-site:has(.home-screen) > .site-header::before {
+  background: linear-gradient(#0a1b2bf5, #0d2634ce 65%, #0d263400);
+}
+.japan-theme :is(.journal-site, .admin-workspace) .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.japan-theme :is(.journal-site, .admin-workspace) .brand strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.japan-theme .brand-seal {
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  border: 1px solid #f8d1aa;
+  color: #fff3dc;
+  background: #a95339;
+  box-shadow:
+    inset 0 0 0 3px #a95339,
+    inset 0 0 0 4px #f8d1aa8c;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  .account-nav
+  :is(a, .text-button) {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  .account-nav
+  :is(a, .text-button):is(:hover, :focus-visible) {
+  color: var(--vermilion);
+  opacity: 1;
+  background: transparent;
+  text-decoration: none;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  .account-nav
+  a[aria-current='page'] {
+  color: var(--gold);
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell, .public-information)
+  :focus-visible {
+  outline-color: var(--gold);
+}
+.japan-theme :is(.journal-site, .admin-workspace) .language-picker {
+  border-color: var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background: #102733;
+  font-family: var(--sans);
+  font-size: 14px;
+}
+
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(
+    .page-intro,
+    .admin-page-heading,
+    .place-page__hero,
+    .story-preview__hero
+  ) {
+  border-bottom-color: #d4ad6d66;
+  border-image: linear-gradient(90deg, #e1c18b, #a6d3b744 65%, transparent) 1;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(.page-intro h1, .admin-page-heading h1) {
+  font-size: clamp(2.4rem, 4.5vw, 3.9rem);
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(.eyebrow, .record-label, .record-breadcrumbs, .place-label) {
+  color: var(--moss);
+  letter-spacing: 0.06em;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(
+    .archive-record__index,
+    .place-entry__number,
+    .place-directory__index,
+    .place-page__index strong
+  ) {
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 1.4rem;
+}
+.japan-theme .journal-site .archive-page .archive-record {
+  border-color: var(--line);
+  border-left: 3px solid #a6d3b78c;
+  border-radius: 4px;
+  background: linear-gradient(110deg, #203b43, #162e3a);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.japan-theme .journal-site .archive-page .archive-record:nth-child(3n + 2) {
+  border-left-color: #e1c18bbf;
+}
+.japan-theme .journal-site .archive-page .archive-record:nth-child(3n) {
+  border-left-color: #f2ac7cbf;
+}
+.japan-theme .journal-site .archive-record:is(:hover, :focus-within) {
+  border-color: #c5d2aa80;
+  background: #24434b;
+}
+.japan-theme
+  .journal-site
+  .archive-page
+  .archive-record__body
+  > p:not(.record-label) {
+  color: var(--ink-soft);
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(.archive-record h2 a, .story-list-item h2) {
+  color: var(--ink);
+}
+.japan-theme
+  .journal-site
+  :is(.record-places a, .story-place-index a, .place-label a) {
+  border-color: #9bc8b44d;
+  border-radius: 3px;
+  color: #c0e0cc;
+  background: #244c443d;
+}
+.japan-theme
+  .journal-site
+  :is(.archive-record__action, .place-entry__story-link) {
+  border-color: #e1c18b66;
+  border-radius: 3px;
+  color: var(--gold);
+  background: #e1c18b08;
+}
+.japan-theme .journal-site .journal-filters {
+  margin-top: 24px;
+  border-color: var(--line);
+  border-radius: 4px;
+}
+.japan-theme .journal-site .journal-filters a {
+  color: var(--ink-soft);
+  background: #142c38;
+}
+.japan-theme .journal-site .journal-filters a[aria-current='page'] {
+  color: #16272c;
+  background: var(--gold);
+}
+
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell, .public-information)
+  :is(.primary-button, .home-poll .primary-button) {
+  border-color: var(--vermilion);
+  border-radius: 4px;
+  color: #14212a;
+  background: var(--vermilion);
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: 0.025em;
+  box-shadow: 0 3px 12px #0a171c26;
+  transform: none;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell, .public-information)
+  :is(.primary-button, .home-poll .primary-button):is(:hover, :focus-visible) {
+  border-color: #f8c596;
+  color: #14212a;
+  background: #f8c596;
+  transform: none;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell)
+  :is(.secondary-button, .button-link:not(.primary-button)) {
+  border-color: #a6d3b766;
+  border-radius: 4px;
+  color: var(--moss);
+  background: #1b3c3c;
+  font-family: var(--sans);
+  box-shadow: none;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace, .auth-shell)
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+  border-color: #a6c4b452;
+  border-radius: 4px;
+  color: var(--ink);
+  background-color: #102733;
+  font-family: var(--sans);
+  box-shadow: none;
+}
+.japan-theme :is(.journal-site, .admin-workspace, .auth-shell) ::placeholder {
+  color: #a3bbb9;
+  opacity: 1;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--moss);
+}
+.japan-theme .journal-site .notification-preference input {
+  border-color: #a6c4b480;
+  background: #243f49;
+}
+.japan-theme .journal-site .notification-preference input:checked {
+  border-color: var(--moss);
+  background: var(--moss);
+}
+.japan-theme .journal-site .notification-preference input:checked::before {
+  background: #173537;
+}
+.japan-theme .journal-site .notification-preferences legend {
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 1.4rem;
+}
+
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(
+    .editor-panel,
+    .invite-panel,
+    .media-upload-panel,
+    .media-review-panel,
+    .media-ingest-card,
+    .media-asset-card,
+    .poll-create-panel,
+    .poll-admin-card,
+    .notification-toolbar,
+    .publish-bar,
+    .empty-state,
+    .story-section-editor,
+    .section-location-picker,
+    .directory-empty,
+    .poll-card,
+    .place-directory__grid li
+  ) {
+  border-color: var(--line);
+  border-radius: 5px;
+  background: #142e3a;
+  box-shadow: 0 6px 24px #0618201a;
+}
+.japan-theme
+  .admin-workspace
+  :is(
+    .story-list-record,
+    .preview-toolbar,
+    .story-section-editor__header,
+    .attached-media-card__editor,
+    .section-location-picker__current,
+    .photo-location-review,
+    .photo-processing-ledger,
+    .intake-group > header,
+    .intake-photo-card > div
+  ) {
+  border-color: var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.japan-theme
+  .admin-workspace
+  :is(
+    .story-list-record:hover,
+    .photo-picker:hover,
+    .photo-picker:focus-within
+  ) {
+  border-color: var(--gold);
+  outline-color: var(--gold);
+  background: var(--surface-dark);
+}
+.japan-theme
+  .admin-workspace
+  :is(
+    .status-tag--published,
+    .status-tag--open,
+    .status-tag--accepted,
+    .status-tag--ready,
+    .status-tag--sent
+  ) {
+  border-color: #a6d3b74d;
+  color: #c2ead0;
+  background: #244b41;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  :is(.poll-option:has(input:checked), .poll-option--selected) {
+  border-color: var(--moss);
+  background: #a6d3b71a;
+}
+.japan-theme :is(.journal-site, .admin-workspace) .poll-result__bar {
+  background: var(--moss);
+}
+
+/* Opaque controls preserve contrast over the brighter map. */
+.japan-theme
+  .journal-site
+  :is(
+    .map-search input,
+    .map-search__results,
+    .map-trip-picker select,
+    .map-place-popup__trip select,
+    .travel-map__counter,
+    .travel-map .maplibregl-ctrl-group,
+    .maplibregl-popup-content
+  ) {
+  border-color: #d5ceac80;
+  color: var(--ink);
+  background: #102733f5;
+}
+.japan-theme
+  .journal-site
+  :is(
+    .map-search__results button,
+    .map-trip-picker select,
+    .travel-map__counter strong
+  ) {
+  color: var(--ink);
+  background: #102733;
+}
+.japan-theme .journal-site .travel-map__counter strong {
+  color: var(--gold);
+  font-family: var(--serif);
+}
+.japan-theme .journal-site .home-screen :is(.home-polls, .home-poll) {
+  border-color: #d5ceac80;
+  color: var(--ink);
+  background: #102733f7;
+}
+.japan-theme .journal-site .home-polls > summary {
+  color: var(--ink);
+  background: #24463f;
+}
+.japan-theme
+  .journal-site
+  :is(.home-polls__label, .map-place-popup__region, .map-place-popup a) {
+  color: var(--gold);
+}
+.japan-theme .journal-site .map-place-popup > strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 500;
+}
+.japan-theme .journal-site .travel-marker__label {
+  border-color: #c8d3bba6;
+  color: #fff4dc;
+  background: #163539f5;
+  font-family: var(--sans);
+}
+.japan-theme .journal-site .travel-marker--selected .travel-marker__label {
+  border-color: #ffe0aa;
+  color: #172c34;
+  background: #f3d19c;
+}
+.japan-theme
+  .journal-site
+  .travel-area-marker:is(:hover, :focus-visible)
+  .travel-marker__label {
+  color: #172c34;
+  background: #f6e7c9;
+}
+.japan-theme .journal-site .map-new-badge {
+  border-color: #a6d3b766;
+  color: var(--moss);
+  background: #24433e;
+}
+
+.japan-theme .auth-shell::before {
+  display: none;
+}
+.japan-theme .auth-shell .auth-card {
+  padding: clamp(28px, 5vw, 52px);
+  border: 1px solid #d5ceac59;
+  border-top: 3px solid var(--gold);
+  border-radius: 5px;
+  background: linear-gradient(135deg, #203a43, #102733);
+  box-shadow: 0 24px 80px #04111b66;
+  transform: none;
+}
+.japan-theme .auth-shell h1 {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  letter-spacing: 0.025em;
+}
+.japan-theme
+  .auth-shell
+  :is(.auth-card__lede, .auth-card__footnote, .password-login > p) {
+  color: var(--ink-soft);
+}
+.japan-theme .auth-shell :is(.auth-card__mark strong, .auth-card__mark span) {
+  color: var(--gold);
+  font-family: var(--serif);
+}
+.japan-theme .auth-shell .auth-card__mark {
+  display: block;
+  margin-bottom: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.japan-theme .auth-shell .auth-card__mark strong {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  transform: none;
+}
+.japan-theme .auth-shell .auth-card__mark span {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  transform: none;
+}
+.japan-theme .auth-shell .eyebrow {
+  color: var(--moss);
+  font-family: var(--sans);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+.japan-theme .auth-shell .eyebrow::before {
+  display: none;
+}
+.japan-theme .public-information .public-information__header {
+  border-color: var(--line);
+  background: #0d202de8;
+}
+.japan-theme .public-information .public-information__header > a:first-child {
+  color: var(--ink);
+  font-family: var(--serif);
+}
+.japan-theme .public-information :is(a, code) {
+  color: var(--gold);
+}
+.japan-theme .public-information .public-information__notice {
+  border-color: var(--line);
+  border-left-color: var(--moss);
+  background: var(--surface);
+}
+.japan-theme ::selection {
+  color: #102733;
+  background: #f2c18c;
+}
+
+@media (max-width: 620px) {
+  .japan-theme :is(.journal-site, .admin-workspace) .brand {
+    gap: 10px;
+  }
+  .japan-theme .brand-seal {
+    flex-basis: 28px;
+    width: 28px;
+    height: 34px;
+    font-size: 1.25rem;
+  }
+  .japan-theme
+    :is(.journal-site, .admin-workspace)
+    .account-nav
+    :is(a, .text-button) {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+  .japan-theme
+    :is(.journal-site, .admin-workspace)
+    :is(.page-intro h1, .admin-page-heading h1) {
+    font-size: 2.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .japan-theme .journal-site .archive-record {
+    transition: none;
+  }
+}

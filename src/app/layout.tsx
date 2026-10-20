@@ -9,6 +9,8 @@ import './refinements.css';
 import './dark.css';
 import './journal.css';
 import './admin.css';
+import './japanese-fonts.css';
+import './japan-theme.css';
 
 export const metadata: Metadata = {
   title: 'Life in Japan',
@@ -27,7 +29,7 @@ export default async function RootLayout({
   const locale = await getVisitorLocale();
   return (
     <html lang={locale} data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body className="japan-theme">{children}</body>
     </html>
   );
 }

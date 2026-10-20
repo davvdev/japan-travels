@@ -41,6 +41,11 @@ selector. Author-written stories, captions, place names, and poll options are
 not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
 photography remain usable on desktop and Android-sized screens.
+The shared presentation uses locally hosted Shippori Mincho headings, indigo
+surfaces, warm ivory text, persimmon actions and celadon details. Visitor,
+administrator, authentication and public information pages share this theme.
+Japanese font subsets load only when their characters are needed; their SIL
+Open Font License is included with the font files.
 
 Administration uses the same header style as the visitor site, with Stories,
 Polls, Invitations, and Email. Page titles and spacing follow Journal.
@@ -53,7 +58,7 @@ and stacked invitation/delivery records. The map starts at Tokyo on phones only;
 the approved western-Japan desktop camera is unchanged. Mobile map controls use
 one search row and a compact zoom/counter row, preserving visible attribution.
 
-The map uses slate water, stone-gray land, sage woodland and coordinated city
+The map uses blue-teal water, green land, jade woodland and coordinated city
 fills. Mapzen terrain tiles provide subtle hillshading, with attribution.
 Multi-stop stories appear as approximate routes following section order,
 including return visits. Selecting a trip emphasizes its line and every stop;

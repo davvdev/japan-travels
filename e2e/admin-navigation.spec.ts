@@ -172,10 +172,10 @@ test('admin sections share navigation and return to the home page', async ({
     ).toHaveCount(0);
     const picker = page.locator('.photo-picker');
     await picker.hover();
-    await expect(picker).toHaveCSS('background-color', 'rgb(48, 57, 68)');
-    await expect(picker).toHaveCSS('border-top-color', 'rgb(238, 238, 238)');
+    await expect(picker).toHaveCSS('background-color', 'rgb(37, 73, 81)');
+    await expect(picker).toHaveCSS('border-top-color', 'rgb(225, 193, 139)');
     await picker.locator('input').focus();
-    await expect(picker).toHaveCSS('outline-color', 'rgb(238, 238, 238)');
+    await expect(picker).toHaveCSS('outline-color', 'rgb(225, 193, 139)');
     const audit = await new AxeBuilder({ page })
       .include('.site-header')
       .include('.photo-picker')
@@ -195,12 +195,12 @@ test('admin sections share navigation and return to the home page', async ({
       exact: true,
     });
     await returnButton.hover();
-    await expect(returnButton).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(returnButton).toHaveCSS('color', 'rgb(242, 172, 124)');
     await expect(returnButton).toHaveCSS(
       'background-color',
       'rgba(0, 0, 0, 0)',
     );
-    await expect(returnButton).toHaveCSS('opacity', '0.65');
+    await expect(returnButton).toHaveCSS('opacity', '1');
     await page.getByRole('link', { name: 'BACK', exact: true }).click();
     await expect(page).toHaveURL('/');
     await admin.from('posts').delete().eq('id', postId);

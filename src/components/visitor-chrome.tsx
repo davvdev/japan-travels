@@ -18,6 +18,9 @@ export function VisitorHeader({
   return (
     <VisitorHeaderSurface>
       <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
+        <span className="brand-seal" aria-hidden="true">
+          栞
+        </span>
         <strong>
           <span>LIFE IN</span> <span>JAPAN</span>
         </strong>

@@ -19,6 +19,9 @@ export default async function AdminLayout({
       </a>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Life in Japan home">
+          <span className="brand-seal" aria-hidden="true">
+            栞
+          </span>
           <strong>
             <span>LIFE IN</span> <span>JAPAN</span>
           </strong>

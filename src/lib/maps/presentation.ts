@@ -21,20 +21,20 @@ export function initialTravelCamera(isPhone: boolean): CameraOptions {
 }
 
 export const MAP_PALETTE = {
-  land: '#646970',
-  water: '#344251',
-  park: '#52615b',
-  residential: '#6c7076',
-  building: '#777c80',
-  buildingTop: '#85898b',
-  boundary: '#8b9499',
-  road: '#969b9e',
-  highway: '#b8b3a5',
-  roadEdge: '#535961',
-  rail: '#c0bcae',
-  label: '#efece3',
-  secondaryLabel: '#c5ccd0',
-  waterLabel: '#b7c9d2',
+  land: '#617c78',
+  water: '#32576a',
+  park: '#3e6b60',
+  residential: '#7b8b81',
+  building: '#92a297',
+  buildingTop: '#aeb9a4',
+  boundary: '#9eb1ab',
+  road: '#c0c5ac',
+  highway: '#dfc18d',
+  roadEdge: '#496662',
+  rail: '#dfdbc1',
+  label: '#fff2cf',
+  secondaryLabel: '#e5e1c8',
+  waterLabel: '#a9d9e2',
 };
 
 // Preserve the provider's sources, attribution, glyphs, filters and zoom-dependent
