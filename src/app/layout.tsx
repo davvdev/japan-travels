@@ -10,7 +10,6 @@ import './dark.css';
 import './journal.css';
 import './admin.css';
 import './japanese-fonts.css';
-import './handwriting-fonts.css';
 import './japan-theme.css';
 
 export const metadata: Metadata = {

@@ -172,7 +172,7 @@ test('admin sections share navigation and return to the home page', async ({
     ).toHaveCount(0);
     const picker = page.locator('.photo-picker');
     await picker.hover();
-    await expect(picker).toHaveCSS('background-color', 'rgb(37, 73, 81)');
+    await expect(picker).toHaveCSS('background-color', 'rgb(41, 63, 64)');
     await expect(picker).toHaveCSS('border-top-color', 'rgb(225, 193, 139)');
     await picker.locator('input').focus();
     await expect(picker).toHaveCSS('outline-color', 'rgb(225, 193, 139)');
