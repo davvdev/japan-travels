@@ -3,6 +3,7 @@ import { getSubscription } from '@/lib/email/subscriptions';
 import { getVisitorLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 import { setAccountPassword } from '@/lib/auth/actions';
+import { minimumPasswordLength } from '@/lib/auth/schemas';
 
 import { updateSubscriptionAction } from './actions';
 
@@ -36,10 +37,8 @@ export default async function SettingsPage({
 
   return (
     <section className="settings-page settings-panel">
-      <header className="settings-page__intro">
-        <p className="eyebrow">{translate(locale, 'notifications')}</p>
-        <h1>{translate(locale, 'emailTitle')}</h1>
-        <p>{translate(locale, 'emailDescription')}</p>
+      <header className="page-intro settings-page__intro">
+        <h1>{translate(locale, 'settings')}</h1>
       </header>
 
       {result ? (
@@ -63,10 +62,7 @@ export default async function SettingsPage({
               type="checkbox"
               defaultChecked={subscription.stories_enabled}
             />
-            <span>
-              <strong>{translate(locale, 'storyNotifications')}</strong>
-              <span>{translate(locale, 'storyNotificationsDescription')}</span>
-            </span>
+            <span>{translate(locale, 'storyNotifications')}</span>
           </label>
           <label className="notification-preference">
             <input
@@ -74,20 +70,9 @@ export default async function SettingsPage({
               type="checkbox"
               defaultChecked={subscription.polls_enabled}
             />
-            <span>
-              <strong>{translate(locale, 'pollNotifications')}</strong>
-              <span>{translate(locale, 'pollNotificationsDescription')}</span>
-            </span>
+            <span>{translate(locale, 'pollNotifications')}</span>
           </label>
         </fieldset>
-        <p className="notification-preferences__help">
-          {profile.role === 'admin'
-            ? translate(locale, 'emailAdminUpdates')
-            : translate(locale, 'emailUpdates', { email: profile.email })}
-        </p>
-        <p className="notification-preferences__help">
-          {translate(locale, 'emailOptional')}
-        </p>
         <button className="primary-button" type="submit">
           {translate(locale, 'savePreferences')}
         </button>
@@ -115,7 +100,7 @@ export default async function SettingsPage({
             name="password"
             type="password"
             autoComplete="new-password"
-            minLength={12}
+            minLength={minimumPasswordLength}
             maxLength={128}
             required
           />
@@ -127,7 +112,7 @@ export default async function SettingsPage({
             name="confirmation"
             type="password"
             autoComplete="new-password"
-            minLength={12}
+            minLength={minimumPasswordLength}
             maxLength={128}
             required
           />

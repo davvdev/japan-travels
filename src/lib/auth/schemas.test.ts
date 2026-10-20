@@ -18,7 +18,11 @@ describe('identity input schemas', () => {
     expect(emailAddressSchema.safeParse('not-an-email').success).toBe(false);
     expect(invitationIdSchema.safeParse('not-a-uuid').success).toBe(false);
   });
-  it('requires matching passwords of at least 12 characters without trimming', () => {
+  it('requires matching passwords of at least 6 characters without trimming', () => {
+    expect(
+      setPasswordSchema.parse({ password: 'aB7!z9', confirmation: 'aB7!z9' })
+        .password,
+    ).toBe('aB7!z9');
     const password = '  a long pass phrase  ';
     expect(
       setPasswordSchema.parse({ password, confirmation: password }).password,

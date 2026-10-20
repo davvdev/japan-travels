@@ -84,8 +84,32 @@ test('story and poll settings save independently and Journal filters include ent
       .click();
     await expect(page).toHaveURL('/');
     await page.goto('/settings');
+    await expect(
+      page.getByRole('heading', { name: 'Settings', exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('.settings-page__intro h1')).toHaveCSS(
+      'text-transform',
+      'uppercase',
+    );
+    await expect(
+      page.getByRole('group', { name: 'Choose your email updates' }),
+    ).toBeVisible();
+    await expect(page.locator('.notification-preference')).toHaveText([
+      'New journal entries',
+      'New destination polls',
+    ]);
+    await expect(page.locator('.notification-preferences__help')).toHaveCount(
+      0,
+    );
+    await expect(
+      page.locator('.settings-page__intro .eyebrow, .settings-page__intro p'),
+    ).toHaveCount(0);
+    const settingsBounds = (await page
+      .locator('.settings-page__intro')
+      .boundingBox())!;
+
     const stories = page.getByRole('checkbox', {
-      name: 'New stories',
+      name: 'New journal entries',
       exact: false,
     });
     const polls = page.getByRole('checkbox', {
@@ -149,6 +173,11 @@ test('story and poll settings save independently and Journal filters include ent
     });
     await page.goto('/journal');
     await expect(page.locator('h1')).toHaveText('Journal');
+    await expect(page.locator('.page-intro')).toBeVisible();
+    const journalBounds = (await page.locator('.page-intro').boundingBox())!;
+    expect(settingsBounds.x).toBeCloseTo(journalBounds.x, 0);
+    expect(settingsBounds.width).toBeCloseTo(journalBounds.width, 0);
+
     await expect(
       page.getByText('Stories in travel order.', { exact: true }),
     ).toHaveCount(0);
@@ -172,15 +201,13 @@ test('story and poll settings save independently and Journal filters include ent
     await expect(page).toHaveURL('/journal?filter=travels');
     await expect(travel).toBeVisible();
     await expect(entry).toHaveCount(0);
-    await filters
-      .getByRole('link', { name: 'Journal entries', exact: true })
-      .click();
+    await filters.getByRole('link', { name: 'Other', exact: true }).click();
     await expect(page).toHaveURL('/journal?filter=entries');
     await expect(entry).toBeVisible();
     await expect(travel).toHaveCount(0);
     await page.reload();
     await expect(
-      filters.getByRole('link', { name: 'Journal entries', exact: true }),
+      filters.getByRole('link', { name: 'Other', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await page.screenshot({
       path: testInfo.outputPath('journal-entry-filter.png'),

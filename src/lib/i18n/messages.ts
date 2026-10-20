@@ -6,13 +6,12 @@ export function isVisitorLocale(value: unknown): value is VisitorLocale {
 
 const en = {
   passwordTitle: 'Optional password',
-  passwordDescription:
-    'Set a password to sign in without an email link. Email links still work, including if you forget your password. Use at least 12 characters.',
+  passwordDescription: 'Use at least 6 characters.',
   newPassword: 'New password',
   confirmPassword: 'Confirm password',
   savePassword: 'Save password',
   passwordInvalid:
-    'Use at least 12 characters and enter the same password twice.',
+    'Use at least 6 characters and enter the same password twice.',
   passwordLimited: 'Please wait before trying to change your password again.',
   passwordReauth:
     'Sign out and sign in again before changing your password. You can use a fresh email link.',
@@ -71,10 +70,10 @@ const en = {
   filterJournal: 'Filter journal entries',
   filterAll: 'All',
   filterTravels: 'Travels',
-  filterEntries: 'Journal entries',
+  filterEntries: 'Other',
   emptyJournalFilter: 'No entries in this category yet.',
   notificationCategories: 'Choose your email updates',
-  storyNotifications: 'New stories',
+  storyNotifications: 'New journal entries',
   storyNotificationsDescription: 'Travel stories and journal entries.',
   pollNotifications: 'New destination polls',
   pollNotificationsDescription: 'An invitation to vote on where to go next.',
@@ -136,13 +135,12 @@ const en = {
 type Messages = Record<keyof typeof en, string>;
 const fr: Messages = {
   passwordTitle: 'Mot de passe facultatif',
-  passwordDescription:
-    'Choisissez un mot de passe pour vous connecter sans lien par courriel. Les liens restent valides, même si vous oubliez votre mot de passe. Utilisez au moins 12 caractères.',
+  passwordDescription: 'Utilisez au moins 6 caractères.',
   newPassword: 'Nouveau mot de passe',
   confirmPassword: 'Confirmer le mot de passe',
   savePassword: 'Enregistrer le mot de passe',
   passwordInvalid:
-    'Utilisez au moins 12 caractères et saisissez deux fois le même mot de passe.',
+    'Utilisez au moins 6 caractères et saisissez deux fois le même mot de passe.',
   passwordLimited:
     'Veuillez attendre avant de modifier à nouveau votre mot de passe.',
   passwordReauth:
@@ -204,10 +202,10 @@ const fr: Messages = {
   filterJournal: 'Filtrer les entrées du journal',
   filterAll: 'Tout',
   filterTravels: 'Voyages',
-  filterEntries: 'Au quotidien',
+  filterEntries: 'Autres',
   emptyJournalFilter: 'Aucune entrée dans cette catégorie pour le moment.',
   notificationCategories: 'Choisissez vos notifications par courriel',
-  storyNotifications: 'Nouveaux récits',
+  storyNotifications: 'Nouvelles entrées du journal',
   storyNotificationsDescription: 'Récits de voyage et entrées du journal.',
   pollNotifications: 'Nouveaux sondages',
   pollNotificationsDescription:
@@ -270,12 +268,11 @@ const fr: Messages = {
 };
 const ja: Messages = {
   passwordTitle: 'パスワード（任意）',
-  passwordDescription:
-    'パスワードを設定すると、メールのリンクなしでログインできます。パスワードを忘れた場合も、メールのリンクは引き続き使えます。12文字以上で設定してください。',
+  passwordDescription: '6文字以上で設定してください。',
   newPassword: '新しいパスワード',
   confirmPassword: 'パスワードの確認',
   savePassword: 'パスワードを保存',
-  passwordInvalid: '12文字以上の同じパスワードを2回入力してください。',
+  passwordInvalid: '6文字以上の同じパスワードを2回入力してください。',
   passwordLimited: 'パスワードを再変更する前に、しばらくお待ちください。',
   passwordReauth:
     'パスワードを変更する前に、ログアウトして再度ログインしてください。新しいメールのリンクも使えます。',
@@ -335,7 +332,7 @@ const ja: Messages = {
   filterJournal: '日記の絞り込み',
   filterAll: 'すべて',
   filterTravels: '旅の記録',
-  filterEntries: '日々の記録',
+  filterEntries: 'その他',
   emptyJournalFilter: 'このカテゴリーにはまだ記事がありません。',
   notificationCategories: '受け取るメールを選択',
   storyNotifications: '新しい記事',

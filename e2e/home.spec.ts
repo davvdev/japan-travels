@@ -5,7 +5,7 @@ test('requires an invitation before showing the journal', async ({ page }) => {
 
   await expect(page).toHaveTitle(/Life in Japan/);
   await expect(
-    page.getByRole('heading', { name: 'Welcome back.' }),
+    page.getByRole('heading', { name: 'LIFE IN JAPAN' }),
   ).toBeVisible();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('There is no public registration.')).toHaveCount(

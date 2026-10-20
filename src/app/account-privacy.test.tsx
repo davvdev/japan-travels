@@ -87,7 +87,7 @@ describe('owner identity on private pages', () => {
     expect(container.innerHTML).not.toContain(owner.email);
   });
 
-  it('still shows visitors their own notification address', async () => {
+  it('keeps visitor settings minimal without displaying the notification address', async () => {
     const visitor = {
       ...owner,
       role: 'visitor' as const,
@@ -96,8 +96,11 @@ describe('owner identity on private pages', () => {
     vi.mocked(requireUser).mockResolvedValue(visitor);
     render(await SettingsPage({ searchParams: Promise.resolve({}) }));
     expect(
-      screen.getByText(`Updates are sent to ${visitor.email}.`),
-    ).toBeVisible();
+      screen.queryByText(`Updates are sent to ${visitor.email}.`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', { name: 'New journal entries' }),
+    ).toBeChecked();
   });
 
   it.each([

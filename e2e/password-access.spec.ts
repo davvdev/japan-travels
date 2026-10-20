@@ -17,7 +17,7 @@ test('invited accounts can choose a password without losing email-link access; r
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const email = `password-check-${testInfo.project.name}-${Date.now()}@example.test`;
-  const password = `travel-${crypto.randomUUID()}`;
+  const password = `aB7!${crypto.randomUUID().slice(0, 2)}`;
   const { data, error } = await admin.auth.admin.createUser({
     email,
     email_confirm: true,
@@ -49,6 +49,14 @@ test('invited accounts can choose a password without losing email-link access; r
     await signInByLink();
     await page.goto('/settings');
     await page.locator('.settings-password summary').click();
+    await expect(page.locator('#new-password')).toHaveAttribute(
+      'minlength',
+      '6',
+    );
+    await expect(page.locator('#confirm-password')).toHaveAttribute(
+      'minlength',
+      '6',
+    );
     await page.getByLabel('New password', { exact: true }).fill(password);
     await page
       .getByLabel('Confirm password', { exact: true })

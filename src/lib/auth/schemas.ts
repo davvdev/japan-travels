@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const minimumPasswordLength = 6;
+
 export const emailAddressSchema = z
   .string()
   .trim()
@@ -16,7 +18,7 @@ export const passwordSignInSchema = z.object({
 
 export const setPasswordSchema = z
   .object({
-    password: z.string().min(12).max(128),
+    password: z.string().min(minimumPasswordLength).max(128),
     confirmation: z.string(),
   })
   .refine(({ password, confirmation }) => password === confirmation);

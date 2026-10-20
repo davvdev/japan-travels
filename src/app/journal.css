@@ -853,34 +853,37 @@ body:has(.public-information)::before {
   outline-offset: -4px;
   outline-color: currentColor;
 }
+/* Match the Journal page grid without putting Settings in a card. */
 .journal-site .settings-panel {
-  width: min(760px, calc(100% - 40px));
+  width: min(1040px, calc(100% - 80px));
   min-height: 0;
-  margin: 40px auto 80px;
-  padding: clamp(24px, 4vw, 44px);
-  border: 1px solid var(--line);
-  background: var(--paper);
+  margin: 0 auto;
+  padding: 40px 0 80px;
+  border: 0;
+  background: transparent;
   box-shadow: none;
 }
 .journal-site .settings-page__intro {
-  margin-bottom: 32px;
-  padding: 0 0 28px;
+  margin: 0 0 36px;
+  padding: 28px 0 36px;
+  border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
 }
 .journal-site .settings-page__intro h1 {
-  margin-block: 12px;
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  text-transform: uppercase;
 }
-.journal-site .settings-page__intro > p:last-child,
-.journal-site .notification-preferences__help,
-.journal-site .settings-password > p {
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-  line-height: 1.7;
+.journal-site .settings-panel > .notice {
+  margin: 0 0 28px;
 }
 .journal-site .settings-panel__preference {
   display: grid;
-  gap: 20px;
+  justify-content: stretch;
+  gap: 24px;
+  width: min(100%, 640px);
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -890,7 +893,7 @@ body:has(.public-information)::before {
 }
 .journal-site .notification-preferences {
   display: grid;
-  gap: 12px;
+  gap: 4px;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -898,46 +901,64 @@ body:has(.public-information)::before {
 }
 .journal-site .notification-preferences legend {
   margin-bottom: 20px;
-  font-size: 1rem;
-  font-weight: 500;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 400;
 }
 .journal-site .notification-preference {
   display: flex;
-  align-items: start;
-  gap: 16px;
-  min-height: 72px;
-  padding: 20px;
-  border: 1px solid var(--line);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
   color: var(--ink);
-  background: var(--surface);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
   cursor: pointer;
 }
-.journal-site .notification-preference:hover {
-  border-color: var(--ink-soft);
-}
 .journal-site .notification-preference input {
+  appearance: none;
+  display: grid;
+  place-content: center;
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   min-height: 0;
-  margin: 2px 0 0;
-  accent-color: #deded8;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ink-soft);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.journal-site .notification-preference input::before {
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid #101113;
+  border-width: 0 2px 2px 0;
+  opacity: 0;
+  transform: rotate(45deg);
+  content: '';
+}
+.journal-site .notification-preference input:checked {
+  border-color: #deded8;
+  background: #deded8;
+}
+.journal-site .notification-preference input:checked::before {
+  opacity: 1;
+}
+.journal-site .notification-preference:hover input {
+  border-color: #fff;
 }
 .journal-site .notification-preference > span {
-  display: grid;
-  gap: 6px;
   min-width: 0;
 }
-.journal-site .notification-preference strong {
-  font-size: 1rem;
-  font-weight: 500;
-}
-.journal-site .notification-preference span span {
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
 .journal-site .settings-password {
+  width: min(100%, 640px);
   margin-top: 36px;
   padding-top: 24px;
   border-color: var(--line);
@@ -948,6 +969,11 @@ body:has(.public-information)::before {
 }
 .journal-site .settings-password summary:hover {
   color: #fff;
+}
+.journal-site .settings-password > p {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.7;
 }
 .journal-site .settings-password .auth-form {
   gap: 12px;
@@ -974,10 +1000,19 @@ body:has(.public-information)::before {
     padding-inline: 12px;
   }
   .journal-site .settings-panel {
-    margin-top: 20px;
-    padding: 24px 20px;
+    width: calc(100% - 40px);
+    padding: 20px 0 48px;
   }
-  .journal-site .notification-preference {
-    padding: 16px;
+  .journal-site .settings-page__intro {
+    margin-bottom: 28px;
+    padding: 16px 0 24px;
+  }
+}
+@media (forced-colors: active) {
+  .journal-site .notification-preference input {
+    appearance: auto;
+  }
+  .journal-site .notification-preference input::before {
+    display: none;
   }
 }

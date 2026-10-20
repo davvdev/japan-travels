@@ -462,7 +462,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       .getByRole('combobox', { name: 'Language' })
       .selectOption('fr-CA');
     await expect(
-      page.getByRole('heading', { name: 'Notifications par courriel.' }),
+      page.getByRole('heading', { name: 'Paramètres', exact: true }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
     await page.reload();
@@ -471,7 +471,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     );
     await page.goto('/journal');
     await expect(
-      page.getByRole('heading', { name: 'Les récits, au fil du voyage.' }),
+      page.getByRole('heading', { name: 'Journal', exact: true }),
     ).toBeVisible();
     await page.goto('/places');
     await expect(
