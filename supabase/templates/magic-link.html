@@ -1,59 +1,115 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in to Life in Japan</title>
+  </head>
   <body
     style="
       margin: 0;
-      padding: 24px;
-      font-family: Arial, sans-serif;
-      color: #f4f0e8;
-      background: #151515;
+      padding: 24px 12px;
+      background-color: #0b0c0e;
+      font-family: Arial, 'Helvetica Neue', sans-serif;
+      color: #f0f0ed;
     "
   >
-    <div
-      style="
-        max-width: 480px;
-        margin: auto;
-        padding: 28px;
-        background: #202020;
-        border: 1px solid #393939;
-        border-top: 4px solid #b92330;
-      "
-    >
-      <p
-        style="
-          color: #ed626d;
-          font-size: 12px;
-          font-weight: bold;
-          letter-spacing: 2px;
-        "
-      >
-        LIFE IN JAPAN
-      </p>
-      <h2 style="font-size: 22px">Sign in to Life in Japan</h2>
-      <p>
-        <a
-          href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
-          style="
-            display: inline-block;
-            padding: 14px 24px;
-            color: #ffffff;
-            background: #b92330;
-            border: 1px solid #d74450;
-            border-radius: 3px;
-            font-weight: bold;
-            text-decoration: none;
-          "
-        >
-          Open the private journal
-        </a>
-      </p>
-      <p style="color: #aaa69f; font-size: 12px; line-height: 1.7">
-        This private link expires and can only be used once. Open it, then press
-        Continue to sign in. If you request a fresh link, use the newest email.
-      </p>
-      <p style="color: #aaa69f; font-size: 12px">
-        If you didn't request this email, you can ignore it.
-      </p>
-    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellspacing="0"
+            cellpadding="0"
+            style="
+              max-width: 480px;
+              background-color: #191b1e;
+              border: 1px solid #3b3e42;
+            "
+          >
+            <tr>
+              <td style="padding: 32px 24px">
+                <p
+                  style="
+                    margin: 0 0 20px;
+                    color: #adafb2;
+                    font-size: 11px;
+                    letter-spacing: 2px;
+                  "
+                >
+                  SIGN-IN LINK
+                </p>
+                <h1
+                  style="
+                    margin: 0 0 24px;
+                    color: #f0f0ed;
+                    font-size: 28px;
+                    line-height: 1.2;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                  "
+                >
+                  LIFE IN JAPAN
+                </h1>
+                <p
+                  style="
+                    margin: 0 0 28px;
+                    color: #d2d3d4;
+                    font-size: 15px;
+                    line-height: 1.7;
+                  "
+                >
+                  Your sign-in link is ready. Open Life in Japan to read the
+                  latest journal entries.
+                </p>
+                <table role="presentation" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td bgcolor="#d6d4cd">
+                      <a
+                        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email"
+                        style="
+                          display: inline-block;
+                          padding: 14px 24px;
+                          border: 1px solid #d6d4cd;
+                          color: #101113;
+                          background-color: #d6d4cd;
+                          font-size: 14px;
+                          line-height: 20px;
+                          font-weight: 600;
+                          text-decoration: none;
+                        "
+                        >Sign in</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p
+                  style="
+                    margin: 28px 0 0;
+                    color: #adafb2;
+                    font-size: 12px;
+                    line-height: 1.7;
+                  "
+                >
+                  This link expires and can be used once. Open it, then choose
+                  Continue to Life in Japan. Please don't forward it.
+                </p>
+                <p
+                  style="
+                    margin: 12px 0 0;
+                    color: #adafb2;
+                    font-size: 12px;
+                    line-height: 1.7;
+                  "
+                >
+                  If you didn't request this email, you can ignore it.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
