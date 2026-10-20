@@ -2,6 +2,8 @@
 
 Status: accepted, October 20, 2026.
 
+The map marker presentation is superseded by [ADR 007](007-city-area-map.md).
+
 This supersedes the visitor visual treatment in 005. The corporate reference
 is https://www.fromsoftware.jp/ww/: spacious monochrome navigation over the
 landing content, a near-black background and clear sans-serif type. No game

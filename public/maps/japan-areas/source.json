@@ -1,0 +1,11 @@
+{
+  "source": "geoBoundaries gbOpen JPN ADM2",
+  "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/JPN/ADM2/geoBoundaries-JPN-ADM2_simplified.geojson",
+  "upstreamSha256": "c1c3f4d70bf7d02ef3fd2f98410597ac714c521280520fc7e85073fdee75af46",
+  "representedYear": 2017,
+  "sourceAttribution": "OpenStreetMap contributors, Wambacher; geoBoundaries / William & Mary geoLab",
+  "datasetLicense": "https://creativecommons.org/licenses/by/4.0/",
+  "upstreamReportedLicense": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "openStreetMapLicense": "https://www.openstreetmap.org/copyright",
+  "modifications": "Reduced properties, 0.001 degree generalization, 5 decimal coordinates, 64-feature chunks; added Tokyo 23-ward composite."
+}

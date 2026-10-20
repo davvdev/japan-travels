@@ -16,6 +16,13 @@ import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 import { initialTravelCamera, styleTravelMap } from '@/lib/maps/presentation';
 import { LoadingSpinner } from '@/components/loading-spinner';
 import { cartoResourceUrl, loadBasemapStyle } from '@/lib/maps/basemap';
+import {
+  addVisitedCityAreas,
+  buildVisitedCityAreas,
+  loadCityBoundaries,
+  VISITED_CITY_FILL,
+} from '@/lib/maps/city-areas';
+import { placeCityLabel, type LabelBox } from '@/lib/maps/label-placement';
 
 export function TravelMap({
   places,
@@ -47,8 +54,15 @@ export function TravelMap({
         let style: StyleSpecification = await loadBasemapStyle(
           controller.signal,
         );
+        const boundaries = await loadCityBoundaries(places, controller.signal);
         if (cancelled || !container.current) return;
+        const recentPlaceIds = new Set(
+          latestStory?.places.map((place) => place.id),
+        );
+        const areas = buildVisitedCityAreas(places, boundaries, recentPlaceIds);
         style = styleTravelMap(style, locale);
+        addVisitedCityAreas(style, areas);
+        container.current.dataset.areaCount = String(areas.features.length);
         const isPhone = window.matchMedia(
           '(max-width: 620px), (pointer: coarse) and (max-height: 620px)',
         ).matches;
@@ -99,10 +113,7 @@ export function TravelMap({
           'bottom-right',
         );
 
-        const recentPlaceIds = new Set(
-          latestStory?.places.map((place) => place.id),
-        );
-        let markers: Marker[] = [];
+        const markers: Marker[] = [];
         let openPopup: Popup | undefined;
         function placePopup(place: HomeMapPlace) {
           const content = document.createElement('div');
@@ -155,121 +166,142 @@ export function TravelMap({
           content.append(link);
           return content;
         }
-        selectPlaceRef.current = (place) => {
-          map.flyTo({
-            center: [place.longitude, place.latitude],
-            zoom: Math.max(map.getZoom(), 9),
-            essential: false,
-          });
+        function openPlacePopup(
+          place: HomeMapPlace,
+          focusAfterOpen: boolean,
+          coordinates: [number, number] = [place.longitude, place.latitude],
+        ) {
           openPopup?.remove();
+          if (isPhone && focusAfterOpen)
+            map.panTo(coordinates, { duration: 0 });
           openPopup = new M.Popup({
-            offset: 26,
+            offset: 16,
+            anchor: isPhone ? 'top' : undefined,
             maxWidth: '300px',
-            focusAfterOpen: false,
+            focusAfterOpen,
           })
-            .setLngLat([place.longitude, place.latitude])
+            .setLngLat(coordinates)
             .setDOMContent(placePopup(place))
             .addTo(map);
+        }
+        selectPlaceRef.current = (place) => {
+          const camera = {
+            center: [place.longitude, place.latitude] as [number, number],
+            zoom: Math.max(map.getZoom(), 9),
+          };
+          if (isPhone) map.jumpTo(camera);
+          else
+            map.flyTo({
+              ...camera,
+              essential: false,
+            });
+          openPlacePopup(place, false);
         };
-
-        function updateMarkers() {
-          for (const marker of markers) marker.remove();
-          markers = [];
-          const groups: HomeMapPlace[][] = [];
-          for (const place of places) {
-            const point = map.project([place.longitude, place.latitude]);
-            const group = groups.find(
-              ([first]) =>
-                point.dist(map.project([first.longitude, first.latitude])) < 48,
+        if (areas.features.length) {
+          map.on('click', VISITED_CITY_FILL, (event) => {
+            const place = places.find(
+              (place) => place.id === event.features?.[0].properties?.placeId,
             );
-            if (group) group.push(place);
-            else groups.push([place]);
-          }
-          for (const group of groups) {
-            const isNew = group.some((place) => recentPlaceIds.has(place.id));
+            if (place)
+              openPlacePopup(place, true, [event.lngLat.lng, event.lngLat.lat]);
+          });
+          map.on('mouseenter', VISITED_CITY_FILL, () => {
+            map.getCanvas().style.cursor = 'pointer';
+          });
+          map.on('mouseleave', VISITED_CITY_FILL, () => {
+            map.getCanvas().style.cursor = '';
+          });
+        }
+
+        const labels = [...places]
+          .sort((a, b) => b.latitude - a.latitude || a.longitude - b.longitude)
+          .map((place) => {
+            const isNew = recentPlaceIds.has(place.id);
             const icon = document.createElement('button');
             icon.type = 'button';
-            icon.className = `travel-marker ${isNew ? 'travel-marker--new' : ''}`;
-            const title =
-              group.length === 1
-                ? translate(locale, 'storiesFrom', { place: group[0].name })
-                : translate(locale, 'groupedPlaces', {
-                    count: group.length,
-                    places: group.map((place) => place.name).join(', '),
-                  });
-            icon.title = title;
-            icon.setAttribute('aria-label', title);
-            const pin = document.createElement('span');
-            pin.className = 'travel-marker__pin';
-            pin.setAttribute('aria-hidden', 'true');
-            pin.textContent = group.length > 1 ? String(group.length) : '';
-            icon.append(pin);
+            icon.className = `travel-marker travel-area-marker ${isNew ? 'travel-marker--new' : ''}`;
+            icon.setAttribute(
+              'aria-label',
+              translate(locale, 'storiesFrom', { place: place.name }),
+            );
+            const color =
+              areas.features.find(
+                (feature) => feature.properties.placeId === place.id,
+              )?.properties.color ?? '#d1d3d6';
+            icon.style.setProperty('--area-color', color);
+            const leader = document.createElement('span');
+            leader.className = 'travel-area-marker__leader';
+            leader.setAttribute('aria-hidden', 'true');
+            icon.append(leader);
             const label = document.createElement('span');
             label.className = 'travel-marker__label';
             label.setAttribute('aria-hidden', 'true');
-            label.textContent = group.length === 1 ? group[0].name : title;
-            icon.append(label);
+            label.textContent = place.name;
             if (isNew) {
               const badge = document.createElement('span');
               badge.className = 'travel-marker__new';
               badge.textContent = translate(locale, 'newStoryBadge');
-              icon.append(badge);
+              label.append(badge);
             }
-            const coordinates: [number, number] = [
-              group.reduce((sum, place) => sum + place.longitude, 0) /
-                group.length,
-              group.reduce((sum, place) => sum + place.latitude, 0) /
-                group.length,
-            ];
+            icon.append(label);
             icon.addEventListener('click', (event) => {
               event.stopPropagation();
-              openPopup?.remove();
-              const popupContent = document.createElement('div');
-              const sorted = [...group].sort(
-                (a, b) =>
-                  Number(recentPlaceIds.has(b.id)) -
-                  Number(recentPlaceIds.has(a.id)),
-              );
-              for (const place of sorted)
-                popupContent.append(placePopup(place));
-              if (group.length > 1) {
-                const explore = document.createElement('button');
-                explore.type = 'button';
-                explore.className = 'map-cluster-explore';
-                explore.textContent = translate(locale, 'zoomPlaces');
-                explore.addEventListener('click', () => {
-                  const bounds = new M.LngLatBounds();
-                  for (const place of group)
-                    bounds.extend([place.longitude, place.latitude]);
-                  openPopup?.remove();
-                  map.fitBounds(bounds, {
-                    padding: 60,
-                    maxZoom: Math.min(map.getZoom() + 3, 17),
-                  });
-                });
-                popupContent.append(explore);
-              }
-              openPopup = new M.Popup({
-                offset: 26,
-                maxWidth: '300px',
-                focusAfterOpen: true,
-              })
-                .setLngLat(coordinates)
-                .setDOMContent(popupContent)
-                .addTo(map);
+              openPlacePopup(place, true);
             });
-            markers.push(
-              new M.Marker({
-                element: icon,
-                anchor: 'center',
-                pitchAlignment: 'viewport',
-                rotationAlignment: 'viewport',
-              })
-                .setLngLat(coordinates)
-                .addTo(map),
-            );
+            const marker = new M.Marker({
+              element: icon,
+              anchor: 'center',
+              pitchAlignment: 'viewport',
+              rotationAlignment: 'viewport',
+            })
+              .setLngLat([place.longitude, place.latitude])
+              .addTo(map);
+            markers.push(marker);
+            return { place, icon, leader, marker };
+          });
+
+        function positionLabels() {
+          if (!container.current) return;
+          const frame = container.current.getBoundingClientRect();
+          const occupied: LabelBox[] = [];
+          const shell = container.current.closest('.journal-site');
+          for (const element of shell?.querySelectorAll(
+            '.site-header, .map-search, .travel-map__counter, .maplibregl-ctrl-group, .home-polls',
+          ) ?? []) {
+            const box = element.getBoundingClientRect();
+            occupied.push({
+              x: box.x - frame.x,
+              y: box.y - frame.y,
+              width: box.width,
+              height: box.height,
+            });
+          }
+          for (const { place, icon, leader, marker } of labels) {
+            const point = map.project([place.longitude, place.latitude]);
+            const visible =
+              point.x > -100 &&
+              point.x < frame.width + 100 &&
+              point.y > -100 &&
+              point.y < frame.height + 100;
+            const [x, y] = visible
+              ? placeCityLabel(
+                  point,
+                  icon.offsetWidth,
+                  icon.offsetHeight,
+                  occupied,
+                  { width: frame.width, height: frame.height },
+                )
+              : [0, 0];
+            marker.setOffset([x, y]);
+            leader.style.width = `${Math.hypot(x, y)}px`;
+            leader.style.transform = `rotate(${Math.atan2(-y, -x)}rad)`;
           }
         }
+        // Labels stay independent during zoom, pan, rotation and resizing.
+        // Only their screen offsets move; municipal fills remain geographic.
+        map.on('move', positionLabels);
+        map.on('resize', positionLabels);
+        map.on('load', positionLabels);
 
         // Keep Japan prominent as in the reference. Once there are visits,
         // frame the actual journey, including destinations in other countries.
@@ -279,9 +311,6 @@ export function TravelMap({
             bounds.extend([place.longitude, place.latitude]);
           map.fitBounds(bounds, { padding: 70, maxZoom: 7, duration: 0 });
         }
-        // Rotation and tilt change screen-space distances just like zoom does.
-        // Rebuild clusters only when a gesture finishes, not on every frame.
-        map.on('moveend', updateMarkers);
         function recordCamera() {
           if (container.current) {
             container.current.dataset.center = map
@@ -295,9 +324,16 @@ export function TravelMap({
         }
         map.on('moveend', recordCamera);
         recordCamera();
-        updateMarkers();
-        const observer = new ResizeObserver(() => map.resize());
+        positionLabels();
+        const observer = new ResizeObserver(() => {
+          map.resize();
+          positionLabels();
+        });
         observer.observe(container.current);
+        const header = container.current
+          .closest('.journal-site')
+          ?.querySelector('.site-header');
+        if (header) observer.observe(header);
         dispose = () => {
           observer.disconnect();
           openPopup?.remove();

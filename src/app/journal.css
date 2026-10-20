@@ -527,104 +527,79 @@ body:has(.public-information)::before {
     border-radius: 0;
     box-shadow: 0 8px 32px #0004;
   }
-  /* Centered locator rings replace the old teardrop pin silhouette. */
-  .travel-marker {
-    width: 44px;
-    height: 44px;
-    overflow: visible;
-    border-radius: 50%;
-    color: #f0f0ed;
+  /* Independent city labels sit above the geographic fills. */
+  .travel-marker.travel-area-marker {
+    width: max-content;
+    height: auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 7px 0;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    isolation: isolate;
   }
-  .travel-marker::before {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(currentColor, currentColor) center top / 1px 4px no-repeat,
-      linear-gradient(currentColor, currentColor) center bottom / 1px 4px
-        no-repeat,
-      linear-gradient(currentColor, currentColor) left center / 4px 1px
-        no-repeat,
-      linear-gradient(currentColor, currentColor) right center / 4px 1px
-        no-repeat;
-    content: '';
-    pointer-events: none;
+  .travel-area-marker::before {
+    display: none;
   }
-  .travel-marker .travel-marker__pin,
-  .travel-marker .travel-marker__pin:not(:empty) {
-    inset: 8px;
-    display: grid;
-    place-items: center;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    color: #f0f0ed;
-    background: #10151bf5;
-    box-shadow:
-      0 0 0 4px #10151b66,
-      0 2px 8px #0006;
+  .travel-area-marker .travel-marker__label {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    max-width: 200px;
+    min-height: 30px;
+    padding: 5px 8px;
+    border: 1px solid var(--area-color);
+    border-radius: 2px;
+    color: #f3f4f5;
+    background: #141a20ed;
     font-family: var(--sans);
     font-size: 12px;
     font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    opacity: 1;
     transform: none;
-    transition:
-      background 160ms,
-      box-shadow 160ms;
+    box-shadow: 0 2px 8px #0004;
+    pointer-events: none;
   }
-  .travel-marker .travel-marker__pin::before {
-    position: absolute;
-    inset: -7px;
-    border: 1px solid #f0f0ed66;
-    border-radius: 50%;
-    content: '';
-  }
-  .travel-marker .travel-marker__pin::after {
-    display: block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-    content: '';
-  }
-  .travel-marker .travel-marker__pin:not(:empty)::after {
-    display: none;
-  }
-  .travel-marker--new .travel-marker__pin::before {
-    border-color: #f0f0ed;
-  }
-  .travel-marker:hover .travel-marker__pin,
-  .travel-marker:focus-visible .travel-marker__pin {
+  .travel-area-marker:hover .travel-marker__label,
+  .travel-area-marker:focus-visible .travel-marker__label {
     color: #101113;
-    background: #f0f0ed;
-    box-shadow:
-      0 0 0 4px #f0f0ed26,
-      0 2px 8px #0006;
+    background: #f3f4f5;
   }
-  .travel-marker:focus-visible {
+  .travel-area-marker:focus-visible {
     outline: 2px solid #fff;
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
-  .travel-marker .travel-marker__new {
-    inset: auto auto 49px 50%;
-    padding: 3px 7px;
-    border: 1px solid #ffffff80;
-    border-radius: 2px;
-    color: #f0f0ed;
-    background: #101113;
-    font-size: 9px;
+  .travel-area-marker .travel-area-marker__leader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    height: 1px;
+    background: var(--area-color);
+    transform-origin: left center;
+    pointer-events: none;
+  }
+  .travel-area-marker .travel-marker__new {
+    position: static;
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 2px 4px;
+    border: 1px solid currentColor;
+    border-radius: 1px;
+    color: inherit;
+    background: transparent;
+    font-size: 8px;
     font-weight: 400;
     line-height: 1.2;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.06em;
+    transform: none;
     box-shadow: none;
-    transform: translateX(-50%);
-  }
-  .travel-marker .travel-marker__label {
-    bottom: 49px;
-    border: 1px solid #ffffff60;
-    border-radius: 2px;
-    font-weight: 400;
-    box-shadow: 0 4px 16px #0004;
-  }
-  .travel-marker--new .travel-marker__label {
-    bottom: 76px;
   }
   .map-new-badge {
     border: 1px solid var(--line);

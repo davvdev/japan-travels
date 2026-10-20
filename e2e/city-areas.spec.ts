@@ -1,0 +1,184 @@
+import AxeBuilder from '@axe-core/playwright';
+import { createClient } from '@supabase/supabase-js';
+import { expect, test } from '@playwright/test';
+import type { Database } from '../src/lib/supabase/database.types';
+import { installLocalMapStyle } from './map-fixture';
+
+// This exercises three close, real cities against the actual bundled boundaries.
+test('Kyoto, Nara and Osaka have separate filled areas and usable labels at every zoom', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.setTimeout(90000);
+  await installLocalMapStyle(context);
+  const geography = await context.request.get('/maps/japan-areas/index.json');
+  expect(geography.status()).toBe(200);
+  expect(geography.headers()['content-type']).toContain('application/json');
+  const journal = await context.request.get('/journal', { maxRedirects: 0 });
+  expect(journal.status()).toBe(307);
+  expect(journal.headers().location).toContain('/login');
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname))
+    throw new Error('City area checks require local Supabase.');
+  const admin = createClient<Database>(url, process.env.SUPABASE_SECRET_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: link, error } = await admin.auth.admin.generateLink({
+    type: 'magiclink',
+    email: process.env.ADMIN_EMAIL ?? 'admin@example.test',
+  });
+  expect(error).toBeNull();
+  const actor = link.user!.id;
+  const suffix = Date.now();
+  const cities = [
+    { name: 'Kyoto', latitude: 35.0116, longitude: 135.7681 },
+    { name: 'Nara', latitude: 34.6851, longitude: 135.8048 },
+    { name: 'Osaka', latitude: 34.6937, longitude: 135.5023 },
+  ];
+  let postId: string | undefined;
+  const placeIds: string[] = [];
+  try {
+    for (const city of cities) {
+      const { data, error } = await admin
+        .from('places')
+        .insert({
+          name: city.name,
+          slug: `area-check-${city.name.toLowerCase()}-${suffix}`,
+          region: `Area check ${suffix}`,
+          country_code: 'JP',
+          representative_latitude: city.latitude,
+          representative_longitude: city.longitude,
+          created_by: actor,
+        })
+        .select('id')
+        .single();
+      expect(error).toBeNull();
+      placeIds.push(data!.id);
+    }
+    const { data: post, error: postError } = await admin
+      .from('posts')
+      .insert({
+        title: `City area check ${suffix}`,
+        slug: `city-area-check-${suffix}`,
+        state: 'published',
+        first_published_at: new Date().toISOString(),
+        created_by: actor,
+        updated_by: actor,
+      })
+      .select('id')
+      .single();
+    expect(postError).toBeNull();
+    postId = post!.id;
+    const { error: sectionsError } = await admin.from('post_sections').insert(
+      cities.map((city, position) => ({
+        post_id: postId!,
+        place_id: placeIds[position],
+        heading: city.name,
+        position,
+        anchor: city.name.toLowerCase(),
+      })),
+    );
+    expect(sectionsError).toBeNull();
+    await page.goto(
+      `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
+    );
+    await page
+      .getByRole('button', { name: 'Continue to Life in Japan' })
+      .click();
+    await expect(page).toHaveURL('/');
+    const map = page.locator('.travel-map__canvas');
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-area-count')))
+      .toBeGreaterThanOrEqual(3);
+    await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText(
+      'geoBoundaries',
+    );
+    const labels = page.locator('.travel-area-marker.travel-marker--new');
+    await expect(labels).toHaveCount(3);
+    await expect(
+      page.locator('.travel-marker__pin, .map-cluster-explore'),
+    ).toHaveCount(0);
+    const search = page.locator('.map-search input');
+    await search.fill('Kyoto');
+    await search.press('Enter');
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeGreaterThanOrEqual(9);
+    await page.locator('.maplibregl-popup-close-button').click();
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+      await expect
+        .poll(async () => Number(await map.getAttribute('data-zoom')))
+        .toBeLessThanOrEqual(8.1 - i);
+    }
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeLessThanOrEqual(6.1);
+    await expect(labels).toHaveCount(3);
+    const boxes = [];
+    for (const city of cities) {
+      const label = labels.filter({ hasText: city.name });
+      await expect(label).toBeVisible();
+      boxes.push((await label.boundingBox())!);
+    }
+    for (const city of cities) {
+      const label = labels.filter({ hasText: city.name });
+      await label.focus();
+      await label.press('Enter');
+      await expect(page.locator('.map-place-popup > strong')).toHaveText(
+        city.name,
+      );
+      await page.locator('.maplibregl-popup-close-button').click();
+    }
+    for (const [index, a] of boxes.entries())
+      for (const b of boxes.slice(index + 1))
+        expect(
+          a.x + a.width <= b.x ||
+            b.x + b.width <= a.x ||
+            a.y + a.height <= b.y ||
+            b.y + b.height <= a.y,
+        ).toBe(true);
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .include('.travel-map')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    await page.screenshot({
+      path: testInfo.outputPath('separate-city-areas.png'),
+      fullPage: true,
+    });
+    await search.fill('Kyoto');
+    await search.press('Enter');
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeGreaterThanOrEqual(9);
+    await page.locator('.maplibregl-popup-close-button').click();
+    for (let i = 0; i < 3; i++) {
+      await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+      await expect
+        .poll(async () => Number(await map.getAttribute('data-zoom')))
+        .toBeGreaterThanOrEqual(9.9 + i);
+    }
+    await expect
+      .poll(async () => Number(await map.getAttribute('data-zoom')))
+      .toBeGreaterThanOrEqual(11.9);
+    const canvas = map.locator('canvas');
+    const bounds = (await canvas.boundingBox())!;
+    await canvas.click({
+      position: { x: bounds.width / 2 + 80, y: bounds.height / 2 },
+    });
+    await expect(page.locator('.map-place-popup > strong')).toHaveText('Kyoto');
+  } finally {
+    if (postId)
+      expect(
+        (await admin.from('posts').delete().eq('id', postId)).error,
+      ).toBeNull();
+    if (placeIds.length)
+      expect(
+        (await admin.from('places').delete().in('id', placeIds)).error,
+      ).toBeNull();
+  }
+});

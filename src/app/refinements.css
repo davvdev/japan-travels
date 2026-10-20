@@ -678,15 +678,7 @@
   font-size: 0.6rem;
   font-weight: 900;
 }
-.map-cluster-explore {
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 8px;
-  border: 1px solid var(--ink);
-  color: var(--ink);
-  background: var(--paper);
-  cursor: pointer;
-}
+
 .settings-panel {
   width: min(700px, calc(100% - 48px));
   margin: clamp(28px, 6vh, 64px) auto;

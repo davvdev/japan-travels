@@ -24,13 +24,13 @@ photo storage. Gmail SMTP sends invitations, sign-in links, and opt-in story/pol
 notifications. No Geoapify account or paid service is required for this setup.
 
 Invited visitors can pan and zoom a detailed MapLibre map with a CARTO Positron
-vector basemap, navigate published city markers,
+vector basemap, navigate separately shaded Japanese city areas and city labels,
 search visited destinations directly on the map, browse full photo/video stories, manage
 publication email consent, and cast or change one choice in an open destination
 poll alongside the home-page map. Closed polls remain visible with totals
 for invited visitors until archived. The home page contains only the current
 unarchived poll, if one exists, map, and header;
-the newest story's destination pins have a localized NEW indicator. There is never a story panel
+the newest story's city labels have a localized NEW indicator. There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.

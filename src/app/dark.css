@@ -951,8 +951,6 @@ a.admin-card:hover p,
     -3px 3px 0 #6c2623,
     -6px 6px 12px #0005;
 }
-.map-cluster-explore:hover,
-.map-cluster-explore:focus-visible,
 .travel-map .maplibregl-popup-close-button:hover {
   color: var(--ink);
   background: var(--surface-dark);

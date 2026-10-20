@@ -10,4 +10,6 @@ local-backups/
 .local-tools/
 supabase/.temp/
 public/maps/world.geojson
+# Reproducible public geographic data, kept compact for transfer.
+public/maps/japan-areas/
 public/maplibre/

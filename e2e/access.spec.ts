@@ -734,7 +734,7 @@ async function verifyPublishing(
     name: 'Travel map',
     exact: true,
   });
-  // A nearby real visited city may cluster with this synthetic destination.
+  // Every destination retains its own independently selectable label.
   const marker = map.getByRole('button', { name: /\bNara\b/ }).first();
   await expect(marker.locator('.travel-marker__new')).toHaveText('NEW');
   await marker.focus();
