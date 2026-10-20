@@ -114,7 +114,7 @@ body.japan-theme {
   :is(a, .text-button) {
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 1.5;
@@ -457,9 +457,20 @@ body.japan-theme {
   color: var(--ink);
   background: #102733;
 }
+.japan-theme .journal-site .travel-map__counter {
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+.japan-theme .journal-site .travel-map__counter span {
+  min-width: 0;
+}
 .japan-theme .journal-site .travel-map__counter strong {
   color: var(--gold);
   font-family: var(--serif);
+  font-size: 1.375rem;
 }
 .japan-theme .journal-site .home-screen :is(.home-polls, .home-poll) {
   border-color: #d5ceac80;
@@ -602,8 +613,17 @@ body.japan-theme {
     :is(.journal-site, .admin-workspace)
     .account-nav
     :is(a, .text-button) {
-    font-size: 13px;
+    font-size: 16px;
     letter-spacing: 0.06em;
+  }
+  .japan-theme .journal-site .travel-map__counter {
+    padding-right: 8px;
+    font-size: 14px;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+  .japan-theme .journal-site .travel-map__counter strong {
+    font-size: 1.25rem;
   }
   .japan-theme
     :is(.journal-site, .admin-workspace)

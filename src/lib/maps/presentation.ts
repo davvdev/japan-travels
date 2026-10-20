@@ -1,11 +1,10 @@
-import type { CameraOptions, StyleSpecification } from 'maplibre-gl';
+import type { CameraOptions, Map, StyleSpecification } from 'maplibre-gl';
 import type { VisitorLocale } from '@/lib/i18n/messages';
 
-// The reference opens over Shikoku/Kyushu looking along western Japan, rather
-// than framing the entire country from directly above. Preserve this desktop
-// view; the narrower phone viewport starts around Tokyo instead.
+// Keep the oblique view along western Japan. Desktop framing then brings
+// Gotō and Yakushima just inside the left and bottom edges of each viewport.
 export const JAPAN_CAMERA = {
-  center: [132.911533, 33.074278] as [number, number],
+  center: [131.96, 32.58] as [number, number],
   zoom: 7,
   bearing: 20,
   pitch: 60,
@@ -18,6 +17,31 @@ export const TOKYO_CAMERA = {
 
 export function initialTravelCamera(isPhone: boolean): CameraOptions {
   return isPhone ? TOKYO_CAMERA : JAPAN_CAMERA;
+}
+
+export function frameSouthwestJapan(map: Map): CameraOptions {
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  const goto: [number, number] = [128.6, 32.7];
+  const yakushima: [number, number] = [130.5, 30.23];
+  const left = Math.min(64, width * 0.08);
+
+  // Set the southern edge first, then pan horizontally in the tilted map.
+  // Keeping Gotō's screen y preserves Yakushima's bottom clearance.
+  const southern = map.project(yakushima);
+  map.jumpTo(
+    map.calculateAnchoredCameraOptions({
+      anchorLocation: yakushima,
+      anchorScreenPoint: [southern.x, height - 56],
+    }),
+  );
+  const western = map.project(goto);
+  map.jumpTo(
+    map.calculateAnchoredCameraOptions({
+      anchorLocation: goto,
+      anchorScreenPoint: [left, western.y],
+    }),
+  );
+  return { ...JAPAN_CAMERA, center: map.getCenter().toArray() };
 }
 
 export const MAP_PALETTE = {

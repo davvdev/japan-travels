@@ -17,6 +17,7 @@ import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 import {
   addMapRelief,
+  frameSouthwestJapan,
   initialTravelCamera,
   styleTravelMap,
 } from '@/lib/maps/presentation';
@@ -116,6 +117,9 @@ export function TravelMap({
             'Popup.Close': translate(locale, 'closePopup'),
           },
         });
+        const openingCamera = isPhone
+          ? initialTravelCamera(true)
+          : frameSouthwestJapan(map);
         mapRef.current = map;
         dispose = () => {
           map.remove();
@@ -145,7 +149,7 @@ export function TravelMap({
                 selectedPlaceId = '';
                 selectTrip('', false);
                 map.easeTo({
-                  ...initialTravelCamera(isPhone),
+                  ...openingCamera,
                   duration: window.matchMedia(
                     '(prefers-reduced-motion: reduce)',
                   ).matches

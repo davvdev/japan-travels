@@ -56,8 +56,10 @@ and processing retries are available directly in the story editor; there is no
 separate Photo Intake page. `/admin` opens Stories rather than a
 separate dashboard. BACK always returns to the home page.
 On phones, navigation and forms use larger touch targets, less panel spacing,
-and stacked invitation/delivery records. The map starts at Tokyo on phones only;
-the approved western-Japan desktop camera is unchanged. Mobile map controls use
+and stacked invitation/delivery records. The map starts at Tokyo on phones;
+desktop opening views place Gotō near the left edge and Yakushima near the
+bottom, with modest coastal margins and Okinawa outside the initial view.
+Mobile map controls use
 one search row and a compact zoom/counter row, preserving visible attribution.
 
 The map uses blue-teal water, green land, jade woodland and coordinated city

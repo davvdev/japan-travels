@@ -60,9 +60,9 @@ function providerStyle(): StyleSpecification {
 }
 
 describe('travel map presentation', () => {
-  it('preserves the approved reference camera on desktop', () => {
+  it('starts with a tilted southwestern Japan camera before viewport framing', () => {
     expect(JAPAN_CAMERA).toEqual({
-      center: [132.911533, 33.074278],
+      center: [131.96, 32.58],
       zoom: 7,
       pitch: 60,
       bearing: 20,
