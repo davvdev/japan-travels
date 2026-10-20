@@ -11,10 +11,20 @@ import type {
 import type {
   HomeLatestStory,
   HomeMapPlace,
+  HomeMapTrip,
 } from '@/lib/content/visitor-types';
 import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
-import { initialTravelCamera, styleTravelMap } from '@/lib/maps/presentation';
+import {
+  addMapRelief,
+  initialTravelCamera,
+  styleTravelMap,
+} from '@/lib/maps/presentation';
+import {
+  addTripRoutes,
+  TRIP_ROUTE_LINE,
+  tripRoutePaint,
+} from '@/lib/maps/trip-routes';
 import { LoadingSpinner } from '@/components/loading-spinner';
 import { cartoResourceUrl, loadBasemapStyle } from '@/lib/maps/basemap';
 import {
@@ -22,21 +32,31 @@ import {
   buildVisitedCityAreas,
   loadCityBoundaries,
   VISITED_CITY_FILL,
+  CITY_AREA_SOURCE,
 } from '@/lib/maps/city-areas';
 import { placeCityLabel, type LabelBox } from '@/lib/maps/label-placement';
 
+const EMPTY_TRIPS: HomeMapTrip[] = [];
+
 export function TravelMap({
   places,
+  trips = EMPTY_TRIPS,
   latestStory = null,
   locale = 'en',
 }: {
   places: HomeMapPlace[];
+  trips?: HomeMapTrip[];
   latestStory?: HomeLatestStory | null;
   locale?: VisitorLocale;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const selectPlaceRef = useRef<((place: HomeMapPlace) => void) | null>(null);
+  const selectTripRef = useRef<((id: string, fit?: boolean) => void) | null>(
+    null,
+  );
+  const selectedTripRef = useRef('');
+  const [selectedTripId, setSelectedTripId] = useState('');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
@@ -62,7 +82,9 @@ export function TravelMap({
         );
         const areas = buildVisitedCityAreas(places, boundaries, recentPlaceIds);
         style = styleTravelMap(style, locale);
+        addMapRelief(style);
         addVisitedCityAreas(style, areas);
+        addTripRoutes(style, trips, places);
         container.current.dataset.areaCount = String(areas.features.length);
         const isPhone = window.matchMedia(
           '(max-width: 620px), (pointer: coarse) and (max-height: 620px)',
@@ -99,9 +121,45 @@ export function TravelMap({
           map.remove();
           mapRef.current = null;
           selectPlaceRef.current = null;
+          selectTripRef.current = null;
         };
         map.addControl(
           new M.NavigationControl({ showCompass: false }),
+          'top-left',
+        );
+        let resetControl: HTMLDivElement | undefined;
+        map.addControl(
+          {
+            onAdd() {
+              resetControl = document.createElement('div');
+              resetControl.className =
+                'maplibregl-ctrl maplibregl-ctrl-group map-reset-control';
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.title = translate(locale, 'resetMapView');
+              button.setAttribute('aria-label', button.title);
+              button.innerHTML =
+                '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9a8 8 0 1 1-.2 5M4 4v5h5"/><path d="m12 7 3 8-3-2-3 2 3-8Z"/></svg>';
+              button.addEventListener('click', () => {
+                openPopup?.remove();
+                selectedPlaceId = '';
+                selectTrip('', false);
+                map.easeTo({
+                  ...initialTravelCamera(isPhone),
+                  duration: window.matchMedia(
+                    '(prefers-reduced-motion: reduce)',
+                  ).matches
+                    ? 0
+                    : 450,
+                });
+              });
+              resetControl.append(button);
+              return resetControl;
+            },
+            onRemove() {
+              resetControl?.remove();
+            },
+          },
           'top-left',
         );
         map.addControl(
@@ -116,7 +174,95 @@ export function TravelMap({
 
         const markers: Marker[] = [];
         let openPopup: Popup | undefined;
+        let selectedPlaceId = '';
         let popupLabel: { icon: HTMLButtonElement; marker: Marker } | undefined;
+        function updateHighlights() {
+          const trip = trips.find(
+            (trip) => trip.id === selectedTripRef.current,
+          );
+          const related = new Set(trip?.stops ?? []);
+          for (const { place, icon } of labels) {
+            icon.classList.toggle(
+              'travel-marker--selected',
+              place.id === selectedPlaceId,
+            );
+            icon.classList.toggle(
+              'travel-marker--related',
+              related.has(place.id),
+            );
+            icon.classList.toggle(
+              'travel-marker--muted',
+              Boolean(trip) && !related.has(place.id),
+            );
+          }
+          if (map.getSource(CITY_AREA_SOURCE)) {
+            for (const feature of areas.features)
+              map.setFeatureState(
+                { source: CITY_AREA_SOURCE, id: feature.id },
+                {
+                  active: feature.id === selectedPlaceId,
+                  related: related.has(feature.properties.placeId),
+                  muted:
+                    Boolean(trip) && !related.has(feature.properties.placeId),
+                },
+              );
+          }
+          if (map.getLayer(TRIP_ROUTE_LINE)) {
+            const paint = tripRoutePaint(selectedTripRef.current);
+            map.setPaintProperty(
+              TRIP_ROUTE_LINE,
+              'line-color',
+              paint['line-color'],
+            );
+            map.setPaintProperty(
+              TRIP_ROUTE_LINE,
+              'line-width',
+              paint['line-width'],
+            );
+            map.setPaintProperty(
+              TRIP_ROUTE_LINE,
+              'line-opacity',
+              paint['line-opacity'],
+            );
+          }
+          if (container.current) {
+            container.current.dataset.selectedTrip = trip?.id ?? '';
+            container.current.dataset.tripStopCount = String(related.size);
+          }
+        }
+        function selectTrip(id: string, fit = false) {
+          const trip = trips.find((trip) => trip.id === id);
+          selectedTripRef.current = trip?.id ?? '';
+          setSelectedTripId(selectedTripRef.current);
+          updateHighlights();
+          requestAnimationFrame(positionLabels);
+          if (fit && trip) {
+            openPopup?.remove();
+            const bounds = new M.LngLatBounds();
+            for (const id of trip.stops) {
+              const place = places.find((place) => place.id === id);
+              if (place) bounds.extend([place.longitude, place.latitude]);
+            }
+            if (!bounds.isEmpty())
+              map.fitBounds(bounds, {
+                padding: {
+                  top: Math.min(
+                    (container.current?.clientHeight ?? 800) * 0.45,
+                    popupPadding().top + 150,
+                  ),
+                  bottom: 50,
+                  left: isPhone ? 35 : 100,
+                  right: isPhone ? 35 : 100,
+                },
+                maxZoom: 9,
+                duration: window.matchMedia('(prefers-reduced-motion: reduce)')
+                  .matches
+                  ? 0
+                  : 450,
+              });
+          }
+        }
+        selectTripRef.current = selectTrip;
         function popupPadding() {
           const frame = container.current?.getBoundingClientRect();
           const header = container.current
@@ -171,6 +317,27 @@ export function TravelMap({
             { count: place.storyCount },
           );
           content.append(region, title, count);
+          const relatedTrips = trips.filter((trip) =>
+            trip.stops.includes(place.id),
+          );
+          if (relatedTrips.length > 1) {
+            const tripLabel = document.createElement('label');
+            tripLabel.className = 'map-place-popup__trip';
+            tripLabel.append(
+              document.createTextNode(translate(locale, 'mapTrip')),
+            );
+            const picker = document.createElement('select');
+            for (const trip of relatedTrips) {
+              const option = document.createElement('option');
+              option.value = trip.id;
+              option.textContent = trip.title;
+              picker.append(option);
+            }
+            picker.value = selectedTripRef.current;
+            picker.addEventListener('change', () => selectTrip(picker.value));
+            tripLabel.append(picker);
+            content.append(tripLabel);
+          }
           if (latestStory && recentPlaceIds.has(place.id)) {
             const newest = document.createElement('a');
             newest.className = 'map-place-popup__new';
@@ -209,6 +376,18 @@ export function TravelMap({
           label?: { icon: HTMLButtonElement; marker: Marker },
         ) {
           openPopup?.remove();
+          // Give the popup room on narrow screens without clearing any vote.
+          if (isPhone) {
+            const pollDock = container.current
+              ?.closest('.home-screen')
+              ?.querySelector<HTMLDetailsElement>('.home-polls');
+            if (pollDock) pollDock.open = false;
+          }
+          selectedPlaceId = place.id;
+          const related = trips.filter((trip) => trip.stops.includes(place.id));
+          if (!related.some((trip) => trip.id === selectedTripRef.current))
+            selectTrip(related[0]?.id ?? '');
+          updateHighlights();
           popupLabel = label;
           if (isPhone && focusAfterOpen)
             map.panTo(coordinates, { duration: 0 });
@@ -225,6 +404,8 @@ export function TravelMap({
           openPopup.on('close', () => {
             openPopup = undefined;
             popupLabel = undefined;
+            selectedPlaceId = '';
+            updateHighlights();
           });
         }
         selectPlaceRef.current = (place) => {
@@ -248,11 +429,29 @@ export function TravelMap({
             if (place)
               openPlacePopup(place, true, [event.lngLat.lng, event.lngLat.lat]);
           });
-          map.on('mouseenter', VISITED_CITY_FILL, () => {
+          let hovered: string | undefined;
+          map.on('mousemove', VISITED_CITY_FILL, (event) => {
             map.getCanvas().style.cursor = 'pointer';
+            if (hovered)
+              map.setFeatureState(
+                { source: CITY_AREA_SOURCE, id: hovered },
+                { hover: false },
+              );
+            hovered = event.features?.[0]?.properties?.placeId;
+            if (hovered)
+              map.setFeatureState(
+                { source: CITY_AREA_SOURCE, id: hovered },
+                { hover: true },
+              );
           });
           map.on('mouseleave', VISITED_CITY_FILL, () => {
             map.getCanvas().style.cursor = '';
+            if (hovered)
+              map.setFeatureState(
+                { source: CITY_AREA_SOURCE, id: hovered },
+                { hover: false },
+              );
+            hovered = undefined;
           });
         }
 
@@ -272,6 +471,20 @@ export function TravelMap({
                 (feature) => feature.properties.placeId === place.id,
               )?.properties.color ?? '#d1d3d6';
             icon.style.setProperty('--area-color', color);
+            icon.addEventListener('mouseenter', () => {
+              if (map.getSource(CITY_AREA_SOURCE))
+                map.setFeatureState(
+                  { source: CITY_AREA_SOURCE, id: place.id },
+                  { hover: true },
+                );
+            });
+            icon.addEventListener('mouseleave', () => {
+              if (map.getSource(CITY_AREA_SOURCE))
+                map.setFeatureState(
+                  { source: CITY_AREA_SOURCE, id: place.id },
+                  { hover: false },
+                );
+            });
             const leader = document.createElement('span');
             leader.className = 'travel-area-marker__leader';
             leader.setAttribute('aria-hidden', 'true');
@@ -309,7 +522,7 @@ export function TravelMap({
           const occupied: LabelBox[] = [];
           const shell = container.current.closest('.journal-site');
           for (const element of shell?.querySelectorAll(
-            '.site-header, .map-search, .travel-map__counter, .maplibregl-ctrl-group, .home-polls',
+            '.site-header, .map-search, .map-trip-picker, .travel-map__counter, .maplibregl-ctrl-group, .home-polls',
           ) ?? []) {
             const box = element.getBoundingClientRect();
             occupied.push({
@@ -347,6 +560,7 @@ export function TravelMap({
         map.on('move', positionLabels);
         map.on('resize', positionLabels);
         map.on('load', positionLabels);
+        map.on('load', updateHighlights);
 
         // Keep Japan prominent as in the reference. Once there are visits,
         // frame the actual journey, including destinations in other countries.
@@ -379,6 +593,10 @@ export function TravelMap({
           .closest('.journal-site')
           ?.querySelector('.site-header');
         if (header) observer.observe(header);
+        const pollDock = container.current
+          .closest('.home-screen')
+          ?.querySelector('.home-polls');
+        if (pollDock) observer.observe(pollDock);
         dispose = () => {
           observer.disconnect();
           openPopup?.remove();
@@ -386,6 +604,7 @@ export function TravelMap({
           map.remove();
           mapRef.current = null;
           selectPlaceRef.current = null;
+          selectTripRef.current = null;
         };
         setStatus('ready');
       } catch {
@@ -399,7 +618,7 @@ export function TravelMap({
       controller.abort();
       dispose?.();
     };
-  }, [places, latestStory, locale]);
+  }, [places, trips, latestStory, locale]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const matches = places
@@ -475,6 +694,33 @@ export function TravelMap({
               <p role="status">{translate(locale, 'noMatchingPlace')}</p>
             )}
           </div>
+        ) : null}
+        {trips.length > 0 ? (
+          <label className="map-trip-picker">
+            <span className="sr-only">{translate(locale, 'mapTrip')}</span>
+            <select
+              value={selectedTripId}
+              onChange={(event) =>
+                selectTripRef.current?.(event.target.value, true)
+              }
+            >
+              <option value="">{translate(locale, 'allMapTrips')}</option>
+              {trips.map((trip) => (
+                <option key={trip.id} value={trip.id}>
+                  {trip.title}
+                </option>
+              ))}
+            </select>
+            {selectedTripId ? (
+              <small>
+                {translate(locale, 'mapTripStops', {
+                  count: new Set(
+                    trips.find((trip) => trip.id === selectedTripId)?.stops,
+                  ).size,
+                })}
+              </small>
+            ) : null}
+          </label>
         ) : null}
       </div>
       <div

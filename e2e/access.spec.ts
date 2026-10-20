@@ -11,7 +11,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 import type { Database } from '../src/lib/supabase/database.types';
 import { installLocalMapStyle } from './map-fixture';
-import { preserveCurrentPoll } from './poll-state';
+import { preserveCurrentPoll, expandHomePoll } from './poll-state';
 
 type MailpitSummary = {
   ID: string;
@@ -266,12 +266,13 @@ async function verifyDestinationPoll(
       .toBe(1);
 
     await visitorPage.goto('/');
+    await expandHomePoll(visitorPage);
     const visitorPoll = visitorPage.locator('.poll-card').filter({
       hasText: question,
     });
     await expect(visitorPoll.getByRole('link')).toHaveCount(0);
     await expect(visitorPoll).toBeVisible();
-    const pollBounds = await visitorPoll.boundingBox();
+    const pollBounds = await visitorPage.locator('.home-polls').boundingBox();
     const mapBounds = await visitorPage.locator('.travel-map').boundingBox();
     expect(pollBounds!.x).toBeGreaterThanOrEqual(mapBounds!.x + 16);
     expect(pollBounds!.x + pollBounds!.width).toBeLessThanOrEqual(
@@ -321,6 +322,7 @@ async function verifyDestinationPoll(
     await expect(adminPage.getByText('Voting is now closed')).toBeVisible();
 
     await visitorPage.goto('/');
+    await expandHomePoll(visitorPage);
     const closedPoll = visitorPage.locator('.poll-card').filter({
       hasText: question,
     });
@@ -608,7 +610,7 @@ async function verifyPublishing(
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Preview story' }).click();
-  await expect(page.getByText('Administrator preview')).toBeVisible();
+  await expect(page.getByText('Story preview')).toBeVisible();
   await expect(
     page.getByRole('heading', { name: sectionHeading }),
   ).toBeVisible();

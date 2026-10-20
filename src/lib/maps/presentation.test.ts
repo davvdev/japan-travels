@@ -6,6 +6,7 @@ import {
   initialTravelCamera,
   MAP_PALETTE,
   styleTravelMap,
+  addMapRelief,
 } from './presentation';
 
 function providerStyle(): StyleSpecification {
@@ -151,7 +152,7 @@ describe('travel map presentation', () => {
     ]);
   });
 
-  it('uses neutral fills for woods, parks and buildings instead of green', () => {
+  it('uses coordinated woodland, park and building colors', () => {
     const original: StyleSpecification = {
       ...providerStyle(),
       layers: [
@@ -182,5 +183,27 @@ describe('travel map presentation', () => {
       { paint: { 'fill-color': MAP_PALETTE.building } },
       { paint: { 'fill-color': MAP_PALETTE.buildingTop } },
     ]);
+  });
+
+  it('adds terrain below roads while keeping the offline fallback independent', () => {
+    const style = styleTravelMap(providerStyle(), 'en');
+    addMapRelief(style);
+    expect(
+      style.layers.findIndex((layer) => layer.id === 'terrain-hillshade'),
+    ).toBeLessThan(
+      style.layers.findIndex((layer) => layer.id === 'road_mot_fill'),
+    );
+    expect(style.sources['terrain-relief']).toMatchObject({
+      type: 'raster-dem',
+      encoding: 'terrarium',
+      attribution: expect.stringContaining('Mapzen'),
+    });
+    const fallback: StyleSpecification = {
+      version: 8,
+      sources: { countries: { type: 'geojson', data: '/maps/world.geojson' } },
+      layers: [],
+    };
+    addMapRelief(fallback);
+    expect(fallback.sources['terrain-relief']).toBeUndefined();
   });
 });

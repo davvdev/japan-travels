@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 import type { Database } from '../src/lib/supabase/database.types';
 import { installLocalMapStyle } from './map-fixture';
-import { preserveCurrentPoll } from './poll-state';
+import { preserveCurrentPoll, expandHomePoll } from './poll-state';
 
 test('admin can delete drafts and archives, while current polls stay visible after closing', async ({
   page,
@@ -292,6 +292,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       ).error,
     ).toBeNull();
     await page.goto('/');
+    await expandHomePoll(page);
     const homePoll = page.locator('.home-poll').filter({ hasText: question });
     await expect(homePoll.getByRole('link', { name: placeName })).toHaveCount(
       0,
@@ -305,6 +306,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       ).error,
     ).toBeNull();
     await page.reload();
+    await expandHomePoll(page);
     await expect(
       homePoll.getByRole('link', { name: placeName }),
     ).toHaveAttribute('href', `/places/archive-test-tokyo-${suffix}`);
@@ -329,6 +331,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       ).toHaveText(badge);
       await page.locator('.maplibregl-popup-close-button').click();
     }
+    await expandHomePoll(page);
     await homePoll.getByRole('link', { name: placeName }).click();
     await expect(page.locator('h1')).toHaveText(placeName);
 
@@ -342,6 +345,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
     await card.getByRole('button', { name: 'Close voting' }).click();
     await expect(page.getByText('Voting is now closed.')).toBeVisible();
     await page.goto('/');
+    await expandHomePoll(page);
     await expect(homePoll).toBeVisible();
     await expect(homePoll.getByRole('radio').first()).toBeDisabled();
     await expect(homePoll.getByRole('button')).toHaveCount(0);
@@ -373,6 +377,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
         .getByRole('button', { name: 'Continue to Life in Japan' })
         .click();
       await expect(observerPage).toHaveURL('/');
+      await expandHomePoll(observerPage);
       const closed = observerPage
         .locator('.home-poll')
         .filter({ hasText: question });

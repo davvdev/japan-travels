@@ -1,5 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../src/lib/supabase/database.types';
+import { expect, type Page } from '@playwright/test';
+
+export async function expandHomePoll(page: Page) {
+  const dock = page.locator('.home-polls');
+  await expect(dock).toHaveAttribute('data-ready', 'true');
+  if (!(await dock.evaluate((element) => (element as HTMLDetailsElement).open)))
+    await dock.locator('summary').click();
+}
 
 // A synthetic poll now archives the current poll. Restore that exact local
 // record afterwards without changing votes, deadlines or new user work.

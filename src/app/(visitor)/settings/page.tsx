@@ -60,6 +60,7 @@ export default async function SettingsPage({
             <input
               name="stories"
               type="checkbox"
+              role="switch"
               defaultChecked={subscription.stories_enabled}
             />
             <span>{translate(locale, 'storyNotifications')}</span>
@@ -68,6 +69,7 @@ export default async function SettingsPage({
             <input
               name="polls"
               type="checkbox"
+              role="switch"
               defaultChecked={subscription.polls_enabled}
             />
             <span>{translate(locale, 'pollNotifications')}</span>

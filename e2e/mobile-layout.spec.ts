@@ -60,7 +60,9 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       const counter = await page.locator('.travel-map__counter').boundingBox();
       expect(search!.width).toBeGreaterThanOrEqual(width - 54);
       expect(counter!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
-      const zoom = await page.locator('.maplibregl-ctrl-group').boundingBox();
+      const zoom = await page
+        .locator('.maplibregl-ctrl-group:not(.map-reset-control)')
+        .boundingBox();
       expect(zoom!.height).toBeLessThanOrEqual(48);
       expect(counter!.x).toBeGreaterThanOrEqual(zoom!.x + zoom!.width);
       for (const selector of [
@@ -192,6 +194,20 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
     await page.setViewportSize({ width: 320, height: 850 });
     await page.goto('/');
     const card = page.locator(`#poll-${poll!.id}`);
+    const dock = page.locator('.home-polls');
+    await expect(dock).toHaveAttribute('data-ready', 'true');
+    await expect(dock).not.toHaveAttribute('open', '');
+    const compact = (await dock.boundingBox())!;
+    const frame = (await page.locator('.travel-map').boundingBox())!;
+    expect(compact.height).toBeLessThanOrEqual(64);
+    expect(frame.x + frame.width - compact.x - compact.width).toBeCloseTo(
+      20,
+      0,
+    );
+    expect(
+      frame.y + frame.height - compact.y - compact.height,
+    ).toBeGreaterThanOrEqual(48);
+    await dock.locator('summary').click();
     await expect(card).toBeVisible();
     await expectNoPageOverflow(page);
     await card.getByRole('radio').last().check();

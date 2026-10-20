@@ -95,6 +95,29 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     );
     const labels = page.locator('.travel-area-marker.travel-marker--new');
     await expect(labels).toHaveCount(3);
+    const initialCenter = (await map.getAttribute('data-center'))!
+      .split(',')
+      .map(Number);
+    const tripPicker = page.locator('.map-trip-picker select');
+    await tripPicker.selectOption(postId!);
+    await expect(map).toHaveAttribute('data-selected-trip', postId!);
+    await expect(map).toHaveAttribute('data-trip-stop-count', '3');
+    await expect(page.locator('.travel-marker--related')).toHaveCount(3);
+    await page
+      .getByRole('button', { name: 'Reset map view', exact: true })
+      .click();
+    await expect(map).toHaveAttribute('data-selected-trip', '');
+    await expect(page.locator('.travel-marker--related')).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const center = (await map.getAttribute('data-center'))!
+          .split(',')
+          .map(Number);
+        return center.every(
+          (value, index) => Math.abs(value - initialCenter[index]) < 0.0001,
+        );
+      })
+      .toBe(true);
     await expect(
       page.locator('.travel-marker__pin, .map-cluster-explore'),
     ).toHaveCount(0);
@@ -128,6 +151,9 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
       await expect(page.locator('.map-place-popup > strong')).toHaveText(
         city.name,
       );
+      await expect(map).toHaveAttribute('data-trip-stop-count', '3');
+      await expect(page.locator('.travel-marker--related')).toHaveCount(3);
+      await expect(page.locator('.travel-marker--selected')).toHaveCount(1);
       const expectPopupClearOfLabel = async () => {
         await expect
           .poll(async () => {

@@ -77,7 +77,15 @@ export type HomeMapPlace = VisitorPlaceSummary & {
   longitude: number;
 };
 
+export type HomeMapTrip = {
+  id: string;
+  title: string;
+  slug: string;
+  stops: string[];
+};
+
 export type HomeJournalData = {
   latestStory: HomeLatestStory | null;
   places: HomeMapPlace[];
+  trips: HomeMapTrip[];
 };

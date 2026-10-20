@@ -21,6 +21,7 @@ describe('request security policy', () => {
       'https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com',
     );
     expect(policy).not.toContain('connect-src *');
+    expect(policy).toContain('https://elevation-tiles-prod.s3.amazonaws.com');
     expect(policy).toContain("form-action 'self' https://journal.example.test");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain('unsafe-eval');

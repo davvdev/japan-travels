@@ -35,6 +35,7 @@ export default async function HomePage({
       <HomeContent
         latestStory={journal.latestStory}
         places={journal.places}
+        trips={journal.trips}
         polls={polls}
         locale={locale}
       />

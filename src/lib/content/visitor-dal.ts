@@ -307,7 +307,46 @@ export async function getHomeJournalData(): Promise<HomeJournalData> {
     listPublishedPlaces(),
   ]);
 
+  const trips: HomeJournalData['trips'] = [];
+  if (stories.length) {
+    const supabase = await createServerSupabaseClient();
+    const { data: sections, error } = await supabase
+      .from('post_sections')
+      .select('post_id, place_id, position')
+      .in(
+        'post_id',
+        stories.map((story) => story.id),
+      )
+      .order('position');
+    if (error) visitorReadError('Published trip stops could not be loaded.');
+    const mappedIds = new Set(
+      publishedPlaces
+        .filter((place) => place.latitude !== null && place.longitude !== null)
+        .map((place) => place.id),
+    );
+    for (const story of stories) {
+      const stops: string[] = [];
+      for (const section of sections) {
+        if (
+          section.post_id !== story.id ||
+          !section.place_id ||
+          !mappedIds.has(section.place_id)
+        )
+          continue;
+        if (stops.at(-1) !== section.place_id) stops.push(section.place_id);
+      }
+      if (new Set(stops).size >= 2)
+        trips.push({
+          id: story.id,
+          title: story.title,
+          slug: story.slug,
+          stops,
+        });
+    }
+  }
+
   return {
+    trips,
     latestStory: stories[0] ?? null,
     places: publishedPlaces.flatMap((place) =>
       place.latitude === null || place.longitude === null

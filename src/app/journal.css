@@ -186,21 +186,71 @@ body:has(.public-information)::before {
     min-height: 600px;
   }
   .home-screen .home-polls {
+    display: block;
+    gap: 0;
     grid-area: 1 / 1;
     z-index: 6;
     align-self: end;
-    justify-self: start;
-    width: min(480px, calc(100% - 48px));
-    max-height: min(250px, 32dvh);
+    justify-self: end;
+    width: min(400px, calc(100% - 48px));
+    max-height: none;
     margin: 24px;
     padding: 0;
     overscroll-behavior: contain;
     scrollbar-color: #777 #17191c;
+    overflow: visible;
+    border: 1px solid #ffffff40;
+    color: var(--ink);
+    background: #101113f5;
+  }
+  .home-polls > summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 14px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .home-polls > summary::-webkit-details-marker {
+    display: none;
+  }
+  .home-polls__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-polls__label {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--ink-soft);
+    font-size: 0.625rem;
+  }
+  .home-polls > summary::after {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    content: '';
+  }
+  .home-polls[open] > summary::after {
+    transform: rotate(225deg);
+  }
+  .home-polls__body {
+    max-height: min(206px, calc(32dvh - 44px));
+    overflow-y: auto;
+    border-top: 1px solid #ffffff29;
+    overscroll-behavior: contain;
   }
   .home-screen .home-poll {
     margin: 0;
     padding: 20px;
-    border: 1px solid #ffffff40;
+    border: 0;
     color: var(--ink);
     background: #101113f5;
     box-shadow: none;
@@ -511,6 +561,8 @@ body:has(.public-information)::before {
     background: #101113;
   }
   .map-search__results {
+    position: relative;
+    z-index: 2;
     border: 1px solid #ffffff40;
     background: #101113;
     box-shadow: 0 8px 24px #0004;
@@ -564,10 +616,10 @@ body:has(.public-information)::before {
     max-width: 200px;
     min-height: 30px;
     padding: 5px 8px;
-    border: 1px solid var(--area-color);
+    border: 1px solid color-mix(in srgb, var(--area-color) 65%, transparent);
     border-radius: 2px;
     color: #f3f4f5;
-    background: #141a20ed;
+    background: #171c22ed;
     font-family: var(--sans);
     font-size: 12px;
     font-weight: 400;
@@ -578,6 +630,19 @@ body:has(.public-information)::before {
     transform: none;
     box-shadow: 0 2px 8px #0004;
     pointer-events: none;
+  }
+  .travel-marker--related .travel-marker__label {
+    border-color: var(--area-color);
+    background: #2e3d37f5;
+  }
+  .travel-marker--selected .travel-marker__label {
+    border-color: #f2f0e7;
+    color: #101113;
+    background: #f2f0e7;
+  }
+  .travel-marker--muted .travel-marker__label,
+  .travel-marker--muted .travel-area-marker__leader {
+    opacity: 0.5;
   }
   .travel-area-marker:hover .travel-marker__label,
   .travel-area-marker:focus-visible .travel-marker__label {
@@ -790,10 +855,16 @@ body:has(.public-information)::before {
       min-height: 640px;
     }
     .home-screen .home-polls {
-      grid-area: 2 / 1;
-      width: calc(100% - 40px);
-      max-height: 320px;
-      margin: 20px;
+      grid-area: 1 / 1;
+      width: min(350px, calc(100% - 40px));
+      max-height: none;
+      margin: 20px 20px 56px;
+    }
+    .home-polls__label {
+      display: none;
+    }
+    .home-polls__body {
+      max-height: min(300px, 40dvh);
     }
     .map-search {
       left: 20px;
@@ -913,24 +984,26 @@ body:has(.public-information)::before {
   display: grid;
   place-content: center;
   flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
+  position: relative;
+  width: 40px;
+  height: 24px;
   min-height: 0;
   margin: 0;
   padding: 0;
   border: 1px solid var(--ink-soft);
-  border-radius: 2px;
-  background: transparent;
+  border-radius: 999px;
+  background: #ffffff0a;
   cursor: pointer;
 }
 .journal-site .notification-preference input::before {
-  width: 5px;
-  height: 9px;
-  margin-top: -2px;
-  border: solid #101113;
-  border-width: 0 2px 2px 0;
-  opacity: 0;
-  transform: rotate(45deg);
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transition: transform 120ms ease;
   content: '';
 }
 .journal-site .notification-preference input:checked {
@@ -938,7 +1011,8 @@ body:has(.public-information)::before {
   background: #deded8;
 }
 .journal-site .notification-preference input:checked::before {
-  opacity: 1;
+  background: #101113;
+  transform: translateX(16px);
 }
 .journal-site .notification-preference:hover input {
   border-color: #fff;
@@ -999,5 +1073,59 @@ body:has(.public-information)::before {
   }
   .journal-site .notification-preference input::before {
     display: none;
+  }
+}
+
+.journal-site .map-trip-picker {
+  position: absolute;
+  top: 56px;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+.journal-site .map-trip-picker select,
+.journal-site .map-place-popup__trip select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 2px;
+  color: #f3f4f5;
+  background: #171c22;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.journal-site .map-trip-picker small {
+  width: fit-content;
+  padding: 2px 6px;
+  color: #d5ddd7;
+  background: #171c22ed;
+}
+.journal-site .map-place-popup__trip {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 0.75rem;
+}
+.journal-site .map-reset-control button {
+  display: grid;
+  place-items: center;
+  color: #f3f4f5;
+}
+.journal-site:has(.map-trip-picker) .travel-map .maplibregl-ctrl-top-left {
+  top: calc(var(--journal-header-height, 150px) + var(--map-tools-gap) + 132px);
+}
+@media (max-width: 620px) {
+  .journal-site:has(.map-trip-picker) .travel-map__counter {
+    top: calc(var(--journal-header-height) + var(--map-tools-gap) + 132px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journal-site .notification-preference input::before {
+    transition: none;
   }
 }

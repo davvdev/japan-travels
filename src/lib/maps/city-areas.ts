@@ -24,14 +24,14 @@ export type VisitedCityAreas = FeatureCollection<
   }
 >;
 export const VISITED_CITY_FILL = 'visited-city-fill';
-const SOURCE = 'visited-city-areas';
+export const CITY_AREA_SOURCE = 'visited-city-areas';
 const COLORS = [
-  '#8fbcb5',
-  '#b8acd0',
-  '#c9b48c',
-  '#91b4d0',
-  '#b5c294',
-  '#ccaaa1',
+  '#a9bdb0',
+  '#aebfbd',
+  '#bfc2ae',
+  '#9fb7b3',
+  '#b7bca9',
+  '#bac4bd',
 ];
 const normalize = (name: string) =>
   name
@@ -164,7 +164,7 @@ export function addVisitedCityAreas(
   areas: VisitedCityAreas,
 ) {
   if (!areas.features.length) return;
-  style.sources[SOURCE] = {
+  style.sources[CITY_AREA_SOURCE] = {
     type: 'geojson',
     data: areas,
     attribution:
@@ -181,20 +181,54 @@ export function addVisitedCityAreas(
     {
       id: VISITED_CITY_FILL,
       type: 'fill',
-      source: SOURCE,
+      source: CITY_AREA_SOURCE,
       paint: {
         'fill-color': ['get', 'color'],
-        'fill-opacity': ['case', ['get', 'recent'], 0.48, 0.34],
+        'fill-opacity': [
+          'case',
+          ['boolean', ['feature-state', 'active'], false],
+          0.5,
+          ['boolean', ['feature-state', 'related'], false],
+          0.4,
+          ['boolean', ['feature-state', 'muted'], false],
+          0.08,
+          ['boolean', ['feature-state', 'hover'], false],
+          0.36,
+          ['get', 'recent'],
+          0.3,
+          0.22,
+        ],
       },
     },
     {
       id: 'visited-city-outline',
       type: 'line',
-      source: SOURCE,
+      source: CITY_AREA_SOURCE,
       paint: {
-        'line-color': ['get', 'color'],
-        'line-width': 1.5,
-        'line-opacity': 0.9,
+        'line-color': [
+          'case',
+          ['boolean', ['feature-state', 'active'], false],
+          '#f2f0e7',
+          ['get', 'color'],
+        ],
+        'line-width': [
+          'case',
+          ['boolean', ['feature-state', 'active'], false],
+          2.5,
+          ['boolean', ['feature-state', 'related'], false],
+          1.8,
+          1,
+        ],
+        'line-opacity': [
+          'case',
+          ['boolean', ['feature-state', 'muted'], false],
+          0.2,
+          ['boolean', ['feature-state', 'active'], false],
+          1,
+          ['boolean', ['feature-state', 'related'], false],
+          1,
+          0.7,
+        ],
       },
     },
   );

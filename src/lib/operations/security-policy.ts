@@ -13,7 +13,7 @@ export function contentSecurityPolicy(
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self' ${databaseOrigin} https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com${isDevelopment ? ' ws://localhost:* ws://127.0.0.1:*' : ''}`,
+    `connect-src 'self' ${databaseOrigin} https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://elevation-tiles-prod.s3.amazonaws.com${isDevelopment ? ' ws://localhost:* ws://127.0.0.1:*' : ''}`,
     "worker-src 'self'",
     'frame-src https://www.youtube-nocookie.com',
     "object-src 'none'",

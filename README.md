@@ -11,9 +11,9 @@ manages invitations, published content, and poll lifecycles.
 
 Visitor pages use a restrained charcoal and off-white design with upright sans-serif
 type. On the landing page, the title and navigation overlay the full-screen map;
-its slate geography stays brighter than the surrounding interface. Polls float
-over the lower map on desktop and appear below it on phones. Administration,
-email settings and unsubscribe retain their previous presentation for now.
+its slate geography stays brighter than the surrounding interface. Polls use a
+compact dock at the bottom right. Administration and email settings share the
+Journal's heading style, spacing, and charcoal palette.
 
 ## Status
 
@@ -53,8 +53,18 @@ and stacked invitation/delivery records. The map starts at Tokyo on phones only;
 the approved western-Japan desktop camera is unchanged. Mobile map controls use
 one search row and a compact zoom/counter row, preserving visible attribution.
 
-The map uses a muted slate palette rather than bright white or near-black
-geography. Poll choices use free-text inputs with the browser's standard
+The map uses slate water, stone-gray land, sage woodland and coordinated city
+fills. Mapzen terrain tiles provide subtle hillshading, with attribution.
+Multi-stop stories appear as approximate routes following section order,
+including return visits. Selecting a trip emphasizes its line and every stop;
+selecting a city emphasizes the city and its associated trip. Routes do not
+appear for single-city stories. Reset View restores the opening camera.
+Polls sit at the bottom right of the map in a collapsible dock. Phones start
+with the dock collapsed, leaving the map visible until the visitor expands it.
+Selecting a city on phones minimizes the poll to keep its story popup readable.
+Settings uses separate journal and destination-poll email toggles.
+
+Poll choices use free-text inputs with the browser's standard
 existing-city autocomplete dropdowns, rather than custom popups. Exact,
 unambiguous city names also associate automatically without selection.
 Existing destinations with published stories have a simple location link;

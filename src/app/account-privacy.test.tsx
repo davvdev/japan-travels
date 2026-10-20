@@ -102,7 +102,7 @@ describe('owner identity on private pages', () => {
       screen.queryByText(`Updates are sent to ${visitor.email}.`),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('checkbox', { name: 'New journal entries' }),
+      screen.getByRole('switch', { name: 'New journal entries' }),
     ).toBeChecked();
   });
 

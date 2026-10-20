@@ -21,18 +21,20 @@ export function initialTravelCamera(isPhone: boolean): CameraOptions {
 }
 
 export const MAP_PALETTE = {
-  land: '#555961',
-  water: '#343f50',
-  park: '#50555c',
-  residential: '#5e6169',
-  building: '#696c73',
-  buildingTop: '#787b82',
-  boundary: '#91959d',
-  road: '#888b92',
-  highway: '#b1a695',
-  roadEdge: '#484c54',
-  label: '#f1ece2',
-  waterLabel: '#d2dce8',
+  land: '#646970',
+  water: '#344251',
+  park: '#52615b',
+  residential: '#6c7076',
+  building: '#777c80',
+  buildingTop: '#85898b',
+  boundary: '#8b9499',
+  road: '#969b9e',
+  highway: '#b8b3a5',
+  roadEdge: '#535961',
+  rail: '#c0bcae',
+  label: '#efece3',
+  secondaryLabel: '#c5ccd0',
+  waterLabel: '#b7c9d2',
 };
 
 // Preserve the provider's sources, attribution, glyphs, filters and zoom-dependent
@@ -83,13 +85,18 @@ export function styleTravelMap(
           : sourceLayer === 'boundary'
             ? MAP_PALETTE.boundary
             : sourceLayer === 'transportation'
-              ? layer.id.includes('case') || layer.id.includes('rail')
-                ? MAP_PALETTE.roadEdge
-                : layer.id.includes('mot') || layer.id.includes('trunk')
-                  ? MAP_PALETTE.highway
-                  : MAP_PALETTE.road
+              ? layer.id.includes('rail')
+                ? layer.id.includes('dash')
+                  ? MAP_PALETTE.roadEdge
+                  : MAP_PALETTE.rail
+                : layer.id.includes('case')
+                  ? MAP_PALETTE.roadEdge
+                  : layer.id.includes('mot') || layer.id.includes('trunk')
+                    ? MAP_PALETTE.highway
+                    : MAP_PALETTE.road
               : undefined;
       if (color) layer.paint = { ...layer.paint, 'line-color': color };
+      if (layer.id === 'rail') layer.minzoom = 12;
     }
     if (
       layer.type === 'symbol' &&
@@ -100,7 +107,11 @@ export function styleTravelMap(
         sourceLayer === 'water_name' || sourceLayer === 'waterway';
       layer.paint = {
         ...layer.paint,
-        'text-color': isWater ? MAP_PALETTE.waterLabel : MAP_PALETTE.label,
+        'text-color': isWater
+          ? MAP_PALETTE.waterLabel
+          : sourceLayer === 'place'
+            ? MAP_PALETTE.secondaryLabel
+            : MAP_PALETTE.label,
         'text-halo-color': isWater ? MAP_PALETTE.water : MAP_PALETTE.land,
         'text-halo-width': 1.2,
       };
@@ -118,6 +129,10 @@ export function styleTravelMap(
         'text-rotation-alignment':
           layer.layout['symbol-placement'] === 'line' ? 'auto' : 'viewport',
       };
+      if (sourceLayer === 'poi') {
+        layer.minzoom = Math.max(14, (layer.minzoom ?? 15) - 1);
+        layer.layout['text-transform'] = 'none';
+      }
     }
     if (layer.type === 'symbol' && sourceLayer === 'housenumber') {
       layer.paint = {
@@ -128,4 +143,38 @@ export function styleTravelMap(
     }
   }
   return style;
+}
+
+export function addMapRelief(style: StyleSpecification) {
+  // The local fallback must remain independent of external tile services.
+  if (style.sources.countries) return;
+  style.sources['terrain-relief'] = {
+    type: 'raster-dem',
+    tiles: [
+      'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png',
+    ],
+    tileSize: 256,
+    maxzoom: 12,
+    encoding: 'terrarium',
+    attribution:
+      '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain: Mapzen · USGS · NOAA</a>',
+  };
+  let before = style.layers.findIndex(
+    (layer) => layer.type === 'line' || layer.type === 'symbol',
+  );
+  if (before < 0) before = style.layers.length;
+  style.layers.splice(before, 0, {
+    id: 'terrain-hillshade',
+    type: 'hillshade',
+    source: 'terrain-relief',
+    minzoom: 5,
+    paint: {
+      'hillshade-illumination-anchor': 'map',
+      'hillshade-illumination-direction': 315,
+      'hillshade-exaggeration': 0.28,
+      'hillshade-shadow-color': 'rgba(27, 35, 39, 0.45)',
+      'hillshade-highlight-color': 'rgba(239, 236, 227, 0.22)',
+      'hillshade-accent-color': 'rgba(55, 67, 61, 0.25)',
+    },
+  });
 }

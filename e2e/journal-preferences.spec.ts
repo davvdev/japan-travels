@@ -110,11 +110,11 @@ test('story and poll settings save independently and Journal filters include ent
       .locator('.settings-panel .page-intro')
       .boundingBox())!;
 
-    const stories = page.getByRole('checkbox', {
+    const stories = page.getByRole('switch', {
       name: 'New journal entries',
       exact: false,
     });
-    const polls = page.getByRole('checkbox', {
+    const polls = page.getByRole('switch', {
       name: 'New destination polls',
       exact: false,
     });
