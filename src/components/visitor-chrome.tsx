@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { LanguagePicker } from './visitor-locale';
 import { AdminEntryLink } from './admin-entry-link';
+import { VisitorHeaderSurface } from './visitor-header-surface';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
 export function VisitorHeader({
@@ -15,7 +16,7 @@ export function VisitorHeader({
   locale?: VisitorLocale;
 }) {
   return (
-    <header className="site-header">
+    <VisitorHeaderSurface>
       <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
         <strong>
           <span>LIFE IN</span> <span>JAPAN</span>
@@ -33,7 +34,7 @@ export function VisitorHeader({
           </button>
         </form>
       </nav>
-    </header>
+    </VisitorHeaderSurface>
   );
 }
 

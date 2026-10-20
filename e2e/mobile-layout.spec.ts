@@ -55,6 +55,8 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       const map = await page.locator('.travel-map').boundingBox();
       expect(map!.height).toBeGreaterThanOrEqual(260);
       const search = await page.locator('.map-search input').boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      expect(search!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
       const counter = await page.locator('.travel-map__counter').boundingBox();
       expect(search!.width).toBeGreaterThanOrEqual(width - 54);
       expect(counter!.y).toBeGreaterThanOrEqual(search!.y + search!.height);

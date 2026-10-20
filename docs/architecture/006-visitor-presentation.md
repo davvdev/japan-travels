@@ -30,6 +30,25 @@ updated above settings. `journal.css` is imported after the shared styles and
 scopes its rules to the visitor shell, access screens and public information.
 Theme variables do not reach admin or email content, even after client navigation.
 
+The refined visitor navigation follows the reference's desktop measurements:
+20-pixel regular text, normal tracking and 36-pixel gaps. Its platform font stack
+uses a locally served, SIL-licensed Noto Sans JP Latin subset where appropriate;
+Japanese glyphs retain platform fallbacks. Smaller viewports use a responsive
+grid with 44-pixel targets. The header gradient ends at the header bounds and
+search sits below it with an opaque background, keeping the input undimmed.
+A resize observer measures the header so wrapped translations, font loading and
+text resizing cannot push it over the map controls; CSS provides initial fallbacks.
+Centered, concentric locator rings replace the teardrop pins. Groups show their
+count inside the ring; the newest story has a second bright ring and a small
+outlined NEW label. Hover/focus invert the inner disc without motion or flashing.
+
+Journal, story and place reading pages use lighter blue-charcoal backgrounds,
+separate bordered article surfaces, brighter metadata and a 1040-pixel page
+width. Story paragraphs use 17-pixel text with a 70-character measure and 1.85
+line height. The blog reference informed reading rhythm and contrast; no game
+imagery, pixel fonts or other branded elements are reused. Map, admin and email
+surfaces keep their existing palettes.
+
 Validation includes the existing unit checks, local desktop/phone navigation,
 map interactions, keyboard focus and accessibility checks. Local browser checks
 never point at hosted data. The detailed hosted basemap is checked separately

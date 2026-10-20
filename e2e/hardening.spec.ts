@@ -243,6 +243,10 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       name: 'Search published places',
     });
     const searchBounds = await search.boundingBox();
+    const headerBounds = await page.locator('.site-header').boundingBox();
+    expect(searchBounds!.y).toBeGreaterThanOrEqual(
+      headerBounds!.y + headerBounds!.height,
+    );
     const zoomBounds = await map
       .getByRole('button', { name: 'Zoom out' })
       .boundingBox();

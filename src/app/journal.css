@@ -1,3 +1,17 @@
+/* Noto Sans JP, SIL Open Font License. Latin subset is served locally;
+   Japanese text uses the same platform fallbacks as the reference. */
+@font-face {
+  font-family: 'Journal Navigation JP';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/noto-sans-jp-latin-400.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
 /* Visitor presentation. Authoring, email settings and unsubscribe keep their
    existing styles. All selectors stay scoped, including after client navigation. */
 .journal-site:not(:has(.settings-panel)),
@@ -36,11 +50,15 @@ body:has(.public-information)::before {
   /* Header styles also apply above the unchanged email settings content. */
   > .site-header {
     --sans: Arial, 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    --navigation-font:
+      -apple-system, BlinkMacSystemFont, 'Helvetica Neue',
+      'Journal Navigation JP', 'Hiragino Kaku Gothic ProN', Arial, Meiryo,
+      sans-serif;
     position: relative;
     z-index: 10;
     gap: 24px;
-    min-height: 108px;
-    padding: 28px clamp(24px, 4vw, 72px);
+    min-height: 150px;
+    padding: 53px clamp(24px, 6.67vw, 96px);
     border: 0;
     color: #f0f0ed;
     background: #0b0c0e;
@@ -64,7 +82,7 @@ body:has(.public-information)::before {
     color: inherit;
   }
   .account-nav {
-    gap: clamp(14px, 2vw, 32px);
+    gap: 36px;
   }
   .account-nav > a,
   .account-nav .text-button {
@@ -73,11 +91,12 @@ body:has(.public-information)::before {
     justify-content: center;
     min-height: 44px;
     padding: 4px 0;
-    color: #d1d2d3;
-    font-family: var(--sans);
-    font-size: 0.72rem;
+    color: #fff;
+    font-family: var(--navigation-font);
+    font-size: 20px;
+    line-height: 20px;
     font-weight: 400;
-    letter-spacing: 0.1em;
+    letter-spacing: normal;
     text-transform: uppercase;
   }
   .account-nav > a::after {
@@ -86,8 +105,8 @@ body:has(.public-information)::before {
   .account-nav > a:hover,
   .account-nav .text-button:hover {
     color: #fff;
-    text-decoration: underline;
-    text-underline-offset: 7px;
+    opacity: 0.65;
+    text-decoration: none;
   }
   .language-picker {
     min-height: 44px;
@@ -95,8 +114,8 @@ body:has(.public-information)::before {
     border-radius: 0;
     color: #eee;
     background: #111317cc;
-    font-family: var(--sans);
-    font-size: 0.75rem;
+    font-family: var(--navigation-font);
+    font-size: 16px;
   }
   :focus-visible {
     outline: 2px solid #eee;
@@ -104,8 +123,24 @@ body:has(.public-information)::before {
   }
 }
 
+/* Reading pages use lifted charcoal surfaces and a narrower text measure. */
+.journal-site:has(.archive-page, .visitor-story, .place-page) {
+  --paper: #1b2026;
+  --paper-deep: #171c22;
+  --surface: #252c34;
+  --surface-dark: #303944;
+  --ink: #f3f4f5;
+  --ink-soft: #c2c7cf;
+  --line: #ffffff30;
+  > .site-header {
+    background: var(--paper-deep);
+    border-bottom: 1px solid var(--line);
+  }
+}
+
 /* The map is the landing page background, with navigation over its top edge. */
 .journal-site:has(.home-screen) {
+  --map-tools-gap: 24px;
   display: block;
   height: auto;
   min-height: 100dvh;
@@ -117,9 +152,9 @@ body:has(.public-information)::before {
     pointer-events: none;
     &::before {
       position: absolute;
-      inset: 0 0 -90px;
+      inset: 0;
       z-index: -1;
-      background: linear-gradient(#080a0ef5, #080a0ebd 55%, #080a0e00);
+      background: linear-gradient(#080a0ef5, #080a0ebd 60%, #080a0e00);
       content: '';
       pointer-events: none;
     }
@@ -155,7 +190,7 @@ body:has(.public-information)::before {
     align-self: end;
     justify-self: start;
     width: min(480px, calc(100% - 48px));
-    max-height: min(280px, 38dvh);
+    max-height: min(250px, 32dvh);
     margin: 24px;
     padding: 0;
     overscroll-behavior: contain;
@@ -170,12 +205,12 @@ body:has(.public-information)::before {
     box-shadow: none;
   }
   .map-search {
-    top: 128px;
+    top: calc(var(--journal-header-height, 150px) + var(--map-tools-gap));
     left: clamp(24px, 4vw, 72px);
     width: min(320px, calc(100% - 300px));
   }
   .travel-map__counter {
-    top: 128px;
+    top: calc(var(--journal-header-height, 150px) + var(--map-tools-gap));
     right: clamp(24px, 4vw, 72px);
     bottom: auto;
     border: 1px solid #ffffff40;
@@ -184,7 +219,9 @@ body:has(.public-information)::before {
     box-shadow: 0 3px 16px #0002;
   }
   .travel-map .maplibregl-ctrl-top-left {
-    top: 184px;
+    top: calc(
+      var(--journal-header-height, 150px) + var(--map-tools-gap) + 56px
+    );
     bottom: auto;
     left: clamp(24px, 4vw, 72px);
   }
@@ -233,7 +270,7 @@ body:has(.public-information)::before {
   .place-page,
   .visitor-story,
   .polls-page {
-    width: min(1200px, calc(100% - 80px));
+    width: min(1040px, calc(100% - 80px));
     margin-inline: auto;
     padding-top: 40px;
     padding-bottom: 80px;
@@ -270,22 +307,23 @@ body:has(.public-information)::before {
   .story-preview__summary {
     padding: 0;
     border: 0;
+    font-size: 1.0625rem;
     line-height: 1.8;
   }
   .archive-list {
-    gap: 0;
+    display: grid;
+    gap: 18px;
     border: 0;
   }
   .archive-page .archive-record {
     grid-template-columns: 52px minmax(0, 1fr) auto;
     padding-block: 12px;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    background: transparent;
+    border: 1px solid var(--line);
+    background: var(--surface);
     box-shadow: none;
   }
   .archive-record:hover {
-    background: #ffffff04;
+    background: #2b333d;
   }
   .archive-record__index,
   .place-entry__number,
@@ -304,7 +342,20 @@ body:has(.public-information)::before {
     padding: 20px 24px;
   }
   .archive-page .archive-record__body h2 {
-    font-size: clamp(1.25rem, 2vw, 1.7rem);
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    line-height: 1.35;
+  }
+  .archive-page .archive-record__body > p:not(.record-label) {
+    color: #d5d9df;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .archive-page .archive-record__body .record-label {
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    letter-spacing: 0.035em;
+    line-height: 1.6;
+    text-transform: none;
   }
   .archive-record__action,
   .archive-record__action:hover,
@@ -342,17 +393,25 @@ body:has(.public-information)::before {
   }
   .story-preview__section,
   .place-entry {
-    background: transparent;
+    padding: clamp(20px, 3vw, 36px);
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .visitor-story .story-preview__hero,
+  .place-page__hero {
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px solid var(--line);
+    background: var(--paper);
   }
   .story-preview__body {
-    max-width: 740px;
+    max-width: 70ch;
     margin-inline: 0;
     padding-left: 0;
     border: 0;
-    color: #d1d2d3;
+    color: #dce0e5;
     font-family: var(--sans);
-    font-size: 1rem;
-    line-height: 1.9;
+    font-size: 1.0625rem;
+    line-height: 1.85;
   }
   .story-preview__figure img,
   .story-preview__figure iframe,
@@ -422,7 +481,7 @@ body:has(.public-information)::before {
   .map-search input {
     border: 1px solid #ffffff40;
     color: var(--ink);
-    background: #101113ed;
+    background: #101113;
     font-weight: 400;
     box-shadow: 0 3px 16px #0002;
   }
@@ -434,7 +493,7 @@ body:has(.public-information)::before {
     font-weight: 500;
   }
   .map-search input::placeholder {
-    color: #c1c3c6;
+    color: #d1d3d6;
   }
   .map-search input:focus,
   .map-search input:focus-visible {
@@ -468,30 +527,111 @@ body:has(.public-information)::before {
     border-radius: 0;
     box-shadow: 0 8px 32px #0004;
   }
-  .travel-marker .travel-marker__pin {
-    border-color: #eee;
-    color: #eee;
-    background: #252a30;
-    box-shadow: 0 3px 10px #0007;
+  /* Centered locator rings replace the old teardrop pin silhouette. */
+  .travel-marker {
+    width: 44px;
+    height: 44px;
+    overflow: visible;
+    border-radius: 50%;
+    color: #f0f0ed;
+  }
+  .travel-marker::before {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(currentColor, currentColor) center top / 1px 4px no-repeat,
+      linear-gradient(currentColor, currentColor) center bottom / 1px 4px
+        no-repeat,
+      linear-gradient(currentColor, currentColor) left center / 4px 1px
+        no-repeat,
+      linear-gradient(currentColor, currentColor) right center / 4px 1px
+        no-repeat;
+    content: '';
+    pointer-events: none;
+  }
+  .travel-marker .travel-marker__pin,
+  .travel-marker .travel-marker__pin:not(:empty) {
+    inset: 8px;
+    display: grid;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    color: #f0f0ed;
+    background: #10151bf5;
+    box-shadow:
+      0 0 0 4px #10151b66,
+      0 2px 8px #0006;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    transform: none;
+    transition:
+      background 160ms,
+      box-shadow 160ms;
+  }
+  .travel-marker .travel-marker__pin::before {
+    position: absolute;
+    inset: -7px;
+    border: 1px solid #f0f0ed66;
+    border-radius: 50%;
+    content: '';
+  }
+  .travel-marker .travel-marker__pin::after {
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+  .travel-marker .travel-marker__pin:not(:empty)::after {
+    display: none;
+  }
+  .travel-marker--new .travel-marker__pin::before {
+    border-color: #f0f0ed;
   }
   .travel-marker:hover .travel-marker__pin,
   .travel-marker:focus-visible .travel-marker__pin {
-    background: #4b535d;
-    box-shadow: 0 3px 14px #0007;
+    color: #101113;
+    background: #f0f0ed;
+    box-shadow:
+      0 0 0 4px #f0f0ed26,
+      0 2px 8px #0006;
   }
-  .travel-marker .travel-marker__pin::after {
-    background: #eee;
-  }
-  .travel-marker .travel-marker__new,
-  .map-new-badge {
-    border-color: #deded8;
-    color: #111;
-    background: #deded8;
-    font-weight: 500;
-    box-shadow: none;
+  .travel-marker:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
   }
   .travel-marker .travel-marker__new {
+    inset: auto auto 49px 50%;
+    padding: 3px 7px;
+    border: 1px solid #ffffff80;
+    border-radius: 2px;
+    color: #f0f0ed;
+    background: #101113;
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    box-shadow: none;
     transform: translateX(-50%);
+  }
+  .travel-marker .travel-marker__label {
+    bottom: 49px;
+    border: 1px solid #ffffff60;
+    border-radius: 2px;
+    font-weight: 400;
+    box-shadow: 0 4px 16px #0004;
+  }
+  .travel-marker--new .travel-marker__label {
+    bottom: 76px;
+  }
+  .map-new-badge {
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--surface);
+    font-weight: 400;
+    box-shadow: none;
   }
   .loading-spinner__ring {
     border-color: #ffffff30;
@@ -578,23 +718,20 @@ body:has(.public-information)::before {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .journal-site > .site-header {
     flex-wrap: wrap;
     gap: 12px;
     padding-block: 20px;
   }
   .journal-site .account-nav {
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0 24px;
   }
-  .journal-site:has(.home-screen) {
-    .map-search,
-    .travel-map__counter {
-      top: 176px;
-    }
-    .travel-map .maplibregl-ctrl-top-left {
-      top: 232px;
-    }
+  .journal-site {
+    --journal-header-height: 184px;
   }
 }
 
@@ -612,8 +749,9 @@ body:has(.public-information)::before {
   }
   .journal-site .account-nav > a,
   .journal-site .account-nav .text-button {
-    font-size: 0.65rem;
-    letter-spacing: 0.06em;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: normal;
   }
   .journal-site:not(:has(.settings-panel)) {
     .archive-page,
@@ -643,6 +781,8 @@ body:has(.public-information)::before {
     }
   }
   .journal-site:has(.home-screen) {
+    --journal-header-height: 200px;
+    --map-tools-gap: 20px;
     .home-screen.hero {
       height: auto;
       min-height: 100dvh;
@@ -658,17 +798,15 @@ body:has(.public-information)::before {
       margin: 20px;
     }
     .map-search {
-      top: 184px;
       left: 20px;
       width: calc(100% - 40px);
     }
     .travel-map__counter {
-      top: 240px;
+      top: calc(var(--journal-header-height) + var(--map-tools-gap) + 56px);
       right: 20px;
       max-width: calc(100% - 148px);
     }
     .travel-map .maplibregl-ctrl-top-left {
-      top: 240px;
       left: 20px;
     }
   }

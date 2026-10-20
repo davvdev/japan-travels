@@ -163,7 +163,7 @@ export function TravelMap({
           });
           openPopup?.remove();
           openPopup = new M.Popup({
-            offset: 38,
+            offset: 26,
             maxWidth: '300px',
             focusAfterOpen: false,
           })
@@ -250,7 +250,7 @@ export function TravelMap({
                 popupContent.append(explore);
               }
               openPopup = new M.Popup({
-                offset: 38,
+                offset: 26,
                 maxWidth: '300px',
                 focusAfterOpen: true,
               })
@@ -261,7 +261,7 @@ export function TravelMap({
             markers.push(
               new M.Marker({
                 element: icon,
-                anchor: 'bottom',
+                anchor: 'center',
                 pitchAlignment: 'viewport',
                 rotationAlignment: 'viewport',
               })
