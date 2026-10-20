@@ -4,6 +4,9 @@
 - Date: 2026-09-30
 - Updated: 2026-10-02 (approved administrator navigation and typography)
 - Supersedes the home layout, title, palette, and navigation portions of ADRs 002–004.
+- Visitor styling is superseded by [ADR 006](006-visitor-presentation.md).
+  Footer details below describe the original decision; the footer was removed
+  during the October 20 privacy cleanup.
 
 ## Decision
 

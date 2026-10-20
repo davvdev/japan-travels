@@ -15,7 +15,7 @@ export default async function VisitorLayout({
 
   return (
     <VisitorLocaleProvider locale={locale}>
-      <div className="site-shell">
+      <div className="site-shell journal-site">
         <a className="skip-link" href="#main-content">
           {translate(locale, 'skip')}
         </a>

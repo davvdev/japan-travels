@@ -27,39 +27,10 @@ test('admin sections share navigation and return to the original visitor page', 
   await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
   await page.goto('/settings');
-  const settingsHeadingSize = await page
+  // Email settings and authoring retain their existing type treatment while
+  // visitor journal pages use the new, independent presentation.
+  const authoringFont = await page
     .locator('.settings-page__intro h1')
-    .evaluate((element) => getComputedStyle(element).fontSize);
-  const settingsPanelBorder = await page
-    .locator('.settings-panel')
-    .evaluate((element) => {
-      const style = getComputedStyle(element);
-      return { color: style.borderTopColor, width: style.borderTopWidth };
-    });
-  await page.goto('/journal');
-  await expect(page.locator('.page-intro')).toBeVisible();
-  await expect(page.locator('.page-intro h1')).toHaveCSS(
-    'font-size',
-    settingsHeadingSize,
-  );
-  await expect(page.locator('.page-intro')).toHaveCSS(
-    'border-top-color',
-    settingsPanelBorder.color,
-  );
-  await expect(page.locator('.page-intro')).toHaveCSS(
-    'border-top-width',
-    settingsPanelBorder.width,
-  );
-  expect(
-    await page
-      .locator('.page-intro')
-      .evaluate((element) => getComputedStyle(element, '::before').display),
-  ).toBe('none');
-  expect(
-    (await page.locator('.page-intro').boundingBox())!.height,
-  ).toBeLessThan(160);
-  const journalFont = await page
-    .locator('.page-intro h1')
     .evaluate((element) => {
       const style = getComputedStyle(element);
       return {
@@ -68,6 +39,20 @@ test('admin sections share navigation and return to the original visitor page', 
         weight: style.fontWeight,
       };
     });
+  await page.goto('/journal');
+  await expect(page.locator('.page-intro')).toBeVisible();
+  expect(
+    await page
+      .locator('.page-intro')
+      .evaluate((element) => getComputedStyle(element, '::before').display),
+  ).toBe('none');
+  expect(
+    (await page.locator('.page-intro').boundingBox())!.height,
+  ).toBeLessThan(160);
+  await expect(page.locator('.page-intro h1')).toHaveCSS(
+    'font-style',
+    'normal',
+  );
 
   for (const origin of ['/', '/journal']) {
     await page.goto(origin);
@@ -144,7 +129,7 @@ test('admin sections share navigation and return to the original visitor page', 
           family: heading.family,
           style: heading.style,
           weight: heading.weight,
-        }).toEqual(journalFont);
+        }).toEqual(authoringFont);
         expect(heading.size).toBeLessThanOrEqual(26);
         expect(heading.transform).toBe('uppercase');
       }

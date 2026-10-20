@@ -1,4 +1,4 @@
-/* Dark charcoal, warm white, and restrained Persona-inspired red accents. */
+/* Shared dark foundation; visitor presentation is scoped in journal.css. */
 .custom-location-map .maplibregl-ctrl-group {
   overflow: hidden;
   border: 1px solid #50505a;

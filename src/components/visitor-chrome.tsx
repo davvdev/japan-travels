@@ -26,9 +26,6 @@ export function VisitorHeader({
         <Link href="/journal">{translate(locale, 'journal')}</Link>
         <Link href="/settings">{translate(locale, 'settings')}</Link>
         <LanguagePicker locale={locale} />
-        <span className="privacy-label">
-          <span aria-hidden="true" /> {translate(locale, 'private')}
-        </span>
         {role === 'admin' ? <AdminEntryLink /> : null}
         <form action={signOutAction}>
           <button className="text-button" type="submit">

@@ -255,11 +255,12 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     await search.hover();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
     await search.focus();
+    await expect(search).toHaveCSS('outline-style', 'solid');
     expect(
-      await search.evaluate(
-        (element) => getComputedStyle(element).outlineColor,
+      await search.evaluate((element) =>
+        parseFloat(getComputedStyle(element).outlineWidth),
       ),
-    ).toBe('rgb(215, 201, 179)');
+    ).toBeGreaterThanOrEqual(2);
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
     await search.fill('not-a-published-city');
     await expect(page.getByText('No matching published place.')).toBeVisible();
@@ -412,6 +413,11 @@ test('invited mobile and desktop visitors have an accessible interactive map and
 
     await page.goto('/journal');
     await expect(page.locator('.display-kanji')).toHaveCount(0);
+    // Wait for the streamed journal presentation before comparing hover states.
+    await expect(page.locator('.page-intro h1')).toHaveCSS(
+      'font-style',
+      'normal',
+    );
     const read = page.locator('.archive-record__action').first();
     if (await read.count()) {
       const colors = () =>
@@ -434,7 +440,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
           minHeight: getComputedStyle(element).minHeight,
         };
       });
-      expect(layout.titleSize).toBeLessThanOrEqual(23);
+      expect(layout.titleSize).toBeLessThanOrEqual(28);
       expect(layout.padding).toBeLessThanOrEqual(20);
       expect(layout.minHeight).toBe('0px');
     }

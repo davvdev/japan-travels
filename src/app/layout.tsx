@@ -7,6 +7,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import './editorial.css';
 import './refinements.css';
 import './dark.css';
+import './journal.css';
 
 export const metadata: Metadata = {
   title: 'Life in Japan',

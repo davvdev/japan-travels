@@ -126,7 +126,7 @@ describe('HomePage', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(document.querySelector('.brand-mark')).not.toBeInTheDocument();
     expect(screen.queryByText('Private travel record')).not.toBeInTheDocument();
-    expect(screen.getByText('Private')).toBeInTheDocument();
+    expect(screen.queryByText('Private')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Life in Japan home' }),
     ).toHaveAttribute('href', '/');

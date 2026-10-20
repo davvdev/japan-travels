@@ -9,6 +9,12 @@ the relevant section of a post. Visitors can read, opt into first-publication
 email notifications, and vote in destination polls. A single administrator
 manages invitations, published content, and poll lifecycles.
 
+Visitor pages use a restrained charcoal and off-white design with upright sans-serif
+type. On the landing page, the title and navigation overlay the full-screen map;
+its slate geography stays brighter than the surrounding interface. Polls float
+over the lower map on desktop and appear below it on phones. Administration,
+email settings and unsubscribe retain their previous presentation for now.
+
 ## Status
 
 The production URL is configured through `NEXT_PUBLIC_APP_URL` in Vercel and
@@ -21,7 +27,7 @@ Invited visitors can pan and zoom a detailed MapLibre map with a CARTO Positron
 vector basemap, navigate published city markers,
 search visited destinations directly on the map, browse full photo/video stories, manage
 publication email consent, and cast or change one choice in an open destination
-poll directly above the home-page map. Closed polls remain visible with totals
+poll alongside the home-page map. Closed polls remain visible with totals
 for invited visitors until archived. The home page contains only the current
 unarchived poll, if one exists, map, and header;
 the newest story's destination pins have a localized NEW indicator. There is never a story panel
@@ -29,8 +35,6 @@ or placeholder below the map. The administrator can create, close, archive, and 
 content, photos, results, and mutations are checked against the active session
 and current database state.
 
-The current interface uses dark charcoal, warm white, and vermilion accents,
-with a text-only Persona-inspired Life in Japan wordmark and restrained typography.
 Visitor navigation, map controls, Journal, Places, Settings, and dates support
 English, French, and Japanese via a persistent language
 selector. Author-written stories, captions, place names, and poll options are
