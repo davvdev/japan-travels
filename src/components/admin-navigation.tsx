@@ -33,7 +33,7 @@ export function AdminNavigation({ children }: { children?: ReactNode }) {
         </Link>
       ))}
       <Link className="text-button" href="/">
-        <span aria-hidden="true">←</span> Back to site
+        BACK
       </Link>
       {children}
     </nav>

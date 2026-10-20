@@ -20,7 +20,7 @@ describe('shared admin navigation', () => {
     render(<AdminNavigation />);
     expect(screen.getAllByRole('link')).toHaveLength(5);
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(
-      ['Stories', 'Polls', 'Invitations', 'Email', '← Back to site'],
+      ['Stories', 'Polls', 'Invitations', 'Email', 'BACK'],
     );
     expect(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute(
       'aria-current',
@@ -35,7 +35,7 @@ describe('shared admin navigation', () => {
   it('always links back to the home page from a nested admin route', () => {
     navigation.pathname = '/admin/posts/example/preview';
     render(<AdminNavigation />);
-    expect(screen.getByRole('link', { name: 'Back to site' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'BACK' })).toHaveAttribute(
       'href',
       '/',
     );

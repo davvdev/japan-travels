@@ -70,7 +70,7 @@ test('admin sections share navigation and return to the home page', async ({
       'Polls',
       'Invitations',
       'Email',
-      '← Back to site',
+      'BACK',
     ]);
     await expect(page.locator('.admin-sidebar')).toHaveCount(0);
     await expect(page.locator('.site-header')).toBeVisible();
@@ -133,6 +133,14 @@ test('admin sections share navigation and return to the home page', async ({
       await expect(
         navigation.getByRole('link', { name: section.name, exact: true }),
       ).toHaveAttribute('aria-current', 'page');
+      await expect(
+        navigation.getByRole('link', { name: section.name, exact: true }),
+      ).toHaveCSS('text-decoration-line', 'none');
+      await expect(
+        page.getByText('Voting begins as soon as the poll is created.', {
+          exact: true,
+        }),
+      ).toHaveCount(0);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -183,7 +191,7 @@ test('admin sections share navigation and return to the home page', async ({
     // Returning home works after refresh and section changes.
     await page.reload();
     const returnButton = page.getByRole('link', {
-      name: 'Back to site',
+      name: 'BACK',
       exact: true,
     });
     await returnButton.hover();
@@ -193,12 +201,12 @@ test('admin sections share navigation and return to the home page', async ({
       'rgba(0, 0, 0, 0)',
     );
     await expect(returnButton).toHaveCSS('opacity', '0.65');
-    await page.getByRole('link', { name: 'Back to site', exact: true }).click();
+    await page.getByRole('link', { name: 'BACK', exact: true }).click();
     await expect(page).toHaveURL('/');
     await admin.from('posts').delete().eq('id', postId);
   }
 
   await page.goto('/admin/invitations');
-  await page.getByRole('link', { name: 'Back to site', exact: true }).click();
+  await page.getByRole('link', { name: 'BACK', exact: true }).click();
   await expect(page).toHaveURL('/');
 });

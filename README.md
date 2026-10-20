@@ -47,7 +47,7 @@ Polls, Invitations, and Email. Page titles and spacing follow Journal.
 Photo uploads, metadata review, correction,
 and processing retries are available directly in the story editor; there is no
 separate Photo Intake page. `/admin` opens Stories rather than a
-separate dashboard. Back to site always returns to the home page.
+separate dashboard. BACK always returns to the home page.
 On phones, navigation and forms use larger touch targets, less panel spacing,
 and stacked invitation/delivery records. The map starts at Tokyo on phones only;
 the approved western-Japan desktop camera is unchanged. Mobile map controls use

@@ -84,7 +84,6 @@ export default async function PollsAdminPage({
           <div>
             <h2 id="create-poll-heading">Where to next?</h2>
           </div>
-          <p>Voting begins as soon as the poll is created.</p>
         </div>
         <PollBuilder action={createPollAction} places={places} />
       </section>

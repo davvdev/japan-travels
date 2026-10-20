@@ -61,14 +61,6 @@ body:has(.admin-workspace)::before {
   .poll-card::before {
     display: none;
   }
-  .admin-section-nav > a[aria-current='page'] {
-    text-decoration: underline;
-    text-underline-offset: 8px;
-    text-decoration-thickness: 1px;
-  }
-  .admin-section-nav .text-button {
-    gap: 6px;
-  }
   .text-button:hover,
   .text-button:focus-visible,
   .preview-toolbar a:hover,
@@ -270,6 +262,23 @@ body:has(.admin-workspace)::before {
   }
   .notification-toolbar p {
     color: var(--ink-soft);
+  }
+  .invite-panel {
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+  }
+  .invite-panel h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .invite-form {
+    gap: 6px;
+  }
+  .invite-form :is(input, button) {
+    min-height: 44px;
+    padding: 10px 12px;
+    line-height: 22px;
   }
   .story-preview__body {
     max-width: 70ch;
