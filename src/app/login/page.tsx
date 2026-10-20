@@ -36,8 +36,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <section className="auth-card" aria-labelledby="login-heading">
         <h1 id="login-heading">LIFE IN JAPAN</h1>
         <p className="auth-card__lede">
-          Enter the address that received your personal invitation. We will send
-          a one-time sign-in link, or use your password if you have set one.
+          Enter the invited email address to receive a sign-in link, or use your
+          password if you have set one.
         </p>
 
         {sent ? (
