@@ -103,7 +103,9 @@ body:has(.public-information)::before {
     display: none;
   }
   .account-nav > a:hover,
-  .account-nav .text-button:hover {
+  .account-nav > a:focus-visible,
+  .account-nav .text-button:hover,
+  .account-nav .text-button:focus-visible {
     color: #fff;
     opacity: 0.65;
     text-decoration: none;
@@ -465,7 +467,10 @@ body:has(.public-information)::before {
     box-shadow: none;
     transform: none;
   }
-  .primary-button:hover {
+  .primary-button:hover,
+  .primary-button:focus-visible,
+  .home-poll .primary-button:hover,
+  .home-poll .primary-button:focus-visible {
     color: #101113;
     background: #fff;
     border-color: #fff;
@@ -477,6 +482,10 @@ body:has(.public-information)::before {
   }
   .home-poll .poll-option > .poll-option__place {
     color: var(--ink-soft);
+  }
+  .home-poll .poll-option > .poll-option__place:hover,
+  .home-poll .poll-option > .poll-option__place:focus-visible {
+    color: var(--ink);
   }
   .map-search input {
     border: 1px solid #ffffff40;
@@ -509,6 +518,7 @@ body:has(.public-information)::before {
   }
   .map-search__results button:hover,
   .map-search__results button:focus-visible {
+    color: var(--ink);
     background: #ffffff0a;
   }
   .map-search__results small {
@@ -526,6 +536,10 @@ body:has(.public-information)::before {
     border: 1px solid #ffffff40;
     border-radius: 0;
     box-shadow: 0 8px 32px #0004;
+  }
+  .travel-map .map-place-popup a:hover,
+  .travel-map .map-place-popup a:focus-visible {
+    color: var(--ink);
   }
   /* Independent city labels sit above the geographic fills. */
   .travel-marker.travel-area-marker {
@@ -664,6 +678,16 @@ body:has(.public-information)::before {
     font-weight: 500;
     box-shadow: none;
     transform: none;
+  }
+  .primary-button:hover,
+  .primary-button:focus-visible {
+    border-color: #fff;
+    color: #101113;
+    background: #fff;
+  }
+  .password-login summary:hover,
+  .password-login summary:focus-visible {
+    color: var(--ink);
   }
 }
 
