@@ -179,7 +179,7 @@ test('folder setup creates only its own private root, without sharing or uploadi
       const body = JSON.parse(request.body);
       assert.equal(body.name, 'Life in Japan Backups');
       assert.equal(body.mimeType, 'application/vnd.google-apps.folder');
-      assert.deepEqual(body.appProperties, { davidAbroadBackup: 'root-v1' });
+      assert.deepEqual(body.appProperties, { journalBackup: 'root-v1' });
       assert.equal(body.permissions, undefined);
       return Response.json({ id: 'synthetic_folder' });
     },
@@ -213,4 +213,23 @@ test('existing app-marked folders are reused; ambiguous roots are rejected', asy
     ),
     /ambiguous/,
   );
+});
+
+test('an existing connection can use its configured metadata key without creating a new folder', async () => {
+  const markerKey = 'previousJournalKey';
+  const result = await prepareBackupFolder(
+    'synthetic',
+    'owner@example.test',
+    async (url, request) => {
+      assert.notEqual(request.method, 'POST');
+      if (url.includes('/about?'))
+        return Response.json({ user: { emailAddress: 'owner@example.test' } });
+      assert.ok(
+        new URL(url).searchParams.get('q').includes(`key='${markerKey}'`),
+      );
+      return Response.json({ files: [{ id: 'existing' }] });
+    },
+    markerKey,
+  );
+  assert.equal(result.folderId, 'existing');
 });

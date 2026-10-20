@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { BackupDrive, marker, retirementPlan } from './backup-drive.mjs';
 import {
   command,
+  backupMarkerKey,
   mediaVersion,
   mediaReference,
   projectRef,
@@ -53,6 +54,7 @@ test('hosted configuration locks the production project and excludes private rec
     { storageKey: '' },
     { storageKey: 'sb_secret_prefix' },
     { recipient: 'AGE-SECRET-KEY-1SYNTHETIC' },
+    { drive: { ...config.drive, markerKey: "invalid'key" } },
     {
       drive: {
         ...config.drive,
@@ -61,6 +63,39 @@ test('hosted configuration locks the production project and excludes private rec
     },
   ])
     assert.throws(() => validateConfig({ ...config, ...changed }), /unsafe/);
+});
+test('configured metadata keys preserve existing backup selection and retention', async () => {
+  const markerKey = 'previousJournalKey';
+  const existingConfig = {
+    ...config,
+    drive: { ...config.drive, markerKey },
+  };
+  assert.equal(backupMarkerKey(validateConfig(existingConfig)), markerKey);
+  const files = Array.from({ length: 8 }, (_, index) => ({
+    id: `manifest${index}`,
+    createdTime: new Date(
+      Date.parse('2026-10-03T00:00:00Z') - (40 + index) * 86400000,
+    ).toISOString(),
+    appProperties: {
+      [markerKey]: marker,
+      kind: 'manifest',
+      run: `run${index}`,
+    },
+  }));
+  const drive = new BackupDrive(existingConfig);
+  drive.json = async () => ({
+    files: [
+      ...files,
+      { id: 'unrelated', appProperties: { journalBackup: marker } },
+    ],
+  });
+  assert.deepEqual(await drive.files(), files);
+  assert.deepEqual(
+    retirementPlan(files, Date.parse('2026-10-03T00:00:00Z'), markerKey).map(
+      (file) => file.id,
+    ),
+    ['manifest7'],
+  );
 });
 test('media versions are opaque keyed fingerprints and change when an object changes', () => {
   const object = {
@@ -109,7 +144,7 @@ test('retention preserves the newest seven recovery points and only retires mark
     id: `manifest${index}`,
     createdTime: new Date(now - (40 + index) * 86400000).toISOString(),
     appProperties: {
-      davidAbroadBackup: marker,
+      journalBackup: marker,
       kind: 'manifest',
       run: `run${index}`,
     },
@@ -117,7 +152,7 @@ test('retention preserves the newest seven recovery points and only retires mark
   files.push({
     id: 'db8',
     createdTime: files[8].createdTime,
-    appProperties: { davidAbroadBackup: marker, kind: 'database', run: 'run8' },
+    appProperties: { journalBackup: marker, kind: 'database', run: 'run8' },
   });
   files.push({
     id: 'unrelated',
@@ -136,7 +171,7 @@ test('retention preserves the newest seven recovery points and only retires mark
         {
           id: 'orphan',
           createdTime: files[8].createdTime,
-          appProperties: { davidAbroadBackup: marker, kind: 'database' },
+          appProperties: { journalBackup: marker, kind: 'database' },
         },
       ],
       now,
@@ -150,7 +185,7 @@ test('retention keeps media referenced by a retained snapshot', () => {
     id: 'manifest',
     createdTime: '2026-08-01T00:00:00Z',
     appProperties: {
-      davidAbroadBackup: marker,
+      journalBackup: marker,
       kind: 'manifest',
       run: 'synthetic',
     },
@@ -158,7 +193,7 @@ test('retention keeps media referenced by a retained snapshot', () => {
   const media = (id, date) => ({
     id,
     appProperties: {
-      davidAbroadBackup: marker,
+      journalBackup: marker,
       kind: 'media',
       lastReferencedAt: date,
     },

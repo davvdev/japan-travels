@@ -11,7 +11,8 @@ manages invitations, published content, and poll lifecycles.
 
 ## Status
 
-The site is hosted at [david-abroad.vercel.app](https://david-abroad.vercel.app).
+The production URL is configured through `NEXT_PUBLIC_APP_URL` in Vercel and
+the `JOURNAL_APP_URL` secret in GitHub Actions.
 Vercel runs the app; Supabase provides authentication, Postgres, and private
 photo storage. Gmail SMTP sends invitations, sign-in links, and opt-in story/poll
 notifications. No Geoapify account or paid service is required for this setup.

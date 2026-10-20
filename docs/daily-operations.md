@@ -9,8 +9,8 @@ quotas, not a guarantee of zero downtime or successful email delivery.
 
 Activated on 2026-10-03 (Montreal time). The production migration was applied
 without resetting data, both Vercel configuration values are deployed, and
-`DAVID_ABROAD_OPERATIONS_ENABLED=true` enables the daily schedule.
-The first [GitHub-hosted run](https://github.com/davvdev/japan-travels/actions/runs/37166913854)
+`JOURNAL_OPERATIONS_ENABLED=true` enables the daily schedule.
+The first GitHub-hosted run (`37166913854`)
 completed successfully. An earlier direct authorized run returned healthy;
 the workflow safely reused its completed daily lease rather than repeating work.
 Anonymous POST requests returned 401 with no-store headers. A signed-in,
@@ -67,10 +67,14 @@ Responses contain only coarse status, never queue contents or usage data.
    its contents.
 3. Add its value to Vercel **Production** as Sensitive `OPERATIONS_TOKEN`.
 4. Store the same value as the private repository secret
-   `DAVID_ABROAD_OPERATIONS_TOKEN`. Do not send SMTP or database credentials
+   `JOURNAL_OPERATIONS_TOKEN`. Do not send SMTP or database credentials
    to this workflow. Deploy the new code.
+   Set the `JOURNAL_APP_URL` secret to the canonical HTTPS production origin and
+   `JOURNAL_AUTOMATION_REPOSITORY_ID` to this repository's numeric GitHub ID.
+   The repository ID guard keeps forked or copied workflows from running against
+   the production service and remains valid when the repository is renamed.
 5. Verify the endpoint's authenticated run, then set repository variable
-   `DAVID_ABROAD_OPERATIONS_ENABLED=true`. Until then scheduled/manual jobs
+   `JOURNAL_OPERATIONS_ENABLED=true`. Until then scheduled/manual jobs
    are skipped rather than exporting data or consuming mail retries.
 6. Enable Actions email notifications for **failed workflows** in the owner's
    GitHub settings. That preference cannot be verified by the app. It covers

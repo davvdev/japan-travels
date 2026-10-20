@@ -1,6 +1,7 @@
 # Hosted readiness
 
-Life in Japan is hosted at [david-abroad.vercel.app](https://david-abroad.vercel.app).
+Life in Japan is hosted at the production origin configured by
+`NEXT_PUBLIC_APP_URL`. GitHub Actions uses the matching `JOURNAL_APP_URL` secret.
 The implemented production setup is:
 
 - Vercel for the Next.js app.

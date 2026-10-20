@@ -10,9 +10,7 @@ const syntheticIdentity = '# synthetic test key\nAGE-SECRET-KEY-1SYNTHETIC\n';
 const syntheticRecipient = `age1${'q'.repeat(58)}`;
 
 async function fixture(t) {
-  const directory = await mkdtemp(
-    join(tmpdir(), 'david-abroad-encryption-test-'),
-  );
+  const directory = await mkdtemp(join(tmpdir(), 'journal-encryption-test-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   let generated = 0;
   let probe;

@@ -31,7 +31,7 @@ Manual custom places are entered and pinned in the story editor without Geoapify
 
 `OPERATIONS_TOKEN` is a separate, server-only random token of at least 32
 characters. Mark it Sensitive in Vercel Production. The daily private GitHub
-workflow uses the matching `DAVID_ABROAD_OPERATIONS_TOKEN` secret; it receives
+workflow uses the matching `JOURNAL_OPERATIONS_TOKEN` secret; it receives
 no database, storage, SMTP or Drive credentials. Only enable its repository
 variable after migration/deployment/configuration checks. See
 [daily-operations.md](daily-operations.md).

@@ -12,8 +12,7 @@ large-scale, low-clutter hierarchy of FromSoftware's company site.
 
 ## Decision
 
-- Use the visitor-facing title **Davidoko**, a wordplay on David and the Japanese
-  `doko` (where). The wordmark stays at the upper-left and links home.
+- Use the visitor-facing title **Life in Japan**, a neutral title for a personal journal. The wordmark stays at the upper-left and links home.
 - Use warm stone and parchment surfaces, charcoal text, muted taupe controls,
   and a small desaturated olive status accent. Natural photography supplies the
   strongest color.
@@ -28,7 +27,7 @@ large-scale, low-clutter hierarchy of FromSoftware's company site.
 
 ## Consequences
 
-- The Phase 0 pastel home page has been replaced by the first Davidoko Phase 4
+- The Phase 0 pastel home page has been replaced by the first Life in Japan Phase 4
   visual pass.
 - Decorative Japanese motifs should be rare and meaningful. The interface should feel calm and editorial before it feels explicitly themed.
 - Real photography will be evaluated before finalizing color balance and typography.

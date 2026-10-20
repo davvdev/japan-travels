@@ -66,8 +66,8 @@ try {
   )
     throw new BackupError('Unexpected encryption-tool version.');
   // Check the public CA carried in the configuration separately from secrets.
-  if (process.env.DAVID_ABROAD_BACKUP_CONFIG) {
-    const config = JSON.parse(process.env.DAVID_ABROAD_BACKUP_CONFIG);
+  if (process.env.JOURNAL_BACKUP_CONFIG) {
+    const config = JSON.parse(process.env.JOURNAL_BACKUP_CONFIG);
     const ca = new X509Certificate(config.certificate);
     if (!ca.ca || Date.parse(ca.validTo) < Date.now())
       throw new BackupError('Supabase CA certificate is invalid.');

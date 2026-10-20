@@ -1,7 +1,7 @@
 # Original Japan Travels implementation plan
 
 > Historical phased plan, preserved as a record of the original decisions.
-> The product is now David Abroad and is hosted on Vercel/Supabase. Later
+> The product is now Life in Japan and is hosted on Vercel/Supabase. Later
 > changes replaced unpublishing with archiving, added optional passwords and
 > poll notifications, moved photo intake into story editing, and use Gmail SMTP,
 > saved/custom places, keyed CARTO maps, daily operational jobs, and weekly
@@ -278,7 +278,7 @@ their published sections and link back to the exact story anchor. A searchable
 Places menu and full directory provide keyboard/mobile alternatives to the map.
 Authenticated photo delivery rechecks publication state and never exposes
 storage paths or precise photo coordinates. Loading, error, empty, and not-found
-states use the Davidoko visual system. The browser test publishes a Nara story
+states use the Life in Japan visual system. The browser test publishes a Nara story
 and verifies the map-to-city-to-anchored-story path before cleanup.
 
 ### Phase 5: subscriptions and email
@@ -343,7 +343,7 @@ and uses more restrained readable text sizes. With no published stories, there
 is no latest-story section or placeholder beneath the map.
 
 The subsequent 2026-09-30 visitor UI refinement supersedes the earlier home
-composition: David Abroad text-only wordmark, dark theme, optional centered poll,
+composition: Life in Japan text-only wordmark, dark theme, optional centered poll,
 detailed interactive CARTO/MapLibre map with destination search and NEW markers,
 no home intro/story section, a footer on every visitor page, one notification
 settings card, Montreal poll deadlines, and English/fr-CA/Japanese interfaces.

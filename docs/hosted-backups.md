@@ -19,7 +19,7 @@ the connected Drive folder and selected a weekly schedule. After the execution
 guard blocked agent activation, the owner enabled the workflow and initiated
 its first hosted run. The weekly workflow is now active.
 
-[Hosted run 37164367410](https://github.com/davvdev/japan-travels/actions/runs/37164367410)
+Hosted run `37164367410`
 succeeded for commit `0d205c602d6e24f1580b336dcd479ea649ea4660`. Recovery of that
 exact encrypted manifest passed for all 52 source table counts, authentication
 records, migration history and privacy permissions. Its live photo buckets had
@@ -34,9 +34,9 @@ Google requires public application information and privacy disclosures before
 external production publishing. These exact, text-only routes do not require
 authentication or read private website data:
 
-- Homepage: `https://david-abroad.vercel.app/backup-info`
-- Privacy: `https://david-abroad.vercel.app/privacy`
-- Optional terms: `https://david-abroad.vercel.app/backup-info#terms`
+- Homepage: `/backup-info` at the configured production origin
+- Privacy: `/privacy` at the configured production origin
+- Optional terms: `/backup-info#terms` at the configured production origin
 
 The regular map, journal, photo endpoints and administration remain protected.
 Proxy allows only these exact public information paths, with the same CSP,
@@ -44,14 +44,18 @@ no-store and no-index headers. They do not call Supabase Auth, so they remain
 readable if the database is paused. Public pages use English; visitor language
 support and navigation are unchanged.
 
-The journal is now named **Life in Japan**; an existing Google OAuth app may
-still show the former **David Abroad Backups** name until its Branding settings
-are updated. Changing the site title does not change that hosted setting or
-rename an existing Drive folder. Backup identifiers remain stable.
+The Google OAuth app display name is managed separately in its Branding settings.
+Use **Life in Japan Backups** there. Changing the site title does not change that
+hosted setting or rename an existing Drive folder.
+
+New backup folders use the neutral `journalBackup` metadata key. Existing
+connections preserve their current metadata key through the private
+`drive.markerKey` configuration field. Keep that field in both the saved Drive
+authorization and hosted configuration so existing recovery copies stay usable.
 
 In Google Auth Platform Branding, use the app name **Life in Japan Backups**, the
 owner's projects Gmail as support/contact, and the URLs above. If an authorized
-domain is requested, use only `david-abroad.vercel.app`, never claim ownership of
+domain is requested, use only the configured hosting subdomain, never claim ownership of
 `vercel.app`. Google may require verifying the hosted subdomain in Search
 Console. Do not promise that adding URLs alone guarantees publishing or
 verification.
@@ -124,9 +128,10 @@ display `prefix` field instead of its full `api_key` field. Do not print the
 configuration or send the recovery identity to automation.
 
 Store this configuration through standard input as the repository secret
-`DAVID_ABROAD_BACKUP_CONFIG`. The workflow is
-`.github/workflows/hosted-backups.yml`, restricted to `davvdev/japan-travels`
-on `main`. It uses pinned official checkout/Node actions, Node 24, a
+`JOURNAL_BACKUP_CONFIG`. The workflow is
+`.github/workflows/hosted-backups.yml`, restricted to the configured repository ID
+on `main` through `JOURNAL_AUTOMATION_REPOSITORY_ID`. Set that variable to this
+repository's numeric GitHub ID. It uses pinned official checkout/Node actions, Node 24, a
 PostgreSQL 17 client and checksum-pinned age 1.3.2. No npm dependencies,
 plaintext artifacts, SMTP credentials or photo caches are needed. Production
 credentials are supplied only to the export step, not third-party actions.

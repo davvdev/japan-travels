@@ -16,6 +16,7 @@ import { BackupDrive, retirementPlan } from './lib/backup-drive.mjs';
 import { exportDatabase } from './lib/backup-database.mjs';
 import {
   BackupError,
+  backupMarkerKey,
   command,
   limits,
   limitedBytes,
@@ -50,12 +51,12 @@ try {
     )
     .reduce((sum, file) => sum + Number(file.size ?? 0), 0);
   let downloadedBytes = 0;
-  temporary = await mkdtemp(join(tmpdir(), 'david-abroad-hosted-backup-'));
+  temporary = await mkdtemp(join(tmpdir(), 'journal-hosted-backup-'));
   const cert = join(temporary, 'supabase-root.crt');
   await writeFile(cert, config.certificate, { mode: 0o600 });
   const certificatePath =
     process.env.BACKUP_USE_LOCAL_CLIENT === '1'
-      ? '/tmp/david-abroad-backup-ca.crt'
+      ? '/tmp/journal-backup-ca.crt'
       : cert;
   const archive = await exportDatabase(config, certificatePath);
   const run = randomUUID();
@@ -230,7 +231,11 @@ try {
     throw new BackupError(
       'Committed restore manifest failed read-back verification.',
     );
-  const retired = retirementPlan(await drive.files());
+  const retired = retirementPlan(
+    await drive.files(),
+    Date.now(),
+    backupMarkerKey(config),
+  );
   for (const file of retired) await drive.trash(file);
   if (process.env.BACKUP_USE_LOCAL_CLIENT === '1') {
     const saved = '.local-tools/backups/latest-backup.json';
@@ -267,7 +272,7 @@ try {
     if (
       info.isDirectory() &&
       target.startsWith(
-        join(await realpath(tmpdir()), 'david-abroad-hosted-backup-'),
+        join(await realpath(tmpdir()), 'journal-hosted-backup-'),
       )
     )
       await rm(target, { recursive: true, force: true });

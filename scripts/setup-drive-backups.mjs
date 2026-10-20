@@ -113,6 +113,7 @@ export async function connectDrive({ clientFile, email, timeoutMs = 600_000 }) {
         expectedEmail: email,
         connectionStatus: 'authorization-saved',
         folderId: null,
+        markerKey: 'journalBackup',
       };
       await writeFile(output, JSON.stringify(credentials, null, 2), {
         flag: 'wx',

@@ -1,7 +1,19 @@
 #!/usr/bin/env node
-const origin = 'https://david-abroad.vercel.app';
 try {
-  const token = process.env.DAVID_ABROAD_OPERATIONS_TOKEN;
+  const configuredUrl = process.env.JOURNAL_APP_URL;
+  const url = new URL(configuredUrl ?? '');
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash ||
+    ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  )
+    throw new Error();
+  const origin = url.origin;
+  const token = process.env.JOURNAL_OPERATIONS_TOKEN;
   if (!token || token.length < 32) throw new Error();
   const response = await fetch(`${origin}/api/operations/run`, {
     method: 'POST',

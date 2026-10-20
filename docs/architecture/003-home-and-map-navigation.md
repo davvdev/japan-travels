@@ -13,7 +13,7 @@ travel in other countries.
 
 ## Decision
 
-- Use **Davidoko** as the visitor-facing title. The
+- Use **Life in Japan** as the visitor-facing title. The
   wordmark stays at the top-left and always links home.
 - Make the map the dominant home-page element once the real visitor map is built
   in Phase 4. It initially frames Japan and later expands to other countries
@@ -30,7 +30,7 @@ travel in other countries.
 - Use city/municipality-level representative coordinates for public markers;
   never use photo GPS. Nearby content should share a place marker rather than
   producing a dense field of street-level pins.
-- Use the accepted Davidoko editorial visual system from ADR 004. Borrow the
+- Use the accepted Life in Japan editorial visual system from ADR 004. Borrow the
   references' hierarchy and geographic discovery model, not their branding,
   assets, fictional language, or exact interaction design.
 - Do not show country-switching controls until published content exists outside

@@ -113,7 +113,7 @@ separate encrypted password manager. Processed full-resolution originals are
 not retained by this app: keep your own camera-photo backup too.
 
 The restore check validates checksums, restores the database into a newly
-generated `davidoko_restore_*` database, compares manifest table counts and
+generated `journal_restore_*` database, compares manifest table counts and
 checks restored RLS/grants and private bucket settings, then uploads each media
 object into a newly generated private test bucket and
 downloads it to verify bytes. It removes only its own temporary database and

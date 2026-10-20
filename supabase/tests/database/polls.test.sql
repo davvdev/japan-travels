@@ -46,7 +46,7 @@ select throws_ok(
 select lives_ok(
   $$select public.create_poll(
     'a1000000-0000-0000-0000-000000000001',
-    'Where should David go next?',
+    'Where should we go next?',
     'Choose the next day trip.',
     now() + interval '1 day',
     array['Nara', 'Kobe', 'Himeji'],
@@ -60,7 +60,7 @@ select lives_ok(
 );
 
 select is(
-  (select count(*) from public.polls where question = 'Where should David go next?'),
+  (select count(*) from public.polls where question = 'Where should we go next?'),
   1::bigint,
   'poll creation inserts one poll'
 );
@@ -70,7 +70,7 @@ select is(
     select count(*)
     from public.poll_options
     where poll_id = (
-      select id from public.polls where question = 'Where should David go next?'
+      select id from public.polls where question = 'Where should we go next?'
     )
   ),
   3::bigint,
@@ -83,7 +83,7 @@ select is(
     from public.poll_options
     where label = 'Nara'
       and poll_id = (
-        select id from public.polls where question = 'Where should David go next?'
+        select id from public.polls where question = 'Where should we go next?'
       )
   ),
   'a5000000-0000-0000-0000-000000000005'::uuid,
@@ -107,7 +107,7 @@ set local role authenticated;
 set local request.jwt.claim.sub = 'a2000000-0000-0000-0000-000000000002';
 
 select is(
-  (select count(*) from public.polls where question = 'Where should David go next?'),
+  (select count(*) from public.polls where question = 'Where should we go next?'),
   1::bigint,
   'an active visitor can read polls'
 );
@@ -117,7 +117,7 @@ select is(
     select count(*)
     from public.poll_options
     where poll_id = (
-      select id from public.polls where question = 'Where should David go next?'
+      select id from public.polls where question = 'Where should we go next?'
     )
   ),
   3::bigint,
@@ -126,7 +126,7 @@ select is(
 
 select throws_ok(
   $$select * from public.get_poll_results(
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'P0001',
   'Vote before viewing poll results',
@@ -135,7 +135,7 @@ select throws_ok(
 
 select lives_ok(
   $$select public.cast_poll_vote(
-    (select id from public.polls where question = 'Where should David go next?'),
+    (select id from public.polls where question = 'Where should we go next?'),
     (select id from public.poll_options where label = 'Nara')
   )$$,
   'an active visitor can cast a vote'
@@ -151,7 +151,7 @@ select results_eq(
   $$
     select options.label, results.vote_count
     from public.get_poll_results(
-      (select id from public.polls where question = 'Where should David go next?')
+      (select id from public.polls where question = 'Where should we go next?')
     ) as results
     join public.poll_options as options on options.id = results.option_id
     order by options.position
@@ -162,7 +162,7 @@ select results_eq(
 
 select lives_ok(
   $$select public.cast_poll_vote(
-    (select id from public.polls where question = 'Where should David go next?'),
+    (select id from public.polls where question = 'Where should we go next?'),
     (select id from public.poll_options where label = 'Kobe')
   )$$,
   'a visitor can change their vote while the poll is open'
@@ -198,7 +198,7 @@ select is(
 
 select throws_ok(
   $$select public.cast_poll_vote(
-    (select id from public.polls where question = 'Where should David go next?'),
+    (select id from public.polls where question = 'Where should we go next?'),
     (select id from public.poll_options where label = 'Nara')
   )$$,
   'P0001',
@@ -211,7 +211,7 @@ reset role;
 select lives_ok(
   $$select public.close_poll(
     'a1000000-0000-0000-0000-000000000001',
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'the administrator can close an open poll'
 );
@@ -221,7 +221,7 @@ set local request.jwt.claim.sub = 'a2000000-0000-0000-0000-000000000002';
 
 select throws_ok(
   $$select public.cast_poll_vote(
-    (select id from public.polls where question = 'Where should David go next?'),
+    (select id from public.polls where question = 'Where should we go next?'),
     (select id from public.poll_options where label = 'Himeji')
   )$$,
   'P0001',
@@ -239,7 +239,7 @@ reset role;
 select lives_ok(
   $$select public.archive_poll(
     'a1000000-0000-0000-0000-000000000001',
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'the administrator can archive a closed poll'
 );
@@ -248,7 +248,7 @@ select is(
   (
     select state::text
     from public.polls
-    where question = 'Where should David go next?'
+    where question = 'Where should we go next?'
   ),
   'archived',
   'archiving preserves the poll in a historical state'
@@ -261,7 +261,7 @@ select is(
   (
     select sum(vote_count)
     from public.get_poll_results(
-      (select id from public.polls where question = 'Where should David go next?')
+      (select id from public.polls where question = 'Where should we go next?')
     )
   ),
   1::numeric,
@@ -287,7 +287,7 @@ select ok(
 select throws_ok(
   $$select public.unarchive_poll(
     'a2000000-0000-0000-0000-000000000002',
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'P0001',
   'An active administrator is required',
@@ -296,24 +296,24 @@ select throws_ok(
 select lives_ok(
   $$select public.unarchive_poll(
     'a1000000-0000-0000-0000-000000000001',
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'the administrator can restore archived history'
 );
 select is(
-  (select state::text from public.polls where question = 'Where should David go next?'),
+  (select state::text from public.polls where question = 'Where should we go next?'),
   'open',
   'unarchiving reopens voting'
 );
 select is((select count(*) from public.poll_votes), 1::bigint, 'unarchiving retains every vote');
 select ok(
-  (select closes_at is null from public.polls where question = 'Where should David go next?'),
+  (select closes_at is null from public.polls where question = 'Where should we go next?'),
   'unarchiving clears an expired closing deadline'
 );
 select throws_ok(
   $$select public.unarchive_poll(
     'a1000000-0000-0000-0000-000000000001',
-    (select id from public.polls where question = 'Where should David go next?')
+    (select id from public.polls where question = 'Where should we go next?')
   )$$,
   'P0001',
   'Only an archived poll can be restored',
@@ -328,19 +328,19 @@ select lives_ok(
   'a second poll switches the current destination question'
 );
 select is(
-  (select state::text from public.polls where question = 'Where should David go next?'),
+  (select state::text from public.polls where question = 'Where should we go next?'),
   'archived',
   'creating a poll automatically archives the previous poll'
 );
 select throws_ok(
-  $$select public.unarchive_poll('a1000000-0000-0000-0000-000000000001', (select id from public.polls where question = 'Where should David go next?'))$$,
+  $$select public.unarchive_poll('a1000000-0000-0000-0000-000000000001', (select id from public.polls where question = 'Where should we go next?'))$$,
   'P0001',
   'Only the latest poll can be restored',
   'older polls cannot be restored after a newer poll is created'
 );
 select results_eq(
   $$select question, state::text from public.polls order by question$$,
-  $$values ('Second switch poll', 'open'), ('Where should David go next?', 'archived')$$,
+  $$values ('Second switch poll', 'open'), ('Where should we go next?', 'archived')$$,
   'the latest poll stays current and the older poll remains archived'
 );
 

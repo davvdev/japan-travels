@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   operations:
-    if: github.repository == 'davvdev/japan-travels' && github.ref == 'refs/heads/main' && vars.DAVID_ABROAD_OPERATIONS_ENABLED == 'true'
+    if: github.repository_id == vars.JOURNAL_AUTOMATION_REPOSITORY_ID && github.ref == 'refs/heads/main' && vars.JOURNAL_OPERATIONS_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -29,10 +29,11 @@ jobs:
           node-version-file: .nvmrc
       - name: Retry email and check service health
         env:
-          DAVID_ABROAD_OPERATIONS_TOKEN: ${{ secrets.DAVID_ABROAD_OPERATIONS_TOKEN }}
+          JOURNAL_OPERATIONS_TOKEN: ${{ secrets.JOURNAL_OPERATIONS_TOKEN }}
+          JOURNAL_APP_URL: ${{ secrets.JOURNAL_APP_URL }}
         run: node scripts/run-daily-operations.mjs
       - name: Report operational failure privately
         if: failure()
-        run: echo '::error::David Abroad needs attention. Check Supabase availability, quotas, the token configuration and Publication Email. No visitor details were logged.'
+        run: echo '::error::Life in Japan needs attention. Check Supabase availability, quotas, the token configuration and Publication Email. No visitor details were logged.'
 
     # No database, storage, SMTP or Drive credentials are sent to this runner.

@@ -16,6 +16,8 @@ export const limits = Object.freeze({
 });
 
 export class BackupError extends Error {}
+export const backupMarkerKey = (config) =>
+  config.drive.markerKey ?? 'journalBackup';
 export const sha256 = (bytes) =>
   createHash('sha256').update(bytes).digest('hex');
 export const validDriveId = (id) =>
@@ -58,6 +60,8 @@ export function validateConfig(config) {
     !config.drive.clientId ||
     !config.drive.clientSecret ||
     !config.drive.expectedEmail ||
+    (config.drive.markerKey !== undefined &&
+      !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(config.drive.markerKey)) ||
     typeof config.certificate !== 'string' ||
     !config.certificate.includes('BEGIN CERTIFICATE') ||
     Object.hasOwn(config, 'identity') ||
@@ -72,8 +76,8 @@ export function validateConfig(config) {
 
 export async function loadConfig() {
   try {
-    if (process.env.DAVID_ABROAD_BACKUP_CONFIG)
-      return validateConfig(JSON.parse(process.env.DAVID_ABROAD_BACKUP_CONFIG));
+    if (process.env.JOURNAL_BACKUP_CONFIG)
+      return validateConfig(JSON.parse(process.env.JOURNAL_BACKUP_CONFIG));
     const path = resolve('.local-tools/backups/hosted-config.json');
     const file = await lstat(path);
     if (!file.isFile() || (file.mode & 0o777) !== 0o600) throw new Error();

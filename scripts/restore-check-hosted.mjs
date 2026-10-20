@@ -14,6 +14,7 @@ import { BackupDrive, marker } from './lib/backup-drive.mjs';
 import { countSql } from './lib/backup-database.mjs';
 import {
   BackupError,
+  backupMarkerKey,
   command,
   limits,
   loadConfig,
@@ -31,10 +32,10 @@ let storage;
 let archiveCopied = false;
 let tocCopied = false;
 const token = randomUUID().replaceAll('-', '');
-const database = `david_abroad_restore_${token}`;
+const database = `journal_restore_${token}`;
 const bucket = `restore-check-${token}`;
-const containerArchive = `/tmp/david-abroad-recovery-${token}.dump`;
-const containerToc = `/tmp/david-abroad-recovery-${token}.toc`;
+const containerArchive = `/tmp/journal-recovery-${token}.dump`;
+const containerToc = `/tmp/journal-recovery-${token}.toc`;
 const local = (executable, args, options = {}) =>
   command(
     'podman',
@@ -69,7 +70,7 @@ try {
       (file) =>
         !file.trashed &&
         file.appProperties.kind === 'manifest' &&
-        file.appProperties.davidAbroadBackup === marker,
+        file.appProperties[backupMarkerKey(config)] === marker,
     )
     .sort((a, b) => Date.parse(b.createdTime) - Date.parse(a.createdTime))[0];
   if (!manifestFile)
@@ -108,7 +109,7 @@ try {
   if (sha256(encrypted) !== manifest.database.cipherSha256)
     throw new BackupError('Recovery archive ciphertext checksum failed.');
   const archive = await decrypt(encrypted);
-  temporary = await mkdtemp(join(tmpdir(), 'david-abroad-hosted-recovery-'));
+  temporary = await mkdtemp(join(tmpdir(), 'journal-hosted-recovery-'));
   const bundle = join(temporary, 'bundle.tar.gz');
   await writeFile(bundle, archive, { mode: 0o600 });
   archive.fill(0);
@@ -327,7 +328,7 @@ try {
     const target = await realpath(temporary);
     if (
       target.startsWith(
-        join(await realpath(tmpdir()), 'david-abroad-hosted-recovery-'),
+        join(await realpath(tmpdir()), 'journal-hosted-recovery-'),
       )
     )
       await rm(target, { recursive: true, force: true });

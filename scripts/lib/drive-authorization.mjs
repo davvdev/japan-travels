@@ -177,7 +177,11 @@ export async function prepareBackupFolder(
   accessToken,
   expectedEmail,
   fetcher = fetch,
+  markerKey = 'journalBackup',
 ) {
+  if (!/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(markerKey)) {
+    throw new DriveSetupError('The backup metadata key is invalid.');
+  }
   const account = await driveRequest(
     accessToken,
     'about?fields=user(emailAddress),storageQuota(limit,usage)',
@@ -192,7 +196,7 @@ export async function prepareBackupFolder(
     );
   }
   const query = new URLSearchParams({
-    q: "trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='davidAbroadBackup' and value='root-v1' }",
+    q: `trashed = false and mimeType = 'application/vnd.google-apps.folder' and appProperties has { key='${markerKey}' and value='root-v1' }`,
     fields: 'files(id),nextPageToken',
     pageSize: '2',
   });
@@ -221,7 +225,7 @@ export async function prepareBackupFolder(
         body: JSON.stringify({
           name: 'Life in Japan Backups',
           mimeType: 'application/vnd.google-apps.folder',
-          appProperties: { davidAbroadBackup: 'root-v1' },
+          appProperties: { [markerKey]: 'root-v1' },
         }),
       },
       fetcher,

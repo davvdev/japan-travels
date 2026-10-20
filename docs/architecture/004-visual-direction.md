@@ -1,11 +1,11 @@
-# ADR 004: Davidoko editorial visual direction
+# ADR 004: Life in Japan editorial visual direction
 
 - Status: Superseded in part by ADR 005 (title and dark palette)
 - Date: 2026-09-29
 
 ## Context
 
-Davidoko needs a distinctive identity that can frame travel photography without
+Life in Japan needs a distinctive identity that can frame travel photography without
 competing with it. The earlier stone-and-charcoal direction established a useful
 minimal base, but it was too quiet for the personal, adventurous character of
 the journal.
@@ -13,7 +13,7 @@ the journal.
 The new reference point combines two complementary ideas: the weathered,
 material atmosphere associated with Sekiro and the bold typographic contrast and
 asymmetric editorial energy associated with Persona 5. These are influences,
-not templates; Davidoko must remain its own travel-journal identity.
+not templates; Life in Japan must remain its own travel-journal identity.
 
 ## Decision
 

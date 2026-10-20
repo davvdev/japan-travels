@@ -42,7 +42,7 @@ retry due records and inspect provider/error history at `/admin/notifications`.
 A protected daily GitHub job calls `/api/operations/run` to retry up to 50 due
 deliveries and check aggregate database/storage health. It runs after activation
 with `OPERATIONS_TOKEN` in Vercel, the matching repository secret, and the
-repository variable `DAVID_ABROAD_OPERATIONS_ENABLED=true`. The endpoint accepts
+repository variable `JOURNAL_OPERATIONS_ENABLED=true`. The endpoint accepts
 only an exact server-only bearer token at the canonical production origin;
 previews and anonymous callers are rejected. See [daily-operations.md](daily-operations.md).
 The manual admin button remains available. New publishing also runs due retries.
@@ -81,7 +81,7 @@ Set these variables in Vercel Production:
 - `SMTP_PASSWORD`, a Google App Password without spaces; mark Sensitive
 - `EMAIL_FROM=Life in Japan <the-same-gmail-address@gmail.com>`
 - `UNSUBSCRIBE_SIGNING_SECRET`, at least 32 random characters; mark Sensitive
-- `NEXT_PUBLIC_APP_URL=https://david-abroad.vercel.app`
+- `NEXT_PUBLIC_APP_URL=https://journal.example.com`
 
 Never put credentials in `NEXT_PUBLIC_*` variables, templates, source code, or
 chat. Supabase Auth SMTP and its Invite/Magic Link templates are configured

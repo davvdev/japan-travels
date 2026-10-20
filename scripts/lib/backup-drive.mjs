@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   BackupError,
+  backupMarkerKey,
   limits,
   limitedBytes,
   safeFetch,
@@ -14,6 +15,7 @@ export const marker = 'encrypted-v1';
 export class BackupDrive {
   constructor(config) {
     this.config = config;
+    this.markerKey = backupMarkerKey(config);
   }
   async connect() {
     const saved = this.config.drive;
@@ -51,7 +53,7 @@ export class BackupDrive {
       folder.trashed ||
       !folder.ownedByMe ||
       folder.mimeType !== 'application/vnd.google-apps.folder' ||
-      folder.appProperties?.davidAbroadBackup !== 'root-v1' ||
+      folder.appProperties?.[this.markerKey] !== 'root-v1' ||
       folder.permissions?.length !== 1 ||
       folder.permissions[0].type !== 'user' ||
       folder.permissions[0].role !== 'owner'
@@ -100,7 +102,7 @@ export class BackupDrive {
         throw new BackupError('Backup folder metadata limit exceeded.');
     } while (page);
     return files.filter(
-      (file) => file.appProperties?.davidAbroadBackup === marker,
+      (file) => file.appProperties?.[this.markerKey] === marker,
     );
   }
   async upload(bytes, name, properties) {
@@ -129,7 +131,7 @@ export class BackupDrive {
           mimeType: 'application/octet-stream',
           appProperties: {
             ...properties,
-            davidAbroadBackup: marker,
+            [this.markerKey]: marker,
             cipherSha256: checksum,
             cipherMd5: createHash('md5').update(bytes).digest('hex'),
           },
@@ -182,7 +184,7 @@ export class BackupDrive {
   async referenced(file, now) {
     if (
       !validDriveId(file.id) ||
-      file.appProperties?.davidAbroadBackup !== marker ||
+      file.appProperties?.[this.markerKey] !== marker ||
       file.appProperties.kind !== 'media'
     )
       throw new BackupError('Only owned backup media metadata can be updated.');
@@ -197,7 +199,7 @@ export class BackupDrive {
   async trash(file) {
     if (
       !validDriveId(file.id) ||
-      file.appProperties?.davidAbroadBackup !== marker ||
+      file.appProperties?.[this.markerKey] !== marker ||
       !['database', 'manifest', 'media'].includes(file.appProperties.kind)
     )
       throw new BackupError(
@@ -211,9 +213,13 @@ export class BackupDrive {
   }
 }
 
-export function retirementPlan(files, now = Date.now()) {
+export function retirementPlan(
+  files,
+  now = Date.now(),
+  markerKey = 'journalBackup',
+) {
   const active = files.filter(
-    (file) => !file.trashed && file.appProperties?.davidAbroadBackup === marker,
+    (file) => !file.trashed && file.appProperties?.[markerKey] === marker,
   );
   const manifests = active
     .filter((file) => file.appProperties.kind === 'manifest')

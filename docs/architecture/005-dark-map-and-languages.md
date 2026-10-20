@@ -7,7 +7,7 @@
 
 ## Decision
 
-- Use David Abroad, a text-only condensed/italic wordmark on a straight baseline,
+- Use Life in Japan, a text-only condensed/italic wordmark on a straight baseline,
   without skewed/rotated words or decorative kanji watermarks.
 - Use dark charcoal surfaces, warm white text, and restrained red accents.
 - Home has no intro, story panel, or placeholder: only the shared header, an

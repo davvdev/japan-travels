@@ -42,7 +42,7 @@ for (const object of manifest.objects) {
 }
 const client = localStorageClient();
 const token = randomUUID().replaceAll('-', '');
-const database = `davidoko_restore_${token}`;
+const database = `journal_restore_${token}`;
 const bucket = `restore-check-${token}`;
 let databaseCreated = false;
 let bucketCreated = false;
