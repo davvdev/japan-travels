@@ -1,10 +1,11 @@
 /* A shared Japanese editorial identity for visitor, authoring and account pages. */
 body.japan-theme {
+  --hand: 'Klee One', 'Yu Mincho', 'Hiragino Mincho ProN', cursive;
   --serif:
     'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif;
   --sans:
     'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
-  --display: var(--serif);
+  --display: var(--hand);
   --paper: #142c38;
   --paper-deep: #0d202d;
   --surface: #1b3742;
@@ -43,13 +44,17 @@ body.japan-theme {
   --white-wash: #102531f5;
   --sans:
     'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
-  --display: var(--serif);
+  --display: var(--hand);
   color: var(--ink);
   background-color: var(--paper-deep);
   background-image:
     radial-gradient(ellipse at 100% 0, #a56a3420, transparent 55rem),
-    repeating-linear-gradient(0deg, #b3c9b803 0 1px, transparent 1px 6px),
-    repeating-linear-gradient(90deg, #b3c9b803 0 1px, transparent 1px 6px);
+    repeating-linear-gradient(176deg, #d7cba303 0 1px, transparent 1px 9px),
+    radial-gradient(ellipse at 20% 70%, #d7cba308 0 0.8px, transparent 1.3px);
+  background-size:
+    auto,
+    auto,
+    11px 13px;
   font-family: var(--sans);
 }
 
@@ -57,10 +62,10 @@ body.japan-theme {
   :is(.journal-site, .admin-workspace, .auth-shell, .public-information)
   :is(h1, h2, h3, h4) {
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--hand);
   font-style: normal;
-  font-weight: 500;
-  letter-spacing: 0.015em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   line-height: 1.4;
   text-transform: none;
 }
@@ -68,7 +73,7 @@ body.japan-theme {
 .japan-theme :is(.journal-site, .admin-workspace) > .site-header {
   --sans:
     'Journal Navigation JP', 'Hiragino Sans', 'Yu Gothic', Arial, sans-serif;
-  --navigation-font: var(--sans);
+  --navigation-font: var(--hand);
   border-color: var(--line);
   color: var(--ink);
   background: #0d202de8;
@@ -86,10 +91,10 @@ body.japan-theme {
 }
 .japan-theme :is(.journal-site, .admin-workspace) .brand strong {
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(1.25rem, 2vw, 1.8rem);
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-family: var(--hand);
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 600;
+  letter-spacing: 0.025em;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -105,18 +110,19 @@ body.japan-theme {
   box-shadow:
     inset 0 0 0 3px #a95339,
     inset 0 0 0 4px #f8d1aa8c;
-  font-family: var(--serif);
+  font-family: var(--hand);
   font-size: 1.5rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .japan-theme
   :is(.journal-site, .admin-workspace)
   .account-nav
   :is(a, .text-button) {
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: 15px;
-  letter-spacing: 0.08em;
+  font-family: var(--hand);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
   line-height: 1.5;
 }
 .japan-theme
@@ -179,8 +185,9 @@ body.japan-theme {
     .place-page__index strong
   ) {
   color: var(--gold);
-  font-family: var(--serif);
+  font-family: var(--hand);
   font-size: 1.4rem;
+  font-weight: 600;
 }
 .japan-theme .journal-site .archive-page .archive-record {
   border-color: var(--line);
@@ -308,8 +315,36 @@ body.japan-theme {
 }
 .japan-theme .journal-site .notification-preferences legend {
   color: var(--gold);
-  font-family: var(--serif);
+  font-family: var(--hand);
   font-size: 1.4rem;
+  font-weight: 600;
+}
+
+/* Handwritten chapter titles, with a comfortable printed-book reading measure. */
+.japan-theme :is(.journal-site, .admin-workspace) .story-preview__body {
+  max-width: 65ch;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  line-height: 1.95;
+}
+.japan-theme :is(.journal-site, .admin-workspace) .story-preview__summary {
+  max-width: 65ch;
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.85;
+}
+.japan-theme
+  :is(.journal-site, .admin-workspace)
+  .story-preview__figure
+  figcaption {
+  color: var(--ink-soft);
+  font-family: var(--hand);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.7;
 }
 
 .japan-theme
@@ -416,7 +451,7 @@ body.japan-theme {
 }
 .japan-theme .journal-site .travel-map__counter strong {
   color: var(--gold);
-  font-family: var(--serif);
+  font-family: var(--hand);
 }
 .japan-theme .journal-site .home-screen :is(.home-polls, .home-poll) {
   border-color: #d5ceac80;
@@ -434,8 +469,8 @@ body.japan-theme {
 }
 .japan-theme .journal-site .map-place-popup > strong {
   color: var(--ink);
-  font-family: var(--serif);
-  font-weight: 500;
+  font-family: var(--hand);
+  font-weight: 600;
 }
 .japan-theme .journal-site .travel-marker__label {
   border-color: #c8d3bba6;
@@ -484,7 +519,7 @@ body.japan-theme {
 }
 .japan-theme .auth-shell :is(.auth-card__mark strong, .auth-card__mark span) {
   color: var(--gold);
-  font-family: var(--serif);
+  font-family: var(--hand);
 }
 .japan-theme .auth-shell .auth-card__mark {
   display: block;
@@ -503,7 +538,7 @@ body.japan-theme {
   box-shadow: none;
   font-size: 1.25rem;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1.4;
   transform: none;
@@ -531,7 +566,7 @@ body.japan-theme {
 }
 .japan-theme .public-information .public-information__header > a:first-child {
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--hand);
 }
 .japan-theme .public-information :is(a, code) {
   color: var(--gold);
@@ -560,7 +595,7 @@ body.japan-theme {
     :is(.journal-site, .admin-workspace)
     .account-nav
     :is(a, .text-button) {
-    font-size: 12px;
+    font-size: 13px;
     letter-spacing: 0.04em;
   }
   .japan-theme

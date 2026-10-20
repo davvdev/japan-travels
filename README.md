@@ -41,8 +41,9 @@ selector. Author-written stories, captions, place names, and poll options are
 not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
 photography remain usable on desktop and Android-sized screens.
-The shared presentation uses locally hosted Shippori Mincho headings, indigo
-surfaces, warm ivory text, persimmon actions and celadon details. Visitor,
+The shared presentation uses locally hosted Klee One handwritten headings and
+navigation, Shippori Mincho story prose, indigo surfaces, warm ivory text,
+persimmon actions and celadon details. Visitor,
 administrator, authentication and public information pages share this theme.
 Japanese font subsets load only when their characters are needed; their SIL
 Open Font License is included with the font files.
