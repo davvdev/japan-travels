@@ -419,7 +419,12 @@ export function TravelMap({
               ...camera,
               essential: false,
             });
-          openPlacePopup(place, false);
+          openPlacePopup(
+            place,
+            false,
+            undefined,
+            labels.find((label) => label.place.id === place.id),
+          );
         };
         if (areas.features.length) {
           map.on('click', VISITED_CITY_FILL, (event) => {

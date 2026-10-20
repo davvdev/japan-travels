@@ -127,6 +127,21 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     await expect
       .poll(async () => Number(await map.getAttribute('data-zoom')))
       .toBeGreaterThanOrEqual(9);
+    // Search must respect the label's collision offset, just like a label click.
+    await expect
+      .poll(async () => {
+        const a = await labels.filter({ hasText: 'Kyoto' }).boundingBox();
+        const b = await page.locator('.maplibregl-popup').boundingBox();
+        return Boolean(
+          a &&
+          b &&
+          (a.x + a.width + 8 <= b.x ||
+            b.x + b.width + 8 <= a.x ||
+            a.y + a.height + 8 <= b.y ||
+            b.y + b.height + 8 <= a.y),
+        );
+      })
+      .toBe(true);
     await page.locator('.maplibregl-popup-close-button').click();
     for (let i = 0; i < 3; i++) {
       await page.getByRole('button', { name: 'Zoom out', exact: true }).click();

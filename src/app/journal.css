@@ -583,6 +583,9 @@ body:has(.public-information)::before {
   .travel-map .maplibregl-ctrl-group button:hover {
     background: #ffffff15;
   }
+  .travel-map .maplibregl-popup {
+    z-index: 3;
+  }
   .travel-map .maplibregl-popup-content {
     border: 1px solid #ffffff40;
     border-radius: 0;
@@ -642,7 +645,7 @@ body:has(.public-information)::before {
   }
   .travel-marker--muted .travel-marker__label,
   .travel-marker--muted .travel-area-marker__leader {
-    opacity: 0.5;
+    opacity: 0.7;
   }
   .travel-area-marker:hover .travel-marker__label,
   .travel-area-marker:focus-visible .travel-marker__label {
