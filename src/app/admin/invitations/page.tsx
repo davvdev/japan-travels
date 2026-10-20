@@ -44,7 +44,7 @@ function formatDate(value: string | null) {
 export default async function InvitationsPage({
   searchParams,
 }: InvitationsPageProps) {
-  await requireAdmin();
+  const administrator = await requireAdmin();
   const admin = createAdminSupabaseClient();
   const { data: invitations, error } = await admin
     .from('invitations')
@@ -126,7 +126,10 @@ export default async function InvitationsPage({
                 {invitations.map((invitation) => (
                   <tr key={invitation.id} role="row">
                     <td data-label="Email" role="cell">
-                      {invitation.email}
+                      {invitation.email.toLowerCase() ===
+                      administrator.email.toLowerCase()
+                        ? 'Administrator'
+                        : invitation.email}
                     </td>
                     <td data-label="Status" role="cell">
                       <span

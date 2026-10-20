@@ -42,7 +42,7 @@ describe('encrypted SMTP delivery', () => {
   it('requires STARTTLS and keeps the recipient and unsubscribe headers private', async () => {
     const sent = await sendWithSmtp(
       email,
-      'David Abroad <sender@example.test>',
+      'Life in Japan <sender@example.test>',
     );
     expect(smtp.createTransport).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -61,7 +61,7 @@ describe('encrypted SMTP delivery', () => {
       expect.objectContaining({
         to: email.to,
         headers: email.headers,
-        from: 'David Abroad <sender@example.test>',
+        from: 'Life in Japan <sender@example.test>',
       }),
     );
     expect(smtp.sendMail.mock.calls[0][0]).not.toHaveProperty('cc');

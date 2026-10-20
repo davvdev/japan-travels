@@ -5,7 +5,7 @@ Invitations and later sign-in links are one-time links, not reusable passwords.
 The app keeps the signed-in session so users do not need a new link on each visit.
 
 Opening an email link shows a confirmation button. Only pressing **Continue to
-David Abroad** consumes the token; ordinary email-security GET/HEAD previews do
+Life in Japan** consumes the token; ordinary email-security GET/HEAD previews do
 not sign in or use it up. The email templates keep the same `/auth/confirm`
 URLs. A consumed, expired, or replaced token cannot be reused.
 

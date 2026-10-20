@@ -6,7 +6,7 @@ import { getVisitorLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
 export const metadata: Metadata = {
-  title: 'Places | David Abroad',
+  title: 'Places | Life in Japan',
 };
 
 export default async function PlacesPage() {

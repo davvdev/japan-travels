@@ -53,7 +53,7 @@ test('custom worldwide cities can be placed and reused directly in a story', asy
       `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
     );
     await page
-      .getByRole('button', { name: 'Continue to David Abroad' })
+      .getByRole('button', { name: 'Continue to Life in Japan' })
       .click();
     await expect(page).toHaveURL('/');
     await page.goto(`/admin/posts/${postId}`);

@@ -10,7 +10,7 @@ describe('buildPublicationEmail', () => {
       unsubscribeUrl: 'https://example.test/unsubscribe?token=signed',
     });
 
-    expect(message.subject).toBe('New on David Abroad: Nara <morning> & tea');
+    expect(message.subject).toBe('New on Life in Japan: Nara <morning> & tea');
     expect(message.html).toContain('Nara &lt;morning&gt; &amp; tea');
     expect(message.html).toContain(
       'href="https://example.test/journal/nara-morning"',
@@ -21,7 +21,7 @@ describe('buildPublicationEmail', () => {
     expect(message.html).not.toContain('Nara <morning>');
     expect(message.html).toContain('background-color:#151515');
     expect(message.html).toContain('Unsubscribe');
-    expect(message.html).toContain('David has published a new story.');
+    expect(message.html).toContain('A new story has been published.');
     expect(message.html).not.toContain('private travel story');
     expect(message.html).not.toContain('token_hash');
   });
@@ -32,7 +32,7 @@ describe('buildPublicationEmail', () => {
       pollUrl: 'https://journal.test',
       unsubscribeUrl: 'https://journal.test/unsubscribe?token=synthetic',
     });
-    expect(message.subject).toBe('New poll on David Abroad: Nara <or> Tokyo?');
+    expect(message.subject).toBe('New poll on Life in Japan: Nara <or> Tokyo?');
     expect(message.html).toContain('Nara &lt;or&gt; Tokyo?');
     expect(message.html).toContain('href="https://journal.test"');
     expect(message.html).toContain('VIEW POLL');

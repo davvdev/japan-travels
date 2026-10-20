@@ -177,7 +177,7 @@ test('folder setup creates only its own private root, without sharing or uploadi
         return Response.json({ files: [] });
       }
       const body = JSON.parse(request.body);
-      assert.equal(body.name, 'David Abroad Backups');
+      assert.equal(body.name, 'Life in Japan Backups');
       assert.equal(body.mimeType, 'application/vnd.google-apps.folder');
       assert.deepEqual(body.appProperties, { davidAbroadBackup: 'root-v1' });
       assert.equal(body.permissions, undefined);

@@ -40,7 +40,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
       `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
     );
     await page
-      .getByRole('button', { name: 'Continue to David Abroad' })
+      .getByRole('button', { name: 'Continue to Life in Japan' })
       .click();
     await expect(page).toHaveURL('/');
     await page.goto('/admin/posts/new');
@@ -370,7 +370,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
         `/auth/confirm?type=magiclink&token_hash=${observerLink.data.properties!.hashed_token}`,
       );
       await observerPage
-        .getByRole('button', { name: 'Continue to David Abroad' })
+        .getByRole('button', { name: 'Continue to Life in Japan' })
         .click();
       await expect(observerPage).toHaveURL('/');
       const closed = observerPage

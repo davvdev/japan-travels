@@ -382,10 +382,6 @@
 .site-shell:has(.home-screen) > .site-header {
   flex-shrink: 0;
 }
-.site-shell:has(.home-screen) > .site-footer {
-  display: flex;
-  flex-shrink: 0;
-}
 .visitor-main:has(.home-screen) {
   display: flex;
   flex: 1;

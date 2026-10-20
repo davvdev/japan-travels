@@ -64,7 +64,7 @@ describe('scanner-safe email confirmation', () => {
       }),
     );
     expect(
-      screen.getByRole('button', { name: 'Continue to David Abroad' }),
+      screen.getByRole('button', { name: 'Continue to Life in Japan' }),
     ).toBeVisible();
     expect(mocks.verify).not.toHaveBeenCalled();
     expect(mocks.profile).not.toHaveBeenCalled();

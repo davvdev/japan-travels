@@ -494,19 +494,6 @@ h1 {
   line-height: 1.65;
 }
 
-.site-footer {
-  display: flex;
-  justify-content: space-between;
-  padding: 32px clamp(24px, 6vw, 88px);
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  font-size: 0.72rem;
-}
-
-.site-footer p {
-  margin: 0;
-}
-
 .auth-shell {
   display: grid;
   min-height: 100vh;
@@ -2150,11 +2137,6 @@ button:disabled {
     min-height: 280px;
   }
 
-  .site-footer {
-    gap: 10px;
-    flex-direction: column;
-  }
-
   .auth-shell {
     padding: 16px;
   }
@@ -2270,7 +2252,7 @@ button:disabled {
   }
 }
 
-/* David Abroad visual system --------------------------------------------------- */
+/* Life in Japan visual system --------------------------------------------------- */
 
 .site-shell {
   width: 100%;
@@ -2518,10 +2500,10 @@ button:disabled {
 }
 
 .map-study__grid {
-  fill: url('#davidoko-grid');
+  fill: url('#journal-grid');
 }
 
-#davidoko-grid path {
+#journal-grid path {
   fill: none;
   stroke: rgba(43, 44, 39, 0.09);
   stroke-width: 1;
@@ -2776,16 +2758,6 @@ button:disabled {
   font-family: var(--serif);
   font-size: clamp(3.5rem, 6vw, 6.5rem);
   font-weight: 400;
-}
-
-.site-footer {
-  padding: 30px clamp(20px, 4.5vw, 76px);
-  border-color: var(--ink);
-  font-family: var(--display);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* Shared neutral surfaces */
@@ -3568,12 +3540,6 @@ a.admin-card:hover,
 
   .latest-record__body h3 {
     font-size: clamp(2rem, 8.5vw, 3rem);
-  }
-
-  .site-footer {
-    gap: 10px;
-    padding: 26px 18px;
-    flex-direction: column;
   }
 
   .auth-card {

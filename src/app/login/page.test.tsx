@@ -22,7 +22,7 @@ describe('login page', () => {
     expect(container.querySelector('.auth-card__mark')).toBeNull();
     expect(container.querySelector('[placeholder]')).toBeNull();
     expect(screen.queryByText(/there is no public registration/i)).toBeNull();
-    expect(screen.getByText('David Abroad / Private access')).toBeVisible();
+    expect(screen.getByText('Life in Japan / Private access')).toBeVisible();
     expect(screen.getByLabelText('Email address')).toBeRequired();
     expect(screen.getByLabelText('Account email')).toBeRequired();
     expect(screen.getByLabelText('Password')).toBeRequired();

@@ -1,6 +1,7 @@
-# David Abroad
+# Life in Japan
 
-An invite-only travel journal for sharing trips with friends and family.
+An invite-only personal journal about travelling Japan, learning Japanese, and
+everyday life, shared with friends and family.
 
 The site combines a location-based map with a chronological journal. Posts may
 cover multiple cities, while each city keeps its own page and links directly to
@@ -21,14 +22,14 @@ search visited destinations directly on the map, browse full photo/video stories
 publication email consent, and cast or change one choice in an open destination
 poll directly above the home-page map. Closed polls remain visible with totals
 for invited visitors until archived. The home page contains only the current
-unarchived poll, if one exists, map, header, and footer;
+unarchived poll, if one exists, map, and header;
 the newest story's destination pins have a localized NEW indicator. There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
 
 The current interface uses dark charcoal, warm white, and vermilion accents,
-with a text-only Persona-inspired David Abroad wordmark and restrained typography.
+with a text-only Persona-inspired Life in Japan wordmark and restrained typography.
 Visitor navigation, map controls, Journal, Places, Settings, and dates support
 English, French, and Japanese via a persistent language
 selector. Author-written stories, captions, place names, and poll options are

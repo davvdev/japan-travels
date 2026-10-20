@@ -6,7 +6,7 @@ import { getVisitorLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
 export const metadata: Metadata = {
-  title: 'Journal | David Abroad',
+  title: 'Journal | Life in Japan',
 };
 
 export default async function JournalPage() {

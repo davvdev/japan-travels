@@ -121,7 +121,7 @@ describe('daily email and storage maintenance', () => {
     });
     const email = mocks.send.mock.calls[0][0];
     expect(email.to).toBe('owner@example.test');
-    expect(email.subject).toBe('David Abroad: attention needed');
+    expect(email.subject).toBe('Life in Japan: attention needed');
     expect(email.html).toContain('Photo storage is approaching');
     expect(email.html).not.toContain('owner@example.test');
     expect(email.html).not.toContain('recipient_user_id');

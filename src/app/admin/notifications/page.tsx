@@ -19,7 +19,7 @@ function displayDate(value: string | null) {
 export default async function NotificationsPage({
   searchParams,
 }: NotificationsPageProps) {
-  await requireAdmin();
+  const administrator = await requireAdmin();
   const admin = createAdminSupabaseClient();
   const [parameters, deliveryResult, operationsResult] = await Promise.all([
     searchParams,
@@ -128,7 +128,12 @@ export default async function NotificationsPage({
                   <tr key={delivery.id} role="row">
                     <td data-label="Story or poll / recipient" role="cell">
                       {delivery.post_title}
-                      <small>{delivery.recipient_email}</small>
+                      <small>
+                        {delivery.recipient_email.toLowerCase() ===
+                        administrator.email.toLowerCase()
+                          ? 'Administrator'
+                          : delivery.recipient_email}
+                      </small>
                     </td>
                     <td data-label="State" role="cell">
                       <span

@@ -29,7 +29,7 @@ describe('minimal loading spinner', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'Chargement du journal privé.',
     );
-    expect(screen.queryByText(/David Abroad/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Life in Japan/)).not.toBeInTheDocument();
     expect(
       container.querySelector('.route-state__line, .route-state__panel'),
     ).not.toBeInTheDocument();

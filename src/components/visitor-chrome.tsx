@@ -18,7 +18,7 @@ export function VisitorHeader({
     <header className="site-header">
       <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
         <strong>
-          <span>DAVID</span> <span>ABROAD</span>
+          <span>LIFE IN</span> <span>JAPAN</span>
         </strong>
       </Link>
       <nav className="account-nav" aria-label={translate(locale, 'navigation')}>
@@ -37,22 +37,6 @@ export function VisitorHeader({
         </form>
       </nav>
     </header>
-  );
-}
-
-export function VisitorFooter({
-  email,
-  locale = 'en',
-}: {
-  email: string;
-  locale?: VisitorLocale;
-}) {
-  return (
-    <footer className="site-footer">
-      <p>
-        {email} · {translate(locale, 'invitation')}
-      </p>
-    </footer>
   );
 }
 

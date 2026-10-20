@@ -219,7 +219,7 @@ export async function prepareBackupFolder(
       {
         method: 'POST',
         body: JSON.stringify({
-          name: 'David Abroad Backups',
+          name: 'Life in Japan Backups',
           mimeType: 'application/vnd.google-apps.folder',
           appProperties: { davidAbroadBackup: 'root-v1' },
         }),

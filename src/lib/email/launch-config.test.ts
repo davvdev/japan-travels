@@ -57,7 +57,7 @@ describe('hosted launch configuration', () => {
       SMTP_USER: 'synthetic@gmail.com',
       SMTP_PASSWORD: 'synthetic-app-password',
       SMTP_PORT: '587',
-      EMAIL_FROM: 'David Abroad <synthetic@gmail.com>',
+      EMAIL_FROM: 'Life in Japan <synthetic@gmail.com>',
       UNSUBSCRIBE_SIGNING_SECRET: 'synthetic-signing-secret-for-tests-only',
     });
     expect(result.status).toBe(0);

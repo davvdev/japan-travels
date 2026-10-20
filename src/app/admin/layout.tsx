@@ -9,7 +9,7 @@ export const maxDuration = 300;
 export default async function AdminLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  const administrator = await requireAdmin();
+  await requireAdmin();
 
   return (
     <div className="admin-workspace">
@@ -23,7 +23,7 @@ export default async function AdminLayout({
         </header>
         <AdminNavigation />
         <div className="admin-sidebar__account">
-          <p>{administrator.email}</p>
+          <p>Administrator</p>
           <form action={signOut}>
             <button className="text-button" type="submit">
               Sign out

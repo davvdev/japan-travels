@@ -41,7 +41,7 @@ async function signIn(page: Page, email: string) {
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
   );
-  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
+  await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
 }
 
@@ -380,7 +380,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     await expect(
       page.locator('.hero__copy, #latest, .latest-record'),
     ).toHaveCount(0);
-    await expect(page.locator('.site-footer')).toBeVisible();
+    await expect(page.locator('.site-footer')).toHaveCount(0);
     await expect(page.locator('.brand-mark')).toHaveCount(0);
     await expect(page.locator('.display-kanji')).toHaveCount(0);
     expect(
@@ -444,7 +444,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     await expect(
       page.locator('.settings-panel__preference button'),
     ).toBeVisible();
-    await expect(page.locator('.site-footer')).toBeVisible();
+    await expect(page.locator('.site-footer')).toHaveCount(0);
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
     await page.locator('.settings-panel__preference button').hover();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);

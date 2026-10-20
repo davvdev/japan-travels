@@ -24,7 +24,7 @@ test('pending invites can be resent with public signup disabled; scanners cannot
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${owner.data.properties!.hashed_token}`,
   );
-  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
+  await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
   const email = `invitation-link-${Date.now()}@example.test`;
   let userId: string | undefined;
@@ -105,7 +105,7 @@ test('pending invites can be resent with public signup disabled; scanners cannot
         ?.email_confirmed_at,
     ).toBeFalsy();
     await visitor
-      .getByRole('button', { name: 'Continue to David Abroad' })
+      .getByRole('button', { name: 'Continue to Life in Japan' })
       .click();
     await expect(visitor).toHaveURL(`${baseURL}/`);
     expect(
@@ -126,7 +126,7 @@ test('pending invites can be resent with public signup disabled; scanners cannot
       const reused = await reusedContext.newPage();
       await reused.goto(link);
       await reused
-        .getByRole('button', { name: 'Continue to David Abroad' })
+        .getByRole('button', { name: 'Continue to Life in Japan' })
         .click();
       await expect(reused).toHaveURL(/\/login\?error=expired-link$/);
     } finally {

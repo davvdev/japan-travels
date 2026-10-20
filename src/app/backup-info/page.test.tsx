@@ -11,7 +11,7 @@ describe('public backup disclosures', () => {
   it('identifies the owner utility, links the policy and discloses weekly backups', () => {
     const { container } = render(<BackupInformationPage />);
     expect(
-      screen.getByRole('heading', { level: 1, name: 'David Abroad Backups' }),
+      screen.getByRole('heading', { level: 1, name: 'Life in Japan Backups' }),
     ).toBeVisible();
     expect(
       screen.getByRole('link', { name: 'backup privacy policy' }),
@@ -23,7 +23,7 @@ describe('public backup disclosures', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('explains data use, retention, revocation and contact without login', () => {
+  it('explains data use, retention and revocation without login', () => {
     render(<BackupPrivacyPage />);
     expect(
       screen.getByRole('heading', { name: 'Retention and deletion' }),
@@ -35,10 +35,7 @@ describe('public backup disclosures', () => {
       screen.getByRole('link', { name: 'third-party connections' }),
     ).toHaveAttribute('href', 'https://myaccount.google.com/connections');
     expect(
-      screen.getByRole('link', { name: 'About David Abroad Backups' }),
+      screen.getByRole('link', { name: 'About Life in Japan Backups' }),
     ).toHaveAttribute('href', '/backup-info');
-    expect(
-      screen.getAllByRole('link', { name: 'davidhamaoui27@gmail.com' }),
-    ).toHaveLength(2);
   });
 });

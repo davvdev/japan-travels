@@ -1,5 +1,5 @@
 /*
- * David Abroad visual direction
+ * Life in Japan visual direction
  * Sekiro informs material, restraint, and atmosphere.
  * Persona 5 informs type scale, contrast, and editorial composition.
  */
@@ -304,30 +304,6 @@ h3 {
   transform: rotate(45deg);
 }
 
-.site-footer {
-  position: relative;
-  border-top: 6px solid var(--vermilion);
-  color: var(--paper);
-  background: var(--ink);
-}
-
-.site-footer::before {
-  position: absolute;
-  top: -14px;
-  left: clamp(18px, 5vw, 80px);
-  width: 72px;
-  height: 22px;
-  border: 2px solid var(--paper);
-  background: var(--vermilion);
-  content: '記録';
-  font-family: var(--serif);
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.25em;
-  line-height: 18px;
-  text-align: center;
-}
-
 /* Home: quiet paper interrupted by graphic forms ----------------------- */
 
 .hero {
@@ -448,7 +424,7 @@ h3 {
   opacity: 0.64;
 }
 
-#davidoko-grid path {
+#journal-grid path {
   stroke: rgba(23, 23, 23, 0.14);
 }
 

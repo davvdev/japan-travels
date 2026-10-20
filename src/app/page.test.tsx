@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HomeContent } from '@/components/home-content';
-import { VisitorFooter, VisitorHeader } from '@/components/visitor-chrome';
+import { VisitorHeader } from '@/components/visitor-chrome';
 import type { VisitorPoll } from '@/lib/polls/types';
 
 afterEach(cleanup);
@@ -115,12 +115,11 @@ describe('HomePage', () => {
     rerender(<HomeContent />);
     expect(container.querySelector('.home-polls')).not.toBeInTheDocument();
   });
-  it('uses a text-only title, retains the footer, and never renders a story panel on home', () => {
+  it('uses a text-only title and never renders a story panel on home', () => {
     render(
       <div className="site-shell">
         <VisitorHeader role="visitor" signOutAction={async () => undefined} />
         <HomeContent latestStory={story} places={[nara]} />
-        <VisitorFooter email="friend@example.com" />
       </div>,
     );
 
@@ -129,7 +128,7 @@ describe('HomePage', () => {
     expect(screen.queryByText('Private travel record')).not.toBeInTheDocument();
     expect(screen.getByText('Private')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'David Abroad home' }),
+      screen.getByRole('link', { name: 'Life in Japan home' }),
     ).toHaveAttribute('href', '/');
     expect(
       screen.getByRole('region', {
@@ -151,9 +150,6 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('combobox', { name: 'Language' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('friend@example.com · Private by invitation'),
     ).toBeInTheDocument();
   });
   it('renders French and Japanese map controls without translating authored content', () => {

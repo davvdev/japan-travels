@@ -20,7 +20,7 @@ export default async function UnsubscribePage({
     <main className="auth-shell">
       <section className="auth-card unsubscribe-card">
         <div className="auth-card__mark">
-          <strong>DAVID ABROAD</strong>
+          <strong>LIFE IN JAPAN</strong>
           <span>Travel journal</span>
         </div>
         <p className="eyebrow">Publication email</p>
@@ -48,7 +48,7 @@ export default async function UnsubscribePage({
         ) : null}
 
         <Link className="auth-card__footnote" href="/login">
-          Return to David Abroad
+          Return to Life in Japan
         </Link>
       </section>
     </main>

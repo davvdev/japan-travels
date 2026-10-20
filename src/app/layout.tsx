@@ -9,9 +9,9 @@ import './refinements.css';
 import './dark.css';
 
 export const metadata: Metadata = {
-  title: 'David Abroad',
+  title: 'Life in Japan',
   description:
-    'David Abroad is a private, photo-led travel journal beginning in Japan.',
+    'A personal journal about travelling Japan, learning Japanese, and everyday life.',
   robots: {
     index: false,
     follow: false,

@@ -4,19 +4,19 @@ import Link from 'next/link';
 import { PublicInformationPage } from '@/components/public-information-page';
 
 export const metadata: Metadata = {
-  title: 'David Abroad Backups',
+  title: 'Life in Japan Backups',
   description:
-    'Information about the owner-only Google Drive backup connection for David Abroad.',
+    'Information about the owner-only Google Drive backup connection for Life in Japan.',
 };
 
 export default function BackupInformationPage() {
   return (
-    <PublicInformationPage title="David Abroad Backups">
+    <PublicInformationPage title="Life in Japan Backups">
       <p>
-        David Abroad is a personal, invitation-only travel journal. David Abroad
-        Backups is its owner-only utility for saving encrypted recovery copies
-        to the owner’s Google Drive. It is not a public backup service or a
-        Google sign-in option for journal visitors.
+        Life in Japan is a personal, invitation-only travel journal. Life in
+        Japan Backups is its owner-only utility for saving encrypted recovery
+        copies to the owner’s Google Drive. It is not a public backup service or
+        a Google sign-in option for journal visitors.
       </p>
       <p className="public-information__notice">
         Encrypted Google Drive backups are scheduled weekly. The owner checks

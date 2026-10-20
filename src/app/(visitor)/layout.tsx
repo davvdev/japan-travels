@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react';
 
-import {
-  VisitorFooter,
-  VisitorFrame,
-  VisitorHeader,
-} from '@/components/visitor-chrome';
+import { VisitorFrame, VisitorHeader } from '@/components/visitor-chrome';
 import { signOut } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/dal';
 import { getVisitorLocale } from '@/lib/i18n/server';
@@ -29,7 +25,6 @@ export default async function VisitorLayout({
           locale={locale}
         />
         <VisitorFrame>{children}</VisitorFrame>
-        <VisitorFooter email={profile.email} locale={locale} />
       </div>
     </VisitorLocaleProvider>
   );

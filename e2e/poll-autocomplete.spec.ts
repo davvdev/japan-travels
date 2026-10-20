@@ -48,7 +48,7 @@ test('poll destinations use native browser suggestions and retain existing-place
       `/auth/confirm?type=magiclink&token_hash=${link.properties!.hashed_token}`,
     );
     await page
-      .getByRole('button', { name: 'Continue to David Abroad' })
+      .getByRole('button', { name: 'Continue to Life in Japan' })
       .click();
     await expect(page).toHaveURL('/');
     await page.goto('/admin/polls');

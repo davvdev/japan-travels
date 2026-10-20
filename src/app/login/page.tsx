@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="auth-shell">
       <section className="auth-card" aria-labelledby="login-heading">
-        <p className="eyebrow">David Abroad / Private access</p>
+        <p className="eyebrow">Life in Japan / Private access</p>
         <h1 id="login-heading">Welcome back.</h1>
         <p className="auth-card__lede">
           Enter the address that received your personal invitation. We will send

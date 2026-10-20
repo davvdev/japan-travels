@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export const backupSupportEmail = 'davidhamaoui27@gmail.com';
-
 export function PublicInformationPage({
   title,
   children,
@@ -13,7 +11,7 @@ export function PublicInformationPage({
   return (
     <div className="public-information" lang="en">
       <header className="public-information__header">
-        <Link href="/backup-info">David Abroad Backups</Link>
+        <Link href="/backup-info">Life in Japan Backups</Link>
         <Link href="/login">Site sign-in</Link>
       </header>
       <main className="public-information__content">
@@ -21,10 +19,6 @@ export function PublicInformationPage({
         <h1>{title}</h1>
         {children}
       </main>
-      <footer className="public-information__footer">
-        <a href={`mailto:${backupSupportEmail}`}>{backupSupportEmail}</a>
-        <span>Travel journal: private by invitation</span>
-      </footer>
     </div>
   );
 }

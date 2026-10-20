@@ -44,7 +44,12 @@ no-store and no-index headers. They do not call Supabase Auth, so they remain
 readable if the database is paused. Public pages use English; visitor language
 support and navigation are unchanged.
 
-In Google Auth Platform Branding, use the app name **David Abroad Backups**, the
+The journal is now named **Life in Japan**; an existing Google OAuth app may
+still show the former **David Abroad Backups** name until its Branding settings
+are updated. Changing the site title does not change that hosted setting or
+rename an existing Drive folder. Backup identifiers remain stable.
+
+In Google Auth Platform Branding, use the app name **Life in Japan Backups**, the
 owner's projects Gmail as support/contact, and the URLs above. If an authorized
 domain is requested, use only `david-abroad.vercel.app`, never claim ownership of
 `vercel.app`. Google may require verifying the hosted subdomain in Search
@@ -76,7 +81,7 @@ and a random validated state, and prints the Google consent URL (never the
 client secret, verification code, access token or refresh token). The session
 expires after ten minutes. The owner authorizes Google in their own browser.
 It checks the selected Drive account matches the supplied email before creating
-or reusing its own app-marked **David Abroad Backups** folder. It does not share
+or reusing its own app-marked **Life in Japan Backups** folder. It does not share
 that folder or upload website data.
 
 Offline credentials are saved with owner-only file permissions in the

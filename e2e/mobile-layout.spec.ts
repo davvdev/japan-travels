@@ -34,7 +34,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
   );
-  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
+  await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
 
   for (const width of [320, 360, 412]) {
@@ -161,8 +161,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
   expect(
     (await page.locator('.travel-map').boundingBox())!.height,
   ).toBeGreaterThanOrEqual(260);
-  await page.locator('.site-footer').scrollIntoViewIfNeeded();
-  await expect(page.locator('.site-footer')).toBeVisible();
+  await expect(page.locator('.site-footer')).toHaveCount(0);
 
   // A long, eight-choice poll must remain usable without covering the map.
   const restorePoll = await preserveCurrentPoll();

@@ -57,7 +57,9 @@ export default async function SettingsPage({
           </h2>
           <p>
             {subscription.enabled
-              ? translate(locale, 'emailUpdates', { email: profile.email })
+              ? profile.role === 'admin'
+                ? translate(locale, 'emailAdminUpdates')
+                : translate(locale, 'emailUpdates', { email: profile.email })
               : translate(locale, 'emailOptional')}
           </p>
         </div>
@@ -87,12 +89,14 @@ export default async function SettingsPage({
         <summary>{translate(locale, 'passwordTitle')}</summary>
         <p>{translate(locale, 'passwordDescription')}</p>
         <form className="auth-form" action={setAccountPassword}>
-          <input
-            type="hidden"
-            name="username"
-            autoComplete="username"
-            value={profile.email}
-          />
+          {profile.role !== 'admin' ? (
+            <input
+              type="hidden"
+              name="username"
+              autoComplete="username"
+              value={profile.email}
+            />
+          ) : null}
           <label htmlFor="new-password">
             {translate(locale, 'newPassword')}
           </label>

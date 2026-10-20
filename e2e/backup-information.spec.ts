@@ -7,7 +7,7 @@ test('backup disclosures are public while journal and admin remain protected', a
   await page.goto('/backup-info');
   await expect(page).toHaveURL('/backup-info');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'David Abroad Backups' }),
+    page.getByRole('heading', { level: 1, name: 'Life in Japan Backups' }),
   ).toBeVisible();
   await expect(page.getByText(/backups are scheduled weekly/)).toBeVisible();
   await page.getByRole('link', { name: 'backup privacy policy' }).click();

@@ -77,7 +77,7 @@ export async function runDailyOperations() {
     if (!to) throw new Error('Operational alert recipient unavailable.');
     const url = `${getAppUrl().replace(/\/$/, '')}/admin/notifications`;
     const text = [
-      'David Abroad needs attention.',
+      'Life in Japan needs attention.',
       '',
       ...warnings,
       '',
@@ -87,9 +87,9 @@ export async function runDailyOperations() {
     ].join('\n');
     await sendPublicationEmail({
       to,
-      subject: 'David Abroad: attention needed',
+      subject: 'Life in Japan: attention needed',
       text,
-      html: `<html lang="en"><body style="background:#151515;color:#f4f0e8;font-family:Arial,sans-serif;padding:24px"><div style="max-width:480px;padding:24px;border-top:4px solid #b92330;background:#202020"><h1 style="font-size:20px">DAVID ABROAD</h1><p style="color:#ed626d">ADMIN NOTICE</p>${warnings.map((warning) => `<p>${warning}</p>`).join('')}<p>Open Administration on your website to review. This message contains no visitor details or private content.</p></div></body></html>`,
+      html: `<html lang="en"><body style="background:#151515;color:#f4f0e8;font-family:Arial,sans-serif;padding:24px"><div style="max-width:480px;padding:24px;border-top:4px solid #b92330;background:#202020"><h1 style="font-size:20px">LIFE IN JAPAN</h1><p style="color:#ed626d">ADMIN NOTICE</p>${warnings.map((warning) => `<p>${warning}</p>`).join('')}<p>Open Administration on your website to review. This message contains no visitor details or private content.</p></div></body></html>`,
       idempotencyKey: `operations/${day}`,
       headers: {},
     });

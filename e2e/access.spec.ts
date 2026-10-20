@@ -126,7 +126,7 @@ async function acceptInvite(
     await page.goto(initialMessage.link);
     if (new URL(page.url()).pathname === '/auth/confirm') {
       await page
-        .getByRole('button', { name: 'Continue to David Abroad' })
+        .getByRole('button', { name: 'Continue to Life in Japan' })
         .click();
       await page.waitForURL((url) => url.pathname !== '/auth/confirm');
     }
@@ -144,7 +144,7 @@ async function acceptInvite(
     );
     await page.goto(freshMessage.link);
     await page
-      .getByRole('button', { name: 'Continue to David Abroad' })
+      .getByRole('button', { name: 'Continue to Life in Japan' })
       .click();
   }
 
@@ -258,7 +258,7 @@ async function verifyDestinationPoll(
             await publicationMessages(
               notification.request,
               notification.recipient,
-              `New poll on David Abroad: ${question}`,
+              `New poll on Life in Japan: ${question}`,
             )
           ).length,
         { timeout: 10_000 },
@@ -358,7 +358,7 @@ async function verifyDestinationPoll(
       await publicationMessages(
         notification.request,
         notification.recipient,
-        `New poll on David Abroad: ${question}`,
+        `New poll on Life in Japan: ${question}`,
       ),
     ).toHaveLength(1);
     const restoredPoll = adminPage
@@ -631,7 +631,7 @@ async function verifyPublishing(
     ),
   ).toBeVisible();
 
-  const publicationSubject = `New on David Abroad: ${storyTitle}`;
+  const publicationSubject = `New on Life in Japan: ${storyTitle}`;
   let capturedMessage: MailpitSummary | undefined;
   await expect
     .poll(

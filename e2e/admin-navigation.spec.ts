@@ -24,7 +24,7 @@ test('admin sections share navigation and return to the original visitor page', 
   await page.goto(
     `/auth/confirm?type=magiclink&token_hash=${data.properties!.hashed_token}`,
   );
-  await page.getByRole('button', { name: 'Continue to David Abroad' }).click();
+  await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
   await page.goto('/settings');
   const settingsHeadingSize = await page

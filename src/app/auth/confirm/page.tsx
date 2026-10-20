@@ -15,7 +15,7 @@ export default async function ConfirmPage({ searchParams }: ConfirmPageProps) {
   return (
     <main className="auth-shell">
       <section className="auth-card" aria-labelledby="confirm-heading">
-        <p className="eyebrow">David Abroad / Private access</p>
+        <p className="eyebrow">Life in Japan / Private access</p>
         <h1 id="confirm-heading">
           {confirmation.type === 'invite' ? "You're invited." : 'Welcome back.'}
         </h1>
@@ -30,7 +30,7 @@ export default async function ConfirmPage({ searchParams }: ConfirmPageProps) {
           />
           <input type="hidden" name="type" value={confirmation.type} />
           <button className="primary-button" type="submit">
-            Continue to David Abroad
+            Continue to Life in Japan
           </button>
         </form>
       </section>

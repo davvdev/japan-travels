@@ -63,6 +63,11 @@ until the invitation/sign-in email transport is configured separately.
 
 ### Gmail (chosen free setup)
 
+The site is now named **Life in Japan**. The deployed URL is unchanged. Existing
+hosted configuration is independent of these source files: update the
+`EMAIL_FROM` display name in Vercel, and the sender name, subjects and invitation /
+sign-in templates in Supabase, to apply the new name to hosted email.
+
 Apply migration `202610030006_poll_notifications.sql` before deploying the new
 notification worker. Review any old pending deliveries before enabling email.
 Do not use real Gmail credentials in local or preview environments.
@@ -74,7 +79,7 @@ Set these variables in Vercel Production:
 - `SMTP_PORT=587` (STARTTLS required; 465 is also supported with immediate TLS)
 - `SMTP_USER`, the sender's full Gmail address
 - `SMTP_PASSWORD`, a Google App Password without spaces; mark Sensitive
-- `EMAIL_FROM=David Abroad <the-same-gmail-address@gmail.com>`
+- `EMAIL_FROM=Life in Japan <the-same-gmail-address@gmail.com>`
 - `UNSUBSCRIBE_SIGNING_SECRET`, at least 32 random characters; mark Sensitive
 - `NEXT_PUBLIC_APP_URL=https://david-abroad.vercel.app`
 

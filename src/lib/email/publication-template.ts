@@ -19,9 +19,9 @@ function escapeHtml(value: string) {
 
 export function buildPublicationEmail(input: PublicationTemplateInput) {
   return {
-    subject: `New on David Abroad: ${input.postTitle.replace(/[\r\n]/g, ' ')}`,
+    subject: `New on Life in Japan: ${input.postTitle.replace(/[\r\n]/g, ' ')}`,
     text: [
-      `A new travel story is waiting on David Abroad: ${input.postTitle}`,
+      `A new travel story is waiting on Life in Japan: ${input.postTitle}`,
       '',
       `Read it: ${input.storyUrl}`,
       '',
@@ -30,7 +30,7 @@ export function buildPublicationEmail(input: PublicationTemplateInput) {
     html: notificationHtml({
       title: input.postTitle,
       eyebrow: 'NEW STORY',
-      description: 'David has published a new story.',
+      description: 'A new story has been published.',
       button: 'READ STORY →',
       url: input.storyUrl,
       unsubscribeUrl: input.unsubscribeUrl,
@@ -44,9 +44,9 @@ export function buildPollEmail(input: {
   unsubscribeUrl: string;
 }) {
   return {
-    subject: `New poll on David Abroad: ${input.question.replace(/[\r\n]/g, ' ')}`,
+    subject: `New poll on Life in Japan: ${input.question.replace(/[\r\n]/g, ' ')}`,
     text: [
-      `David has opened a new destination poll: ${input.question}`,
+      `A new destination poll is open: ${input.question}`,
       '',
       `View and vote: ${input.pollUrl}`,
       '',
@@ -55,7 +55,7 @@ export function buildPollEmail(input: {
     html: notificationHtml({
       title: input.question,
       eyebrow: 'NEW POLL',
-      description: 'Have your say on where David travels next.',
+      description: 'Have your say on the next destination.',
       button: 'VIEW POLL →',
       url: input.pollUrl,
       unsubscribeUrl: input.unsubscribeUrl,
@@ -78,7 +78,7 @@ function notificationHtml(input: {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background-color:#202020;border:1px solid #393939">
         <tr><td style="padding:32px 28px;border-top:4px solid #b92330">
           <p style="margin:0 0 24px;color:#ed626d;font-size:12px;font-weight:bold;letter-spacing:2px">${escapeHtml(input.eyebrow)}</p>
-          <p style="margin:0 0 20px;color:#f4f0e8;font-size:24px;font-weight:bold">DAVID ABROAD</p>
+          <p style="margin:0 0 20px;color:#f4f0e8;font-size:24px;font-weight:bold">LIFE IN JAPAN</p>
           <h1 style="margin:0 0 16px;color:#f4f0e8;font-size:20px;line-height:1.4">${escapeHtml(input.title)}</h1>
           <p style="margin:0 0 24px;color:#d2cec7;font-size:15px;line-height:1.7">${escapeHtml(input.description)}</p>
           <table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#b92330" style="border-radius:3px">

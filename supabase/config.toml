@@ -247,11 +247,11 @@ otp_expiry = 86400
 # Local emails use token hashes so sessions are established in server-readable
 # cookies by the application's confirmation route.
 [auth.email.template.invite]
-subject = "Your invitation to David Abroad"
+subject = "Your invitation to Life in Japan"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.magic_link]
-subject = "Your David Abroad sign-in link"
+subject = "Your Life in Japan sign-in link"
 content_path = "./supabase/templates/magic-link.html"
 
 # Uncomment to customize notification email template

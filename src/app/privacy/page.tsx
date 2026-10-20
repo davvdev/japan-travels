@@ -1,27 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import {
-  backupSupportEmail,
-  PublicInformationPage,
-} from '@/components/public-information-page';
+import { PublicInformationPage } from '@/components/public-information-page';
 
 export const metadata: Metadata = {
-  title: 'Backup privacy policy | David Abroad Backups',
+  title: 'Backup privacy policy | Life in Japan Backups',
   description:
-    'Google Drive permission, encrypted backup storage, retention and deletion for the owner-only David Abroad backup utility.',
+    'Google Drive permission, encrypted backup storage, retention and deletion for the owner-only Life in Japan backup utility.',
 };
 
 export default function BackupPrivacyPage() {
   return (
     <PublicInformationPage title="Backup privacy policy">
-      <p>Updated October 3, 2026.</p>
+      <p>Updated October 20, 2026.</p>
       <p>
-        This policy covers David Abroad Backups, an owner-only utility operated
-        by David Hamaoui for the private David Abroad travel journal. The Google
-        Drive connection is used for scheduled weekly encrypted backups. This
-        page describes the permitted use of that connection. A schedule does not
-        guarantee a successful backup when providers are unavailable or
+        This policy covers Life in Japan Backups, an owner-only utility operated
+        by the site owner for the private Life in Japan travel journal. The
+        Google Drive connection is used for scheduled weekly encrypted backups.
+        This page describes the permitted use of that connection. A schedule
+        does not guarantee a successful backup when providers are unavailable or
         free-tier quotas are reached.
       </p>
       <section>
@@ -92,15 +89,13 @@ export default function BackupPrivacyPage() {
         <p>
           The owner can delete backup files from the designated Drive folder.
           Google Drive trash and its deletion rules can affect when a deleted
-          file is permanently removed. For questions or requests concerning
-          website records in backups, contact{' '}
-          <a href={`mailto:${backupSupportEmail}`}>{backupSupportEmail}</a>.
+          file is permanently removed.
         </p>
       </section>
       <section>
         <h2>Disconnecting the account</h2>
         <p>
-          The owner can revoke David Abroad Backups in Google Account’s{' '}
+          The owner can revoke Life in Japan Backups in Google Account’s{' '}
           <a href="https://myaccount.google.com/connections">
             third-party connections
           </a>{' '}
@@ -121,7 +116,7 @@ export default function BackupPrivacyPage() {
         </p>
       </section>
       <p>
-        <Link href="/backup-info">About David Abroad Backups</Link>
+        <Link href="/backup-info">About Life in Japan Backups</Link>
       </p>
     </PublicInformationPage>
   );

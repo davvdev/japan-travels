@@ -1,6 +1,6 @@
 # Hosted readiness
 
-David Abroad is hosted at [david-abroad.vercel.app](https://david-abroad.vercel.app).
+Life in Japan is hosted at [david-abroad.vercel.app](https://david-abroad.vercel.app).
 The implemented production setup is:
 
 - Vercel for the Next.js app.

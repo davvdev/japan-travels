@@ -130,7 +130,7 @@ export async function connectDrive({ clientFile, email, timeoutMs = 600_000 }) {
       reply(
         response,
         200,
-        'Google Drive connected for David Abroad Backups. You can close this tab. Credentials were saved privately. Backups are not scheduled yet.',
+        'Google Drive connected for Life in Japan Backups. You can close this tab. Credentials were saved privately. Backups are not scheduled yet.',
       );
       complete({ output, folderId });
     } catch (error) {
