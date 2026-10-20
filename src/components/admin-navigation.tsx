@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
 import {
   adminReturnStorageKey,
   visitorReturnPath,
@@ -9,12 +10,12 @@ import {
 
 const sections = [
   { href: '/admin/posts', label: 'Stories' },
-  { href: '/admin/polls', label: 'Destination polls' },
+  { href: '/admin/polls', label: 'Polls' },
   { href: '/admin/invitations', label: 'Invitations' },
-  { href: '/admin/notifications', label: 'Publication email' },
+  { href: '/admin/notifications', label: 'Email' },
 ];
 
-export function AdminNavigation() {
+export function AdminNavigation({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -31,25 +32,27 @@ export function AdminNavigation() {
   }
 
   return (
-    <>
-      <nav className="admin-navigation" aria-label="Administrator sections">
-        {sections.map(({ href, label }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={
-              pathname === href || pathname.startsWith(`${href}/`)
-                ? 'page'
-                : undefined
-            }
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <button className="admin-return" type="button" onClick={returnToSite}>
+    <nav
+      className="account-nav admin-section-nav"
+      aria-label="Admin navigation"
+    >
+      {sections.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={
+            pathname === href || pathname.startsWith(`${href}/`)
+              ? 'page'
+              : undefined
+          }
+        >
+          {label}
+        </Link>
+      ))}
+      <button className="text-button" type="button" onClick={returnToSite}>
         <span aria-hidden="true">←</span> Back to site
       </button>
-    </>
+      {children}
+    </nav>
   );
 }

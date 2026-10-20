@@ -63,7 +63,9 @@ export default async function PollsAdminPage({
 
   return (
     <main className="admin-shell poll-admin">
-      <h1 className="sr-only">Destination polls</h1>
+      <header className="admin-page-heading">
+        <h1>Destination polls</h1>
+      </header>
 
       {result ? (
         <p
@@ -80,7 +82,6 @@ export default async function PollsAdminPage({
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Destination poll</p>
             <h2 id="create-poll-heading">Where to next?</h2>
           </div>
           <p>Voting begins as soon as the poll is created.</p>
@@ -94,14 +95,13 @@ export default async function PollsAdminPage({
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Vote ledger</p>
             <h2 id="poll-ledger-heading">
               {showArchives ? 'Current and past polls' : 'Current polls'}
             </h2>
           </div>
           <div className="archive-visibility">
             <p>
-              {polls.length} {showArchives ? 'total' : 'current'} poll records
+              {polls.length} {polls.length === 1 ? 'poll' : 'polls'}
             </p>
             <Link
               className="secondary-button button-link"

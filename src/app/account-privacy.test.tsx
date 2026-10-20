@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,9 @@ vi.mock('@/lib/supabase/admin', () => ({
   createAdminSupabaseClient: vi.fn(),
 }));
 vi.mock('@/components/admin-navigation', () => ({
-  AdminNavigation: () => <nav>Administration</nav>,
+  AdminNavigation: ({ children }: { children?: ReactNode }) => (
+    <nav>{children}</nav>
+  ),
 }));
 vi.mock('@/app/(visitor)/settings/actions', () => ({
   updateSubscriptionAction: vi.fn(),
@@ -69,7 +72,7 @@ describe('owner identity on private pages', () => {
     const { container } = render(
       await AdminLayout({ children: <main>Stories</main> }),
     );
-    expect(screen.getByText('Administrator')).toBeVisible();
+    expect(screen.queryByText('Administrator')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(container.innerHTML).not.toContain(owner.email);
     expect(container.innerHTML).not.toContain(owner.display_name);

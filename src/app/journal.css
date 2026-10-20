@@ -42,7 +42,8 @@ body:has(.public-information)::before {
   display: none;
 }
 
-.journal-site {
+.journal-site,
+.admin-workspace {
   position: relative;
   width: 100%;
   max-width: none;
@@ -716,12 +717,12 @@ body:has(.public-information)::before {
 }
 
 @media (max-width: 1200px) {
-  .journal-site > .site-header {
+  :is(.journal-site, .admin-workspace) > .site-header {
     flex-wrap: wrap;
     gap: 12px;
     padding-block: 20px;
   }
-  .journal-site .account-nav {
+  :is(.journal-site, .admin-workspace) .account-nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
@@ -733,19 +734,19 @@ body:has(.public-information)::before {
 }
 
 @media (max-width: 620px) {
-  .journal-site > .site-header {
+  :is(.journal-site, .admin-workspace) > .site-header {
     gap: 8px;
     padding: 16px 20px 8px;
   }
-  .journal-site .account-nav {
+  :is(.journal-site, .admin-workspace) .account-nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 0 12px;
     padding-top: 0;
   }
-  .journal-site .account-nav > a,
-  .journal-site .account-nav .text-button {
+  :is(.journal-site, .admin-workspace) .account-nav > a,
+  :is(.journal-site, .admin-workspace) .account-nav .text-button {
     font-size: 14px;
     line-height: 20px;
     letter-spacing: normal;

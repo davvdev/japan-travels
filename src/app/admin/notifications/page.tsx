@@ -50,7 +50,9 @@ export default async function NotificationsPage({
 
   return (
     <main className="admin-shell">
-      <h1 className="sr-only">Publication email</h1>
+      <header className="admin-page-heading">
+        <h1>Publication email</h1>
+      </header>
 
       {!emailEnabled ? (
         <p className="notice" role="status">
@@ -74,7 +76,6 @@ export default async function NotificationsPage({
 
       <section className="notification-toolbar">
         <div>
-          <p className="eyebrow">Publication email</p>
           <h2>Process due deliveries</h2>
           <p>
             {emailEnabled
@@ -101,10 +102,9 @@ export default async function NotificationsPage({
       <section className="notification-log">
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Audit history</p>
             <h2>Recent deliveries</h2>
           </div>
-          <p>{deliveries.length} most recent recipient records.</p>
+          <p>{deliveries.length} recent deliveries</p>
         </div>
 
         {deliveries.length === 0 ? (

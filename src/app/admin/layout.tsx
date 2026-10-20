@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 
 import { AdminNavigation } from '@/components/admin-navigation';
 import { signOut } from '@/lib/auth/actions';
@@ -16,21 +17,20 @@ export default async function AdminLayout({
       <a className="skip-link" href="#admin-content">
         Skip to content
       </a>
-      <aside className="admin-sidebar" aria-label="Administration">
-        <header className="admin-sidebar__heading">
-          <p className="eyebrow">Private</p>
-          <h2>ADMIN</h2>
-        </header>
-        <AdminNavigation />
-        <div className="admin-sidebar__account">
-          <p>Administrator</p>
+      <header className="site-header">
+        <Link className="brand" href="/" aria-label="Life in Japan home">
+          <strong>
+            <span>LIFE IN</span> <span>JAPAN</span>
+          </strong>
+        </Link>
+        <AdminNavigation>
           <form action={signOut}>
             <button className="text-button" type="submit">
               Sign out
             </button>
           </form>
-        </div>
-      </aside>
+        </AdminNavigation>
+      </header>
       <div
         className="admin-workspace__content"
         id="admin-content"

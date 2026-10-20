@@ -30,7 +30,7 @@ describe('shared admin navigation', () => {
     render(<AdminNavigation />);
     expect(screen.getAllByRole('link')).toHaveLength(4);
     expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(
-      ['Stories', 'Destination polls', 'Invitations', 'Publication email'],
+      ['Stories', 'Polls', 'Invitations', 'Email'],
     );
     expect(screen.getByRole('link', { name: 'Stories' })).toHaveAttribute(
       'aria-current',

@@ -27,13 +27,13 @@ test('admin sections share navigation and return to the original visitor page', 
   await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
   await page.goto('/settings');
-  await expect(page.locator('.settings-page__intro h1')).toHaveCSS(
+  await expect(page.locator('.settings-panel .page-intro h1')).toHaveCSS(
     'font-style',
     'normal',
   );
   // Settings and authoring share the journal's upright typography.
   const authoringFont = await page
-    .locator('.settings-page__intro h1')
+    .locator('.settings-panel .page-intro h1')
     .evaluate((element) => {
       const style = getComputedStyle(element);
       return {
@@ -62,19 +62,21 @@ test('admin sections share navigation and return to the original visitor page', 
     await page.getByRole('link', { name: 'Admin', exact: true }).click();
     await expect(page).toHaveURL('/admin/posts');
     const navigation = page.getByRole('navigation', {
-      name: 'Administrator sections',
+      name: 'Admin navigation',
     });
     await expect(navigation.getByRole('link')).toHaveCount(4);
     await expect(navigation.getByRole('link')).toHaveText([
       'Stories',
-      'Destination polls',
+      'Polls',
       'Invitations',
-      'Publication email',
+      'Email',
     ]);
-    await expect(
-      page.getByRole('heading', { name: 'ADMIN', exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText('Private', { exact: true })).toBeVisible();
+    await expect(page.locator('.admin-sidebar')).toHaveCount(0);
+    await expect(page.locator('.site-header')).toBeVisible();
+    await expect(page.getByText('Private', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Administrator', { exact: true })).toHaveCount(
+      0,
+    );
     await expect(page.getByText('Admin home', { exact: true })).toHaveCount(0);
     await expect(page.getByText('View journal', { exact: true })).toHaveCount(
       0,
@@ -82,39 +84,30 @@ test('admin sections share navigation and return to the original visitor page', 
 
     for (const section of [
       { name: 'Invitations', path: '/admin/invitations' },
-      { name: 'Publication email', path: '/admin/notifications' },
-      { name: 'Destination polls', path: '/admin/polls' },
+      {
+        name: 'Email',
+        title: 'Publication email',
+        path: '/admin/notifications',
+      },
+      { name: 'Polls', title: 'Destination polls', path: '/admin/polls' },
       { name: 'Stories', path: '/admin/posts' },
     ]) {
       await navigation
         .getByRole('link', { name: section.name, exact: true })
         .click();
       await expect(page).toHaveURL(section.path);
-      const accessibleTitle = page.locator('main > h1.sr-only');
-      await expect(accessibleTitle).toHaveText(section.name);
-      await expect(accessibleTitle).toHaveCSS('width', '1px');
-      await expect(accessibleTitle).toHaveCSS('height', '1px');
-      await expect(page.locator('.admin-header')).toHaveCount(0);
-      await expect(page.locator('.admin-page-heading')).toHaveCount(0);
-      if (section.path === '/admin/invitations') {
-        await expect(page.locator('.invite-panel .eyebrow')).toHaveText(
-          'Invitations',
-        );
-        await expect(
-          page.getByRole('heading', {
-            name: 'Send an invitation',
-            exact: true,
-          }),
-        ).toBeVisible();
-      } else if (section.path === '/admin/notifications') {
-        await expect(page.locator('.notification-toolbar .eyebrow')).toHaveText(
-          'Publication email',
-        );
-      } else if (section.path === '/admin/polls') {
-        await expect(page.locator('.poll-create-panel .eyebrow')).toHaveText(
-          'Destination poll',
-        );
-      }
+      const title = page.locator('.admin-page-heading h1');
+      await expect(title).toHaveText(section.title ?? section.name);
+      await expect(title).toBeVisible();
+      await expect(title).toHaveCSS('text-transform', 'none');
+      await expect(page.locator('.admin-page-heading')).toHaveCount(1);
+      await expect(page.locator('main .eyebrow')).toHaveCount(0);
+      await page.screenshot({
+        path: testInfo.outputPath(
+          `admin-${section.path.split('/').at(-1)}.png`,
+        ),
+        fullPage: true,
+      });
       const headings = await page.locator('main h2').evaluateAll((elements) =>
         elements.map((element) => {
           const style = getComputedStyle(element);
@@ -152,8 +145,10 @@ test('admin sections share navigation and return to the original visitor page', 
     await expect(page.locator('.admin-page-actions')).toHaveCount(1);
     await page.getByRole('link', { name: 'New story', exact: true }).click();
     await expect(page).toHaveURL('/admin/posts/new');
-    await expect(page.locator('main > h1.sr-only')).toHaveText('New story');
-    await expect(page.locator('.admin-page-heading')).toHaveCount(0);
+    await expect(page.locator('.admin-page-heading h1')).toHaveText(
+      'New story',
+    );
+    await expect(page.locator('.admin-page-heading h1')).toBeVisible();
     await expect(
       navigation.getByRole('link', { name: 'Stories', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
@@ -173,7 +168,7 @@ test('admin sections share navigation and return to the original visitor page', 
     await picker.locator('input').focus();
     await expect(picker).toHaveCSS('outline-color', 'rgb(238, 238, 238)');
     const audit = await new AxeBuilder({ page })
-      .include('.admin-sidebar')
+      .include('.site-header')
       .include('.photo-picker')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
       .analyze();
@@ -191,11 +186,12 @@ test('admin sections share navigation and return to the original visitor page', 
       exact: true,
     });
     await returnButton.hover();
+    await expect(returnButton).toHaveCSS('color', 'rgb(255, 255, 255)');
     await expect(returnButton).toHaveCSS(
-      'border-top-color',
-      'rgb(194, 199, 207)',
+      'background-color',
+      'rgba(0, 0, 0, 0)',
     );
-    await expect(returnButton).toHaveCSS('background-color', 'rgb(48, 57, 68)');
+    await expect(returnButton).toHaveCSS('opacity', '0.65');
     await page
       .getByRole('button', { name: 'Back to site', exact: true })
       .click();

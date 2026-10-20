@@ -49,7 +49,7 @@ export default async function PostPreviewPage({
     <main className="story-preview-shell">
       <aside className="preview-toolbar">
         <div>
-          <strong>Administrator preview</strong>
+          <strong>Story preview</strong>
           <span className={`status-tag status-tag--${status}`}>{status}</span>
         </div>
         <div>
@@ -59,7 +59,6 @@ export default async function PostPreviewPage({
 
       <article className="story-preview">
         <header className="story-preview__hero">
-          <p className="eyebrow">Travel journal</p>
           <h1>{story.post.title}</h1>
           {dateLabel ? (
             <p className="story-preview__date">{dateLabel}</p>

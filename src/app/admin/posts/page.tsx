@@ -40,9 +40,9 @@ export default async function PostsPage({
 
   return (
     <main className="admin-shell content-admin-shell">
-      <h1 className="sr-only" id="story-list-heading">
-        Stories
-      </h1>
+      <header className="admin-page-heading">
+        <h1 id="story-list-heading">Stories</h1>
+      </header>
       {result && resultMessages[result] ? (
         <p className="notice notice--success" role="status">
           {resultMessages[result]}

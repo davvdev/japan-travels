@@ -20,7 +20,9 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
 
   return (
     <main className="admin-shell content-admin-shell">
-      <h1 className="sr-only">New story</h1>
+      <header className="admin-page-heading">
+        <h1>New story</h1>
+      </header>
 
       {result ? (
         <p className="notice notice--error" role="alert">
@@ -30,8 +32,6 @@ export default async function NewPostPage({ searchParams }: NewPostPageProps) {
 
       <section className="editor-panel editor-panel--narrow">
         <div>
-          <p className="eyebrow">Draft details</p>
-          <h2>A working title is enough.</h2>
           <p>
             The URL is generated from the title unless you provide one. Nothing
             is visible to visitors until you publish.

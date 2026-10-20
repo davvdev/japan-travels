@@ -209,7 +209,6 @@ export default async function PostEditorPage({
 
       <section className="editor-panel story-details-panel">
         <div>
-          <p className="eyebrow">Story information</p>
           <h2>Title, introduction, and dates</h2>
           <p>
             These details shape the journal card and the beginning of the full
@@ -277,7 +276,6 @@ export default async function PostEditorPage({
       <section className="section-builder" aria-labelledby="sections-heading">
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Ordered narrative</p>
             <h2 id="sections-heading">Story sections</h2>
           </div>
         </div>
@@ -430,7 +428,6 @@ export default async function PostEditorPage({
                 >
                   <div className="subsection-heading">
                     <div>
-                      <p className="eyebrow">Photo and video sequence</p>
                       <h4 id={`media-${section.id}`}>Section media</h4>
                     </div>
                     <span>{section.media.length} items</span>
@@ -696,7 +693,6 @@ export default async function PostEditorPage({
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Photos</p>
             <h2 id="available-photos-heading">Add photos to this story</h2>
           </div>
         </div>

@@ -63,7 +63,9 @@ export default async function InvitationsPage({
 
   return (
     <main className="admin-shell">
-      <h1 className="sr-only">Invitations</h1>
+      <header className="admin-page-heading">
+        <h1>Invitations</h1>
+      </header>
 
       {result ? (
         <p
@@ -76,7 +78,6 @@ export default async function InvitationsPage({
 
       <section className="invite-panel" aria-labelledby="new-invite-heading">
         <div>
-          <p className="eyebrow">Invitations</p>
           <h2 id="new-invite-heading">Send an invitation</h2>
         </div>
         <form className="invite-form" action={inviteVisitor}>
@@ -102,10 +103,9 @@ export default async function InvitationsPage({
       >
         <div className="section-heading section-heading--small">
           <div>
-            <p className="eyebrow">Access ledger</p>
             <h2 id="invitation-list-heading">Invited people</h2>
           </div>
-          <p>{invitations.length} total invitation records</p>
+          <p>{invitations.length} invited</p>
         </div>
 
         {invitations.length === 0 ? (

@@ -124,10 +124,10 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       '/admin/posts/new',
     ]) {
       await page.goto(route);
-      await expect(page.locator('main > h1')).toBeAttached();
+      await expect(page.locator('.admin-page-heading h1')).toBeAttached();
       await expectNoPageOverflow(page);
       expect(
-        (await page.locator('.admin-sidebar').boundingBox())!.height,
+        (await page.locator('.site-header').boundingBox())!.height,
       ).toBeLessThan(300);
       for (const target of await page
         .locator(
