@@ -263,6 +263,58 @@ body:has(.admin-workspace)::before {
   .notification-toolbar p {
     color: var(--ink-soft);
   }
+  .poll-create-panel {
+    padding: 24px;
+  }
+  .poll-create-panel > .section-heading {
+    margin-bottom: 0;
+  }
+  .poll-builder {
+    gap: 24px;
+    margin-top: 16px;
+  }
+  .poll-builder__copy {
+    gap: 8px;
+  }
+  .poll-builder :is(input:not([type='hidden']), button) {
+    min-height: 44px;
+    padding: 10px 12px;
+    line-height: 22px;
+  }
+  .poll-builder textarea {
+    height: 88px;
+    min-height: 88px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .poll-builder__options > p {
+    margin: 8px 0 0;
+  }
+  .poll-builder__option {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .poll-builder__controls {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .notification-toolbar {
+    gap: 24px;
+    padding: 20px 24px;
+  }
+  .notification-toolbar h2 {
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+  }
+  .notification-toolbar p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .notification-toolbar .operations-summary {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+  }
   .invite-panel {
     align-items: center;
     gap: 20px;
@@ -410,6 +462,12 @@ body:has(.admin-workspace)::before {
 }
 
 @media (max-width: 620px) {
+  .admin-workspace :is(.poll-create-panel, .notification-toolbar) {
+    padding: 16px 20px;
+  }
+  .admin-workspace .notification-toolbar {
+    gap: 16px;
+  }
   .admin-workspace .account-nav {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
