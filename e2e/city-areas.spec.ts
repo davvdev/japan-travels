@@ -128,6 +128,43 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
       await expect(page.locator('.map-place-popup > strong')).toHaveText(
         city.name,
       );
+      const expectPopupClearOfLabel = async () => {
+        await expect
+          .poll(async () => {
+            const a = await label.boundingBox();
+            const b = await page.locator('.maplibregl-popup').boundingBox();
+            const header = await page.locator('.site-header').boundingBox();
+            return Boolean(
+              a &&
+              b &&
+              header &&
+              b.y >= header.y + header.height + 8 &&
+              (a.x + a.width + 8 <= b.x ||
+                b.x + b.width + 8 <= a.x ||
+                a.y + a.height + 8 <= b.y ||
+                b.y + b.height + 8 <= a.y),
+            );
+          })
+          .toBe(true);
+      };
+      await expectPopupClearOfLabel();
+      if (city.name === 'Kyoto') {
+        const viewport = page.viewportSize()!;
+        await page.setViewportSize({ ...viewport, width: viewport.width - 40 });
+        await expectPopupClearOfLabel();
+        await page
+          .getByRole('button', { name: 'Zoom in', exact: true })
+          .click();
+        await expect
+          .poll(async () => Number(await map.getAttribute('data-zoom')))
+          .toBeGreaterThanOrEqual(6.9);
+        await expectPopupClearOfLabel();
+        await page.setViewportSize(viewport);
+        await expectPopupClearOfLabel();
+        await page.screenshot({
+          path: testInfo.outputPath('city-label-popup.png'),
+        });
+      }
       await page.locator('.maplibregl-popup-close-button').click();
     }
     for (const [index, a] of boxes.entries())

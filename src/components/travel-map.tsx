@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type {
   Map as MapLibreMap,
   Marker,
+  Offset,
   Popup,
   StyleSpecification,
 } from 'maplibre-gl';
@@ -115,6 +116,41 @@ export function TravelMap({
 
         const markers: Marker[] = [];
         let openPopup: Popup | undefined;
+        let popupLabel: { icon: HTMLButtonElement; marker: Marker } | undefined;
+        function popupPadding() {
+          const frame = container.current?.getBoundingClientRect();
+          const header = container.current
+            ?.closest('.journal-site')
+            ?.querySelector('.site-header')
+            ?.getBoundingClientRect();
+          return {
+            top: Math.max(0, (header?.bottom ?? 0) - (frame?.top ?? 0)) + 12,
+            bottom: 12,
+            left: 12,
+            right: 12,
+          };
+        }
+        function labelPopupOffset(): Offset {
+          if (!popupLabel) return 16;
+          const { icon, marker } = popupLabel;
+          const { x, y } = marker.getOffset();
+          const halfWidth = icon.offsetWidth / 2;
+          const halfHeight = icon.offsetHeight / 2;
+          const gap = 12;
+          // Reserve the entire button, including its touch target, whichever
+          // side MapLibre chooses when fitting the popup within the viewport.
+          return {
+            center: [x, y + halfHeight + gap],
+            top: [x, y + halfHeight + gap],
+            bottom: [x, y - halfHeight - gap],
+            left: [x + halfWidth + gap, y],
+            right: [x - halfWidth - gap, y],
+            'top-left': [x - halfWidth, y + halfHeight + gap],
+            'top-right': [x + halfWidth, y + halfHeight + gap],
+            'bottom-left': [x - halfWidth, y - halfHeight - gap],
+            'bottom-right': [x + halfWidth, y - halfHeight - gap],
+          };
+        }
         function placePopup(place: HomeMapPlace) {
           const content = document.createElement('div');
           content.className = 'map-place-popup';
@@ -170,12 +206,15 @@ export function TravelMap({
           place: HomeMapPlace,
           focusAfterOpen: boolean,
           coordinates: [number, number] = [place.longitude, place.latitude],
+          label?: { icon: HTMLButtonElement; marker: Marker },
         ) {
           openPopup?.remove();
+          popupLabel = label;
           if (isPhone && focusAfterOpen)
             map.panTo(coordinates, { duration: 0 });
           openPopup = new M.Popup({
-            offset: 16,
+            offset: labelPopupOffset(),
+            padding: popupPadding(),
             anchor: isPhone ? 'top' : undefined,
             maxWidth: '300px',
             focusAfterOpen,
@@ -183,6 +222,10 @@ export function TravelMap({
             .setLngLat(coordinates)
             .setDOMContent(placePopup(place))
             .addTo(map);
+          openPopup.on('close', () => {
+            openPopup = undefined;
+            popupLabel = undefined;
+          });
         }
         selectPlaceRef.current = (place) => {
           const camera = {
@@ -246,7 +289,7 @@ export function TravelMap({
             icon.append(label);
             icon.addEventListener('click', (event) => {
               event.stopPropagation();
-              openPlacePopup(place, true);
+              openPlacePopup(place, true, undefined, { icon, marker });
             });
             const marker = new M.Marker({
               element: icon,
@@ -296,6 +339,8 @@ export function TravelMap({
             leader.style.width = `${Math.hypot(x, y)}px`;
             leader.style.transform = `rotate(${Math.atan2(-y, -x)}rad)`;
           }
+          openPopup?.setPadding(popupPadding());
+          if (popupLabel) openPopup?.setOffset(labelPopupOffset());
         }
         // Labels stay independent during zoom, pan, rotation and resizing.
         // Only their screen offsets move; municipal fills remain geographic.
