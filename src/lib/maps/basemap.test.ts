@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cartoResourceUrl, loadBasemapStyle } from './basemap';
+import { CARTO_STYLE_URL, cartoResourceUrl, loadBasemapStyle } from './basemap';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -28,6 +28,23 @@ describe('restricted CARTO basemap configuration', () => {
     const style = await loadBasemapStyle(new AbortController().signal);
     expect(style.sources.countries).toBeDefined();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('loads detailed geography while sending only the website origin for key authorization', async () => {
+    vi.stubEnv('NEXT_PUBLIC_CARTO_BASEMAP_KEY', 'synthetic');
+    const detailedStyle = { version: 8, sources: { carto: {} }, layers: [] };
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => detailedStyle,
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const signal = new AbortController().signal;
+    expect(await loadBasemapStyle(signal)).toBe(detailedStyle);
+    expect(fetchMock).toHaveBeenCalledWith(`${CARTO_STYLE_URL}?key=synthetic`, {
+      signal,
+      credentials: 'omit',
+      referrerPolicy: 'origin',
+    });
   });
 
   it('retains a local interactive fallback on provider failure', async () => {

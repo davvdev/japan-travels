@@ -57,6 +57,8 @@ export async function loadBasemapStyle(signal: AbortSignal) {
     const response = await fetch(cartoResourceUrl(CARTO_STYLE_URL, key), {
       signal,
       credentials: 'omit',
+      // Restricted keys need the website origin, never a private journal path.
+      referrerPolicy: 'origin',
     });
     if (!response.ok) throw new Error('Basemap unavailable');
     return (await response.json()) as StyleSpecification;

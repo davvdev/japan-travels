@@ -29,6 +29,13 @@ style, tile, glyph and sprite request receives this key; other domains never do.
 Without a key or during provider failure, the map uses bundled country outlines.
 Manual custom places are entered and pinned in the story editor without Geoapify.
 
+When changing the public domain, add the new hostname to the key's allowed
+websites in the CARTO Basemaps dashboard. Map requests explicitly send only the
+website origin for key authorization; the general site policy still omits
+referrers for other requests. Also update Vercel's `NEXT_PUBLIC_APP_URL`, the
+GitHub `JOURNAL_APP_URL` secret, and the Supabase site URL and permitted auth
+redirects to the new canonical origin.
+
 `OPERATIONS_TOKEN` is a separate, server-only random token of at least 32
 characters. Mark it Sensitive in Vercel Production. The daily private GitHub
 workflow uses the matching `JOURNAL_OPERATIONS_TOKEN` secret; it receives

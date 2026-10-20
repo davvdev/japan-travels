@@ -61,6 +61,7 @@ export function TravelMap({
               process.env.NEXT_PUBLIC_CARTO_BASEMAP_KEY,
             ),
             credentials: 'same-origin',
+            referrerPolicy: 'origin',
           }),
           ...initialTravelCamera(isPhone),
           minZoom: 2,
