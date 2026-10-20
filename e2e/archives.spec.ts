@@ -61,14 +61,14 @@ test('admin can delete drafts and archives, while current polls stay visible aft
     const previewToolbar = page.locator('.preview-toolbar');
     await expect(previewToolbar).toHaveCSS(
       'background-color',
-      'rgb(34, 35, 40)',
+      'rgb(37, 44, 52)',
     );
     await expect(previewToolbar.locator('strong')).toHaveCSS(
       'color',
-      'rgb(238, 234, 226)',
+      'rgb(243, 244, 245)',
     );
     const editLink = previewToolbar.getByRole('link', { name: 'Edit story' });
-    await expect(editLink).toHaveCSS('color', 'rgb(238, 234, 226)');
+    await expect(editLink).toHaveCSS('color', 'rgb(243, 244, 245)');
     expect(
       (
         await new AxeBuilder({ page })
@@ -79,7 +79,7 @@ test('admin can delete drafts and archives, while current polls stay visible aft
     ).toEqual([]);
     if (!isMobile) {
       await editLink.hover();
-      await expect(editLink).toHaveCSS('color', 'rgb(255, 155, 144)');
+      await expect(editLink).toHaveCSS('color', 'rgb(255, 255, 255)');
     }
     await previewToolbar.screenshot({
       path: testInfo.outputPath('preview-toolbar.png'),

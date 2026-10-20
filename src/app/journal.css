@@ -12,9 +12,8 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-/* Visitor presentation. Authoring, email settings and unsubscribe keep their
-   existing styles. All selectors stay scoped, including after client navigation. */
-.journal-site:not(:has(.settings-panel)),
+/* Visitor presentation. All selectors stay scoped after client navigation. */
+.journal-site,
 .auth-shell:not(:has(.unsubscribe-card)),
 .public-information {
   --paper: #101113;
@@ -37,7 +36,7 @@
   font-weight: 400;
 }
 
-body:has(.journal-site):not(:has(.settings-panel))::before,
+body:has(.journal-site)::before,
 body:has(.auth-shell):not(:has(.unsubscribe-card))::before,
 body:has(.public-information)::before {
   display: none;
@@ -47,7 +46,6 @@ body:has(.public-information)::before {
   position: relative;
   width: 100%;
   max-width: none;
-  /* Header styles also apply above the unchanged email settings content. */
   > .site-header {
     --sans: Arial, 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
     --navigation-font:
@@ -126,7 +124,7 @@ body:has(.public-information)::before {
 }
 
 /* Reading pages use lifted charcoal surfaces and a narrower text measure. */
-.journal-site:has(.archive-page, .visitor-story, .place-page) {
+.journal-site:has(.archive-page, .visitor-story, .place-page, .settings-panel) {
   --paper: #1b2026;
   --paper-deep: #171c22;
   --surface: #252c34;
@@ -229,7 +227,7 @@ body:has(.public-information)::before {
   }
 }
 
-.journal-site:not(:has(.settings-panel)) {
+.journal-site {
   h1,
   h2,
   h3,
@@ -691,7 +689,7 @@ body:has(.public-information)::before {
   }
 }
 
-.journal-site:not(:has(.settings-panel)),
+.journal-site,
 .auth-shell:not(:has(.unsubscribe-card)) {
   .notice {
     border: 1px solid var(--line);
@@ -752,7 +750,7 @@ body:has(.public-information)::before {
     line-height: 20px;
     letter-spacing: normal;
   }
-  .journal-site:not(:has(.settings-panel)) {
+  .journal-site {
     .archive-page,
     .place-page,
     .visitor-story,
@@ -815,5 +813,171 @@ body:has(.public-information)::before {
   .journal-site *,
   .auth-shell * {
     scroll-behavior: auto;
+  }
+}
+
+/* Journal categories are ordinary links, so filtering supports refresh/back. */
+.journal-site .journal-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.journal-site .journal-filters a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.journal-site .journal-filters a + a {
+  border-left: 1px solid var(--line);
+}
+.journal-site .journal-filters a:hover,
+.journal-site .journal-filters a:focus-visible {
+  color: var(--ink);
+  background: var(--surface-dark);
+}
+.journal-site .journal-filters a[aria-current='page'] {
+  color: #101113;
+  background: #deded8;
+}
+.journal-site .journal-filters a:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+.journal-site .settings-panel {
+  width: min(760px, calc(100% - 40px));
+  min-height: 0;
+  margin: 40px auto 80px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+}
+.journal-site .settings-page__intro {
+  margin-bottom: 32px;
+  padding: 0 0 28px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.journal-site .settings-page__intro h1 {
+  margin-block: 12px;
+}
+.journal-site .settings-page__intro > p:last-child,
+.journal-site .notification-preferences__help,
+.journal-site .settings-password > p {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.journal-site .settings-panel__preference {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.journal-site .settings-panel__preference > button {
+  justify-self: start;
+}
+.journal-site .notification-preferences {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.journal-site .notification-preferences legend {
+  margin-bottom: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.journal-site .notification-preference {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  min-height: 72px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+.journal-site .notification-preference:hover {
+  border-color: var(--ink-soft);
+}
+.journal-site .notification-preference input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+  accent-color: #deded8;
+}
+.journal-site .notification-preference > span {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.journal-site .notification-preference strong {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.journal-site .notification-preference span span {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.journal-site .settings-password {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-color: var(--line);
+}
+.journal-site .settings-password summary {
+  min-height: 44px;
+  color: var(--ink);
+}
+.journal-site .settings-password summary:hover {
+  color: #fff;
+}
+.journal-site .settings-password .auth-form {
+  gap: 12px;
+  font-size: 0.875rem;
+}
+.journal-site .settings-password .auth-form label {
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.journal-site .settings-password input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: none;
+}
+@media (max-width: 620px) {
+  .journal-site .journal-filters {
+    display: flex;
+  }
+  .journal-site .journal-filters a {
+    flex: 1;
+    padding-inline: 12px;
+  }
+  .journal-site .settings-panel {
+    margin-top: 20px;
+    padding: 24px 20px;
+  }
+  .journal-site .notification-preference {
+    padding: 16px;
   }
 }

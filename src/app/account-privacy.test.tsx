@@ -55,6 +55,8 @@ beforeEach(() => {
   vi.mocked(requireUser).mockResolvedValue(owner);
   vi.mocked(getSubscription).mockResolvedValue({
     enabled: true,
+    stories_enabled: true,
+    polls_enabled: true,
     subscribed_at: owner.created_at,
     unsubscribed_at: null,
     updated_at: owner.updated_at,
@@ -78,9 +80,8 @@ describe('owner identity on private pages', () => {
     const { container } = render(
       await SettingsPage({ searchParams: Promise.resolve({}) }),
     );
-    expect(screen.getByText(/your administrator account/)).toBeVisible();
     expect(
-      screen.getByRole('button', { name: 'Turn off email updates' }),
+      screen.getByRole('button', { name: 'Save preferences' }),
     ).toBeVisible();
     expect(container.querySelector('#new-password')).toBeRequired();
     expect(container.innerHTML).not.toContain(owner.email);

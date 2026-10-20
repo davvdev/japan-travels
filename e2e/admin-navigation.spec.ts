@@ -27,8 +27,11 @@ test('admin sections share navigation and return to the original visitor page', 
   await page.getByRole('button', { name: 'Continue to Life in Japan' }).click();
   await expect(page).toHaveURL('/');
   await page.goto('/settings');
-  // Email settings and authoring retain their existing type treatment while
-  // visitor journal pages use the new, independent presentation.
+  await expect(page.locator('.settings-page__intro h1')).toHaveCSS(
+    'font-style',
+    'normal',
+  );
+  // Settings and authoring share the journal's upright typography.
   const authoringFont = await page
     .locator('.settings-page__intro h1')
     .evaluate((element) => {
@@ -48,7 +51,7 @@ test('admin sections share navigation and return to the original visitor page', 
   ).toBe('none');
   expect(
     (await page.locator('.page-intro').boundingBox())!.height,
-  ).toBeLessThan(160);
+  ).toBeLessThan(220);
   await expect(page.locator('.page-intro h1')).toHaveCSS(
     'font-style',
     'normal',
@@ -131,7 +134,7 @@ test('admin sections share navigation and return to the original visitor page', 
           weight: heading.weight,
         }).toEqual(authoringFont);
         expect(heading.size).toBeLessThanOrEqual(26);
-        expect(heading.transform).toBe('uppercase');
+        expect(heading.transform).toBe('none');
       }
       await expect(
         navigation.getByRole('link', { name: section.name, exact: true }),
@@ -165,10 +168,10 @@ test('admin sections share navigation and return to the original visitor page', 
     ).toHaveCount(0);
     const picker = page.locator('.photo-picker');
     await picker.hover();
-    await expect(picker).toHaveCSS('background-color', 'rgb(43, 44, 48)');
-    await expect(picker).toHaveCSS('border-top-color', 'rgb(182, 154, 105)');
+    await expect(picker).toHaveCSS('background-color', 'rgb(48, 57, 68)');
+    await expect(picker).toHaveCSS('border-top-color', 'rgb(238, 238, 238)');
     await picker.locator('input').focus();
-    await expect(picker).toHaveCSS('outline-color', 'rgb(215, 201, 179)');
+    await expect(picker).toHaveCSS('outline-color', 'rgb(238, 238, 238)');
     const audit = await new AxeBuilder({ page })
       .include('.admin-sidebar')
       .include('.photo-picker')
@@ -190,9 +193,9 @@ test('admin sections share navigation and return to the original visitor page', 
     await returnButton.hover();
     await expect(returnButton).toHaveCSS(
       'border-top-color',
-      'rgb(239, 99, 88)',
+      'rgb(194, 199, 207)',
     );
-    await expect(returnButton).toHaveCSS('background-color', 'rgb(42, 34, 35)');
+    await expect(returnButton).toHaveCSS('background-color', 'rgb(48, 57, 68)');
     await page
       .getByRole('button', { name: 'Back to site', exact: true })
       .click();

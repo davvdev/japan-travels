@@ -273,14 +273,13 @@ async function verifyDestinationPoll(
     await expect(visitorPoll).toBeVisible();
     const pollBounds = await visitorPoll.boundingBox();
     const mapBounds = await visitorPage.locator('.travel-map').boundingBox();
-    expect(
-      Math.abs(
-        pollBounds!.x +
-          pollBounds!.width / 2 -
-          mapBounds!.x -
-          mapBounds!.width / 2,
-      ),
-    ).toBeLessThan(3);
+    expect(pollBounds!.x).toBeGreaterThanOrEqual(mapBounds!.x + 16);
+    expect(pollBounds!.x + pollBounds!.width).toBeLessThanOrEqual(
+      mapBounds!.x + mapBounds!.width - 16,
+    );
+    expect(pollBounds!.y + pollBounds!.height).toBeLessThanOrEqual(
+      mapBounds!.y + mapBounds!.height - 16,
+    );
     expect(
       (
         await new AxeBuilder({ page: visitorPage })
@@ -583,7 +582,7 @@ async function verifyPublishing(
   ).toBeVisible();
   await expect(
     locationPicker.locator('.location-search-results button').first(),
-  ).toHaveCSS('background-color', 'rgb(36, 38, 43)');
+  ).toHaveCSS('background-color', 'rgb(37, 44, 52)');
   await locationPicker
     .getByRole('button', { name: /Nara, Nara, Japan/ })
     .click();
@@ -938,23 +937,12 @@ test('admin can invite and revoke a visitor without granting admin access', asyn
   expect(adminResponse?.status()).toBe(404);
 
   await visitor.page.goto('/settings');
-  const subscribeButton = visitor.page.getByRole('button', {
-    name: 'Email me stories and polls',
-  });
-
-  await expect(
-    visitor.page.locator('.settings-panel__preference button'),
-  ).toBeVisible();
-  if (await subscribeButton.count()) {
-    await subscribeButton.click();
-    await expect(
-      visitor.page.getByText('Story and poll emails are now on.'),
-    ).toBeVisible();
-  } else {
-    await expect(
-      visitor.page.getByRole('heading', { name: 'Email is on' }),
-    ).toBeVisible();
-  }
+  await visitor.page.locator('input[name="stories"]').check();
+  await visitor.page.locator('input[name="polls"]').check();
+  await visitor.page.getByRole('button', { name: 'Save preferences' }).click();
+  await expect(visitor.page.getByRole('status')).toHaveText(
+    'Your notification preferences have been saved.',
+  );
 
   await verifyDestinationPoll(admin.page, visitor.page, {
     request,

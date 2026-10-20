@@ -1,0 +1,335 @@
+/* The authoring workspace shares the journal's charcoal palette and type. */
+body:has(.admin-workspace) {
+  background: #171c22;
+}
+body:has(.admin-workspace)::before {
+  display: none;
+}
+.admin-workspace {
+  --paper: #1b2026;
+  --paper-deep: #171c22;
+  --surface: #252c34;
+  --surface-dark: #303944;
+  --ink: #f3f4f5;
+  --ink-soft: #c2c7cf;
+  --line: #ffffff30;
+  --vermilion: #d6d4cd;
+  --vermilion-dark: #d6d4cd;
+  --gold: #bdb8aa;
+  --moss: #b0bcad;
+  --white-wash: #171c22f0;
+  --sans: Arial, 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --display: var(--sans);
+  color: var(--ink);
+  background: var(--paper-deep);
+  font-family: var(--sans);
+  font-weight: 400;
+  :focus-visible {
+    outline: 2px solid #eee;
+    outline-offset: 4px;
+  }
+  .admin-sidebar {
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .admin-sidebar__heading h2,
+  :is(.admin-shell, .story-preview-shell) :is(h1, h2, h3, h4) {
+    color: var(--ink);
+    font-family: var(--sans);
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+    text-transform: none;
+    transform: none;
+  }
+  .admin-sidebar__heading h2 {
+    font-size: 1.5rem;
+  }
+  .admin-shell h2 {
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+  }
+  .eyebrow,
+  .record-label,
+  .admin-sidebar__heading .eyebrow {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+  .eyebrow::before,
+  .story-preview__hero::before,
+  .story-preview__section::before,
+  .story-preview__figure::before,
+  .poll-card::before {
+    display: none;
+  }
+  .admin-navigation a,
+  .admin-return {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .admin-navigation a[aria-current='page'],
+  .admin-navigation a:hover,
+  .admin-navigation a:focus-visible,
+  .admin-return:hover,
+  .admin-return:focus-visible {
+    border-color: var(--ink-soft);
+    color: var(--ink);
+    background: var(--surface-dark);
+  }
+  .admin-navigation a:focus-visible,
+  .admin-return:focus-visible {
+    outline-color: #eee;
+  }
+  .admin-sidebar__account .text-button:hover,
+  .admin-sidebar__account .text-button:focus-visible,
+  .text-button:hover,
+  .text-button:focus-visible,
+  .preview-toolbar a:hover,
+  .preview-toolbar a:focus-visible {
+    color: #fff;
+  }
+  :is(.primary-button, .secondary-button, .danger-button, .button-link) {
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: var(--sans);
+    font-weight: 400;
+    letter-spacing: 0.025em;
+    text-transform: none;
+    box-shadow: none;
+    transform: none;
+  }
+  .primary-button {
+    border-color: #deded8;
+    color: #101113;
+    background: #deded8;
+  }
+  .primary-button:hover,
+  .primary-button:focus-visible {
+    border-color: #fff;
+    color: #101113;
+    background: #fff;
+    box-shadow: none;
+    transform: none;
+  }
+  .secondary-button,
+  .button-link:not(.primary-button) {
+    color: var(--ink);
+    background: transparent;
+  }
+  .secondary-button:hover,
+  .secondary-button:focus-visible,
+  .button-link:not(.primary-button):hover,
+  .button-link:not(.primary-button):focus-visible {
+    border-color: var(--ink-soft);
+    color: var(--ink);
+    background: var(--surface-dark);
+    box-shadow: none;
+    transform: none;
+  }
+  .danger-button,
+  .danger-button:hover,
+  .danger-button:focus-visible {
+    border-color: #a88484;
+    color: #efc4c4;
+    background: #33292e;
+    box-shadow: none;
+    transform: none;
+  }
+  :is(
+    .editor-panel,
+    .invite-panel,
+    .media-upload-panel,
+    .media-review-panel,
+    .media-ingest-card,
+    .media-asset-card,
+    .poll-create-panel,
+    .poll-admin-card,
+    .notification-toolbar,
+    .publish-bar,
+    .empty-state,
+    .story-section-editor,
+    .section-location-picker,
+    .story-preview__hero,
+    .story-preview__section
+  ) {
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--paper);
+    box-shadow: none;
+    transform: none;
+  }
+  .story-list-record {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .story-list-record:hover,
+  .story-list-record:focus-within {
+    border-color: var(--ink-soft);
+    background: var(--surface-dark);
+    box-shadow: none;
+  }
+  .story-list-record .story-list-item,
+  .story-list-record .story-list-item:hover {
+    color: var(--ink);
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .story-list-record .story-list-meta,
+  .story-list-item:hover p,
+  .story-list-item:hover .story-list-meta {
+    color: var(--ink-soft);
+  }
+  .story-list-item h2 {
+    line-height: 1.4;
+  }
+  :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink);
+    background: var(--surface);
+    font-family: var(--sans);
+    box-shadow: none;
+  }
+  :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: #deded8;
+  }
+  .editor-form label,
+  .auth-form label,
+  .invite-form label {
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .photo-picker {
+    border-color: var(--ink-soft);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .photo-picker:hover,
+  .photo-picker:focus-within {
+    border-color: #eee;
+    background: var(--surface-dark);
+  }
+  .photo-picker:focus-within {
+    outline-color: #eee;
+  }
+  .location-search-form input,
+  .location-search-results button {
+    border-color: var(--line);
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .location-search-results button span {
+    color: var(--ink);
+  }
+  .location-search-results button small,
+  .location-search-form input::placeholder {
+    color: var(--ink-soft);
+  }
+  .location-search-results button:hover,
+  .location-search-results button:focus-visible {
+    border-color: var(--ink-soft);
+    color: var(--ink);
+    background: var(--surface-dark);
+  }
+  .poll-admin-card > header > span:first-child,
+  .poll-builder__option-number,
+  .poll-admin-results strong,
+  .story-preview__date {
+    font-family: var(--sans);
+    font-style: normal;
+    font-weight: 400;
+    transform: none;
+  }
+  .story-preview__body {
+    max-width: 70ch;
+    padding-left: 0;
+    border: 0;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+  .story-preview__hero,
+  .story-preview__section:nth-child(even) > header,
+  .story-preview__figure,
+  .story-preview__figure img,
+  .story-preview__figure iframe {
+    transform: none;
+  }
+  .story-preview__figure img,
+  .story-preview__figure iframe,
+  .story-preview__figure:nth-child(even) img,
+  .story-preview__figure:nth-child(even) iframe {
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+  }
+  .story-preview__figure figcaption {
+    border: 0;
+    color: var(--ink-soft);
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .preview-toolbar,
+  .story-section-editor__header,
+  .attached-media-card__editor,
+  .section-location-picker__current,
+  .photo-location-review,
+  .photo-processing-ledger,
+  .intake-group > header,
+  .intake-photo-card > div {
+    border-color: var(--line);
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  :is(
+      .video-adder,
+      .add-section-panel,
+      .photo-location-review,
+      .photo-processing-ledger
+    )
+    > summary:hover {
+    color: #fff;
+  }
+  .invitation-table th {
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+  .invitation-table tr:hover td {
+    background: var(--surface);
+  }
+  .status-tag {
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--surface-dark);
+    font-weight: 400;
+    transform: none;
+    box-shadow: none;
+  }
+  :is(
+    .status-tag--published,
+    .status-tag--open,
+    .status-tag--accepted,
+    .status-tag--ready,
+    .status-tag--sent
+  ) {
+    color: #d9e5d5;
+    background: #2b352f;
+  }
+  :is(.status-tag--failed, .status-tag--revoked, .status-tag--cancelled) {
+    color: #efc4c4;
+    background: #33292e;
+  }
+  .notice {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: none;
+  }
+}

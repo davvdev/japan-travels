@@ -783,6 +783,8 @@ export type Database = {
         Row: {
           created_at: string;
           enabled: boolean;
+          stories_enabled: boolean;
+          polls_enabled: boolean;
           subscribed_at: string | null;
           unsubscribed_at: string | null;
           updated_at: string;
@@ -791,6 +793,8 @@ export type Database = {
         Insert: {
           created_at?: string;
           enabled?: boolean;
+          stories_enabled?: boolean;
+          polls_enabled?: boolean;
           subscribed_at?: string | null;
           unsubscribed_at?: string | null;
           updated_at?: string;
@@ -799,6 +803,8 @@ export type Database = {
         Update: {
           created_at?: string;
           enabled?: boolean;
+          stories_enabled?: boolean;
+          polls_enabled?: boolean;
           subscribed_at?: string | null;
           unsubscribed_at?: string | null;
           updated_at?: string;

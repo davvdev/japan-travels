@@ -8,7 +8,9 @@ export async function getSubscription(userId: string) {
   const admin = createAdminSupabaseClient();
   const { data, error } = await admin
     .from('subscriptions')
-    .select('enabled, subscribed_at, unsubscribed_at, updated_at')
+    .select(
+      'enabled, stories_enabled, polls_enabled, subscribed_at, unsubscribed_at, updated_at',
+    )
     .eq('user_id', userId)
     .single();
 
@@ -20,12 +22,25 @@ export async function getSubscription(userId: string) {
 }
 
 export async function setSubscription(userId: string, enabled: boolean) {
+  await setNotificationPreferences(userId, {
+    stories: enabled,
+    polls: enabled,
+  });
+}
+
+export async function setNotificationPreferences(
+  userId: string,
+  preferences: { stories: boolean; polls: boolean },
+) {
   const admin = createAdminSupabaseClient();
   const timestamp = new Date().toISOString();
+  const enabled = preferences.stories || preferences.polls;
   const { error } = await admin.from('subscriptions').upsert(
     {
       user_id: userId,
       enabled,
+      stories_enabled: preferences.stories,
+      polls_enabled: preferences.polls,
       subscribed_at: enabled ? timestamp : null,
       unsubscribed_at: enabled ? null : timestamp,
     },
@@ -36,17 +51,8 @@ export async function setSubscription(userId: string, enabled: boolean) {
     throw new Error('The notification preference could not be saved.');
   }
 
-  if (!enabled) {
-    await admin
-      .from('email_deliveries')
-      .update({
-        state: 'cancelled',
-        claimed_at: null,
-        last_error: 'Recipient unsubscribed before delivery.',
-      })
-      .eq('recipient_user_id', userId)
-      .in('state', ['pending', 'retry']);
-  }
+  // The database cancels queued deliveries for disabled categories in the
+  // same transaction, including changes made through unsubscribe links.
 }
 
 export async function unsubscribeWithToken(token: string) {

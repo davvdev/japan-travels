@@ -93,7 +93,18 @@ Unlike Resend, SMTP offers no idempotency guarantee. Stable Message-IDs and
 database leases reduce duplicate work but a rare crash after acceptance and
 before the sent audit update can still lead to a duplicate on retry.
 
-Friends must enable story/poll emails in Settings before new content is posted.
+Settings has independent checkboxes for new stories (including journal entries)
+and new destination polls. Both start off for new accounts. Existing subscribers
+keep both of their previous opt-ins when the categories are introduced. Saving
+preferences cancels pending/retry deliveries only for disabled categories; the
+worker checks the same preference before claiming a delivery. Re-enabling a
+category does not send cancelled historical notifications. Email unsubscribe
+links turn off both categories and preserve the account and invitation.
+
+Publication Email remains the administrator's delivery history and manual retry
+page. Normal publishing and the daily retry job do not require visiting it.
+
+Friends must enable the corresponding category before new content is posted.
 Notifications include a signed unsubscribe link and link to the private story
 or homepage. They contain no login credentials or auto-login links. The body
 uses the same dark/red styling as the invitation and magic-link templates.

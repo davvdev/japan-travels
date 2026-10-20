@@ -8,6 +8,7 @@ import './editorial.css';
 import './refinements.css';
 import './dark.css';
 import './journal.css';
+import './admin.css';
 
 export const metadata: Metadata = {
   title: 'Life in Japan',

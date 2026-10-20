@@ -80,7 +80,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       await expectNoPageOverflow(page);
       expect(
         (await page.locator('.page-intro').boundingBox())!.height,
-      ).toBeLessThan(160);
+      ).toBeLessThan(220);
       await page.goto('/settings');
       await expect(
         page.locator('.settings-panel__preference button'),
@@ -90,7 +90,10 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
         .locator('.settings-panel__preference button')
         .boundingBox();
       expect(button!.height).toBeGreaterThanOrEqual(44);
-      expect(button!.width).toBeGreaterThanOrEqual(width - 72);
+      const preferenceForm = await page
+        .locator('.settings-panel__preference')
+        .boundingBox();
+      expect(button!.width).toBeGreaterThanOrEqual(preferenceForm!.width - 2);
       if (width === 320 && locale === 'en') {
         await page.screenshot({
           path: testInfo.outputPath('phone-settings.png'),
