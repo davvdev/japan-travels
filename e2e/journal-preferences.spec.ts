@@ -87,9 +87,9 @@ test('story and poll settings save independently and Journal filters include ent
     await expect(
       page.getByRole('heading', { name: 'Settings', exact: true }),
     ).toBeVisible();
-    await expect(page.locator('.settings-page__intro h1')).toHaveCSS(
+    await expect(page.locator('.settings-panel .page-intro h1')).toHaveCSS(
       'text-transform',
-      'uppercase',
+      'none',
     );
     await expect(
       page.getByRole('group', { name: 'Choose your email updates' }),
@@ -102,10 +102,12 @@ test('story and poll settings save independently and Journal filters include ent
       0,
     );
     await expect(
-      page.locator('.settings-page__intro .eyebrow, .settings-page__intro p'),
+      page.locator(
+        '.settings-panel .page-intro .eyebrow, .settings-panel .page-intro p',
+      ),
     ).toHaveCount(0);
     const settingsBounds = (await page
-      .locator('.settings-page__intro')
+      .locator('.settings-panel .page-intro')
       .boundingBox())!;
 
     const stories = page.getByRole('checkbox', {

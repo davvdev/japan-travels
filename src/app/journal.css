@@ -863,18 +863,6 @@ body:has(.public-information)::before {
   background: transparent;
   box-shadow: none;
 }
-.journal-site .settings-page__intro {
-  margin: 0 0 36px;
-  padding: 28px 0 36px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-}
-.journal-site .settings-page__intro h1 {
-  margin: 0;
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-  text-transform: uppercase;
-}
 .journal-site .settings-panel > .notice {
   margin: 0 0 28px;
 }
@@ -959,9 +947,9 @@ body:has(.public-information)::before {
 }
 .journal-site .settings-password {
   width: min(100%, 640px);
-  margin-top: 36px;
-  padding-top: 24px;
-  border-color: var(--line);
+  margin-top: 40px;
+  padding: 0;
+  border: 0;
 }
 .journal-site .settings-password summary {
   min-height: 44px;
@@ -1002,10 +990,6 @@ body:has(.public-information)::before {
   .journal-site .settings-panel {
     width: calc(100% - 40px);
     padding: 20px 0 48px;
-  }
-  .journal-site .settings-page__intro {
-    margin-bottom: 28px;
-    padding: 16px 0 24px;
   }
 }
 @media (forced-colors: active) {

@@ -37,7 +37,7 @@ export default async function SettingsPage({
 
   return (
     <section className="settings-page settings-panel">
-      <header className="page-intro settings-page__intro">
+      <header className="page-intro">
         <h1>{translate(locale, 'settings')}</h1>
       </header>
 
