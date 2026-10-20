@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 
 import { installLocalMapStyle } from './map-fixture';
 
-test('admin sections share navigation and return to the original visitor page', async ({
+test('admin sections share navigation and return to the home page', async ({
   page,
   context,
 }, testInfo) => {
@@ -64,12 +64,13 @@ test('admin sections share navigation and return to the original visitor page', 
     const navigation = page.getByRole('navigation', {
       name: 'Admin navigation',
     });
-    await expect(navigation.getByRole('link')).toHaveCount(4);
+    await expect(navigation.getByRole('link')).toHaveCount(5);
     await expect(navigation.getByRole('link')).toHaveText([
       'Stories',
       'Polls',
       'Invitations',
       'Email',
+      '← Back to site',
     ]);
     await expect(page.locator('.admin-sidebar')).toHaveCount(0);
     await expect(page.locator('.site-header')).toBeVisible();
@@ -179,9 +180,9 @@ test('admin sections share navigation and return to the original visitor page', 
       ),
       fullPage: true,
     });
-    // Return still remembers the visitor page after refresh and section changes.
+    // Returning home works after refresh and section changes.
     await page.reload();
-    const returnButton = page.getByRole('button', {
+    const returnButton = page.getByRole('link', {
       name: 'Back to site',
       exact: true,
     });
@@ -192,15 +193,12 @@ test('admin sections share navigation and return to the original visitor page', 
       'rgba(0, 0, 0, 0)',
     );
     await expect(returnButton).toHaveCSS('opacity', '0.65');
-    await page
-      .getByRole('button', { name: 'Back to site', exact: true })
-      .click();
-    await expect(page).toHaveURL(origin);
+    await page.getByRole('link', { name: 'Back to site', exact: true }).click();
+    await expect(page).toHaveURL('/');
     await admin.from('posts').delete().eq('id', postId);
   }
 
-  await page.evaluate(() => sessionStorage.clear());
   await page.goto('/admin/invitations');
-  await page.getByRole('button', { name: 'Back to site', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to site', exact: true }).click();
   await expect(page).toHaveURL('/');
 });

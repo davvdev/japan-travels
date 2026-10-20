@@ -1,12 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import {
-  adminReturnStorageKey,
-  visitorReturnPath,
-} from '@/lib/navigation/admin-return';
 
 const sections = [
   { href: '/admin/posts', label: 'Stories' },
@@ -17,19 +13,6 @@ const sections = [
 
 export function AdminNavigation({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  function returnToSite() {
-    let destination = '/';
-    try {
-      destination = visitorReturnPath(
-        sessionStorage.getItem(adminReturnStorageKey),
-      );
-    } catch {
-      // Opening admin directly or blocking storage defaults to the map.
-    }
-    router.push(destination);
-  }
 
   return (
     <nav
@@ -49,9 +32,9 @@ export function AdminNavigation({ children }: { children?: ReactNode }) {
           {label}
         </Link>
       ))}
-      <button className="text-button" type="button" onClick={returnToSite}>
+      <Link className="text-button" href="/">
         <span aria-hidden="true">←</span> Back to site
-      </button>
+      </Link>
       {children}
     </nav>
   );

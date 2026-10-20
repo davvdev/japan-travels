@@ -42,12 +42,12 @@ not automatically translated. No game assets or branding are copied.
 Display headings and graphic panels are responsive so maps, polls, and travel
 photography remain usable on desktop and Android-sized screens.
 
-Administration uses one persistent sidebar: Stories, Destination polls,
-Invitations, and Publication email. Photo uploads, metadata review, correction,
+Administration uses the same header style as the visitor site, with Stories,
+Polls, Invitations, and Email. Page titles and spacing follow Journal.
+Photo uploads, metadata review, correction,
 and processing retries are available directly in the story editor; there is no
 separate Photo Intake page. `/admin` opens Stories rather than a
-separate dashboard. Back to site returns to the last visitor page; redundant
-page introductions are omitted while accessible headings are retained.
+separate dashboard. Back to site always returns to the home page.
 On phones, navigation and forms use larger touch targets, less panel spacing,
 and stacked invitation/delivery records. The map starts at Tokyo on phones only;
 the approved western-Japan desktop camera is unchanged. Mobile map controls use
