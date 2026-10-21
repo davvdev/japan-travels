@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { Tables } from '@/lib/supabase/database.types';
@@ -233,11 +234,21 @@ function storySection(
   };
 }
 
-export async function listPublishedStories(): Promise<VisitorStorySummary[]> {
+// React cache deduplicates only within this request's render. All reads still
+// use the visitor's session and RLS, with no shared cache of journal content.
+const loadPublishedJournalIndex = cache(async () => {
   const supabase = await createServerSupabaseClient();
   const posts = await loadPublishedPosts(supabase);
-
-  if (posts.length === 0) return [];
+  type PublishedSection = Pick<SectionRow, 'post_id' | 'place_id' | 'position'>;
+  const sectionsByPost = new Map<string, PublishedSection[]>();
+  if (posts.length === 0) {
+    return {
+      posts,
+      sections: [] as PublishedSection[],
+      sectionsByPost,
+      placeById: new Map<string, PlaceRow>(),
+    };
+  }
 
   const { data: sections, error } = await supabase
     .from('post_sections')
@@ -256,33 +267,32 @@ export async function listPublishedStories(): Promise<VisitorStorySummary[]> {
     supabase,
     sections.flatMap((section) => (section.place_id ? [section.place_id] : [])),
   );
+  for (const section of sections) {
+    const collection = sectionsByPost.get(section.post_id) ?? [];
+    collection.push(section);
+    sectionsByPost.set(section.post_id, collection);
+  }
+  return { posts, sections, sectionsByPost, placeById };
+});
 
-  return posts.map((post) => storySummary(post, sections, placeById));
+type PublishedJournalIndex = Awaited<
+  ReturnType<typeof loadPublishedJournalIndex>
+>;
+
+function publishedStories({
+  posts,
+  sectionsByPost,
+  placeById,
+}: PublishedJournalIndex) {
+  return posts.map((post) =>
+    storySummary(post, sectionsByPost.get(post.id) ?? [], placeById),
+  );
 }
 
-export async function listPublishedPlaces(): Promise<VisitorPlaceSummary[]> {
-  const supabase = await createServerSupabaseClient();
-  const posts = await loadPublishedPosts(supabase);
-
-  if (posts.length === 0) return [];
-
-  const { data: sections, error } = await supabase
-    .from('post_sections')
-    .select('post_id, place_id')
-    .in(
-      'post_id',
-      posts.map((post) => post.id),
-    )
-    .not('place_id', 'is', null);
-
-  if (error) {
-    visitorReadError('Published story locations could not be loaded.');
-  }
-
-  const placeIds = sections.flatMap((section) =>
-    section.place_id ? [section.place_id] : [],
-  );
-  const placeById = await loadActivePlaces(supabase, placeIds);
+function publishedPlaces({
+  sections,
+  placeById,
+}: PublishedJournalIndex): VisitorPlaceSummary[] {
   const postIdsByPlace = new Map<string, Set<string>>();
 
   for (const section of sections) {
@@ -301,38 +311,30 @@ export async function listPublishedPlaces(): Promise<VisitorPlaceSummary[]> {
   }));
 }
 
+export async function listPublishedStories(): Promise<VisitorStorySummary[]> {
+  return publishedStories(await loadPublishedJournalIndex());
+}
+
+export async function listPublishedPlaces(): Promise<VisitorPlaceSummary[]> {
+  return publishedPlaces(await loadPublishedJournalIndex());
+}
+
 export async function getHomeJournalData(): Promise<HomeJournalData> {
-  const [stories, publishedPlaces] = await Promise.all([
-    listPublishedStories(),
-    listPublishedPlaces(),
-  ]);
+  const index = await loadPublishedJournalIndex();
+  const stories = publishedStories(index);
+  const places = publishedPlaces(index);
 
   const trips: HomeJournalData['trips'] = [];
   if (stories.length) {
-    const supabase = await createServerSupabaseClient();
-    const { data: sections, error } = await supabase
-      .from('post_sections')
-      .select('post_id, place_id, position')
-      .in(
-        'post_id',
-        stories.map((story) => story.id),
-      )
-      .order('position');
-    if (error) visitorReadError('Published trip stops could not be loaded.');
     const mappedIds = new Set(
-      publishedPlaces
+      places
         .filter((place) => place.latitude !== null && place.longitude !== null)
         .map((place) => place.id),
     );
     for (const story of stories) {
       const stops: string[] = [];
-      for (const section of sections) {
-        if (
-          section.post_id !== story.id ||
-          !section.place_id ||
-          !mappedIds.has(section.place_id)
-        )
-          continue;
+      for (const section of index.sectionsByPost.get(story.id) ?? []) {
+        if (!section.place_id || !mappedIds.has(section.place_id)) continue;
         if (stops.at(-1) !== section.place_id) stops.push(section.place_id);
       }
       if (new Set(stops).size >= 2)
@@ -348,7 +350,7 @@ export async function getHomeJournalData(): Promise<HomeJournalData> {
   return {
     trips,
     latestStory: stories[0] ?? null,
-    places: publishedPlaces.flatMap((place) =>
+    places: places.flatMap((place) =>
       place.latitude === null || place.longitude === null
         ? []
         : [{ ...place, latitude: place.latitude, longitude: place.longitude }],
@@ -387,11 +389,15 @@ export async function getPublishedStoryBySlug(
   }
 
   const sections = sectionData as SectionRow[];
-  const placeById = await loadActivePlaces(
-    supabase,
-    sections.flatMap((section) => (section.place_id ? [section.place_id] : [])),
-  );
-  const mediaBySection = await loadMediaBySection(supabase, sections);
+  const [placeById, mediaBySection] = await Promise.all([
+    loadActivePlaces(
+      supabase,
+      sections.flatMap((section) =>
+        section.place_id ? [section.place_id] : [],
+      ),
+    ),
+    loadMediaBySection(supabase, sections),
+  ]);
 
   return {
     post: storySummary(post as PostRow, sections, placeById),
@@ -458,13 +464,15 @@ export async function getPublishedPlaceBySlug(
   }
 
   const allSections = allSectionData as SectionRow[];
-  const placeById = await loadActivePlaces(
-    supabase,
-    allSections.flatMap((section) =>
-      section.place_id ? [section.place_id] : [],
+  const [placeById, mediaBySection] = await Promise.all([
+    loadActivePlaces(
+      supabase,
+      allSections.flatMap((section) =>
+        section.place_id ? [section.place_id] : [],
+      ),
     ),
-  );
-  const mediaBySection = await loadMediaBySection(supabase, targetSections);
+    loadMediaBySection(supabase, targetSections),
+  ]);
   const storyById = new Map(
     relevantPosts.map((post) => [
       post.id,

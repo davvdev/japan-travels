@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      // Only licensed fonts and public geography belong in shared caches.
+      // Journal pages, account data and protected media keep their own policy.
+      ...['/fonts/:path*', '/maps/:path*'].map((source) => ({
+        source,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      })),
     ];
   },
 };

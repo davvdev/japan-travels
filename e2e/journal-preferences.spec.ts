@@ -203,13 +203,13 @@ test('story and poll settings save independently and Journal filters include ent
     await expect(page).toHaveURL('/journal?filter=travels');
     await expect(travel).toBeVisible();
     await expect(entry).toHaveCount(0);
-    await filters.getByRole('link', { name: 'Other', exact: true }).click();
+    await filters.getByRole('link', { name: 'Thoughts', exact: true }).click();
     await expect(page).toHaveURL('/journal?filter=entries');
     await expect(entry).toBeVisible();
     await expect(travel).toHaveCount(0);
     await page.reload();
     await expect(
-      filters.getByRole('link', { name: 'Other', exact: true }),
+      filters.getByRole('link', { name: 'Thoughts', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await page.screenshot({
       path: testInfo.outputPath('journal-entry-filter.png'),

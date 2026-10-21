@@ -71,18 +71,18 @@ export function TravelMap({
 
     async function initialize() {
       try {
-        const M = await import('maplibre-gl');
-        M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
-        let style: StyleSpecification = await loadBasemapStyle(
-          controller.signal,
-        );
-        const boundaries = await loadCityBoundaries(places, controller.signal);
+        const [M, basemap, boundaries] = await Promise.all([
+          import('maplibre-gl'),
+          loadBasemapStyle(controller.signal),
+          loadCityBoundaries(places, controller.signal),
+        ]);
         if (cancelled || !container.current) return;
+        M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
         const recentPlaceIds = new Set(
           latestStory?.places.map((place) => place.id),
         );
         const areas = buildVisitedCityAreas(places, boundaries, recentPlaceIds);
-        style = styleTravelMap(style, locale);
+        const style: StyleSpecification = styleTravelMap(basemap, locale);
         addMapRelief(style);
         addVisitedCityAreas(style, areas);
         addTripRoutes(style, trips, places);
@@ -541,25 +541,32 @@ export function TravelMap({
               height: box.height,
             });
           }
-          for (const { place, icon, leader, marker } of labels) {
-            const point = map.project([place.longitude, place.latitude]);
+          // Read every label size before changing any offsets. Interleaving
+          // these reads and writes forces repeated layout while dragging.
+          const measured = labels.map((label) => ({
+            ...label,
+            width: label.icon.offsetWidth,
+            height: label.icon.offsetHeight,
+            point: map.project([label.place.longitude, label.place.latitude]),
+          }));
+          for (const { width, height, point, leader, marker } of measured) {
             const visible =
               point.x > -100 &&
               point.x < frame.width + 100 &&
               point.y > -100 &&
               point.y < frame.height + 100;
             const [x, y] = visible
-              ? placeCityLabel(
-                  point,
-                  icon.offsetWidth,
-                  icon.offsetHeight,
-                  occupied,
-                  { width: frame.width, height: frame.height },
-                )
+              ? placeCityLabel(point, width, height, occupied, {
+                  width: frame.width,
+                  height: frame.height,
+                })
               : [0, 0];
-            marker.setOffset([x, y]);
-            leader.style.width = `${Math.hypot(x, y)}px`;
-            leader.style.transform = `rotate(${Math.atan2(-y, -x)}rad)`;
+            const previous = marker.getOffset();
+            if (previous.x !== x || previous.y !== y || !leader.style.width) {
+              marker.setOffset([x, y]);
+              leader.style.width = `${Math.hypot(x, y)}px`;
+              leader.style.transform = `rotate(${Math.atan2(-y, -x)}rad)`;
+            }
           }
           openPopup?.setPadding(popupPadding());
           if (popupLabel) openPopup?.setOffset(labelPopupOffset());

@@ -48,6 +48,13 @@ the writing a printed-book rhythm. Visitor,
 administrator, authentication and public information pages share this theme.
 Japanese font subsets load only when their characters are needed; their SIL
 Open Font License is included with the font files.
+Licensed fonts and public geography bypass authentication and can be cached by
+the browser and CDN. Private pages and media remain uncached and access-checked.
+The home page shares one request-scoped published-content index for its places,
+latest story and routes. Map code, basemap style and municipal geography load
+in parallel, and label positioning batches layout reads while panning.
+Journal filters are All, Travels and Thoughts; the existing filter URLs remain
+compatible with bookmarks.
 
 Administration uses the same header style as the visitor site, with Stories,
 Polls, Invitations, and Email. Page titles and spacing follow Journal.

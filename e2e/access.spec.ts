@@ -584,7 +584,7 @@ async function verifyPublishing(
   ).toBeVisible();
   await expect(
     locationPicker.locator('.location-search-results button').first(),
-  ).toHaveCSS('background-color', 'rgb(37, 44, 52)');
+  ).toHaveCSS('background-color', 'rgb(28, 48, 51)');
   await locationPicker
     .getByRole('button', { name: /Nara, Nara, Japan/ })
     .click();
