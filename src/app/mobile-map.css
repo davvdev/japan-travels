@@ -17,6 +17,7 @@
   min-height: 44px;
   padding: 4px 0;
   text-transform: uppercase;
+  text-decoration: none;
 }
 .journal-site .header-account__toggle,
 .journal-site .map-trip-toggle {
