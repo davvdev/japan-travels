@@ -41,7 +41,7 @@ Responses use anti-framing, no-referrer, no-index, and no-sniff headers. A fresh
 nonce protects scripts on each dynamically rendered page. Production excludes
 `unsafe-eval`; local Next debugging allows it. MapLibre needs inline styles for
 marker positions, but inline scripts remain blocked. Its module worker and shared
-module are prepared by `predev`/`prebuild` and served from `/maplibre/`, excluded
+module are prepared by `predev`/`prebuild` and served from `/maplibre/<package-version>/`, excluded
 from the authentication proxy because they contain only public library code.
 Workers are restricted to the same origin. Basemap connections are restricted
 to CARTO's basemap domains; these requests contain map tile coordinates, not

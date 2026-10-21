@@ -10,6 +10,7 @@ describe('public asset routing', () => {
     '/maps/japan-areas/index.json',
     '/maps/japan-areas/8.geojson',
     '/maplibre/maplibre-gl-worker.mjs',
+    '/maplibre/6.11.2/maplibre-gl-worker.mjs',
   ])('serves %s without an authentication round trip', (url) => {
     expect(doesProxyMatch({ config, nextConfig: {}, url })).toBe(false);
   });

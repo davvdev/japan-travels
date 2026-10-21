@@ -120,6 +120,29 @@ test('story and poll settings save independently and Journal filters include ent
     });
     await expect(stories).not.toBeChecked();
     await expect(polls).not.toBeChecked();
+    // Changing languages must not reset unsaved settings or password fields.
+    await stories.check();
+    await page.locator('.settings-password summary').click();
+    await page.locator('#new-password').fill('Unsent local draft');
+    for (const [locale, title] of [
+      ['ja', '設定'],
+      ['fr-CA', 'Paramètres'],
+      ['en', 'Settings'],
+    ]) {
+      await page.locator('.language-picker').selectOption(locale);
+      await expect(page.locator('h1')).toHaveText(title);
+      await expect(page.locator('input[name="stories"]')).toBeChecked();
+      await expect(page.locator('#new-password')).toHaveValue(
+        'Unsent local draft',
+      );
+      await expect(page.locator('.settings-password')).toHaveAttribute(
+        'open',
+        '',
+      );
+    }
+    await stories.uncheck();
+    await page.locator('#new-password').clear();
+    await page.locator('.settings-password summary').click();
     for (const preference of [
       { stories: true, polls: false },
       { stories: false, polls: true },

@@ -2,18 +2,26 @@
 import {
   createContext,
   useContext,
-  useTransition,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useState,
   type ReactNode,
 } from 'react';
-import { useRouter } from 'next/navigation';
-import { setVisitorLocale } from '@/lib/i18n/actions';
+import {
+  VISITOR_LOCALE_COOKIE,
+  VISITOR_LOCALE_MAX_AGE,
+} from '@/lib/i18n/preferences';
 import {
   isVisitorLocale,
   translate,
   type VisitorLocale,
 } from '@/lib/i18n/messages';
 
-const LocaleContext = createContext<VisitorLocale>('en');
+const LocaleContext = createContext<{
+  locale: VisitorLocale;
+  changeLocale: (locale: VisitorLocale) => void;
+} | null>(null);
 export function VisitorLocaleProvider({
   locale,
   children,
@@ -21,31 +29,45 @@ export function VisitorLocaleProvider({
   locale: VisitorLocale;
   children: ReactNode;
 }) {
+  const [activeLocale, setActiveLocale] = useState(locale);
+  const changeLocale = useCallback((next: VisitorLocale) => {
+    if (!isVisitorLocale(next)) return;
+    try {
+      document.cookie = `${VISITOR_LOCALE_COOKIE}=${next}; Path=/; Max-Age=${VISITOR_LOCALE_MAX_AGE}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    } catch {
+      // A browser that blocks preference cookies can still translate this page.
+    }
+    setActiveLocale(next);
+  }, []);
+  useLayoutEffect(() => {
+    document.documentElement.lang = activeLocale;
+  }, [activeLocale]);
+  const value = useMemo(
+    () => ({ locale: activeLocale, changeLocale }),
+    [activeLocale, changeLocale],
+  );
   return (
-    <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
+    <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
   );
 }
-export function useVisitorLocale() {
-  return useContext(LocaleContext);
+export function useVisitorLocale(fallback: VisitorLocale = 'en') {
+  return useContext(LocaleContext)?.locale ?? fallback;
 }
-export function LanguagePicker({ locale }: { locale: VisitorLocale }) {
-  const [pending, startTransition] = useTransition();
-  const router = useRouter();
+export function LanguagePicker({
+  locale: fallback,
+}: {
+  locale: VisitorLocale;
+}) {
+  const context = useContext(LocaleContext);
+  const locale = context?.locale ?? fallback;
   return (
     <select
       className="language-picker"
       aria-label={translate(locale, 'language')}
       value={locale}
-      disabled={pending}
       onChange={(event) => {
         const next = event.target.value;
-        if (!isVisitorLocale(next)) return;
-        startTransition(async () => {
-          const formData = new FormData();
-          formData.set('locale', next);
-          await setVisitorLocale(formData);
-          router.refresh();
-        });
+        if (isVisitorLocale(next)) context?.changeLocale(next);
       }}
     >
       <option value="en" lang="en">

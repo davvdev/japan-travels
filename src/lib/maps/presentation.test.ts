@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import type { StyleSpecification } from 'maplibre-gl';
+import { describe, expect, it, vi } from 'vitest';
+import type { Map, StyleSpecification } from 'maplibre-gl';
 import {
   JAPAN_CAMERA,
   TOKYO_CAMERA,
@@ -7,6 +7,7 @@ import {
   MAP_PALETTE,
   styleTravelMap,
   addMapRelief,
+  updateMapLocale,
 } from './presentation';
 
 function providerStyle(): StyleSpecification {
@@ -60,6 +61,30 @@ function providerStyle(): StyleSpecification {
 }
 
 describe('travel map presentation', () => {
+  it('translates existing text layers without replacing the style or changing house numbers', () => {
+    const map = {
+      getStyle: () => providerStyle(),
+      setLayoutProperty: vi.fn(),
+      setStyle: vi.fn(),
+      jumpTo: vi.fn(),
+    };
+    updateMapLocale(map as unknown as Map, 'ja');
+    expect(map.setLayoutProperty.mock.calls).toEqual([
+      [
+        'place_city',
+        'text-field',
+        [
+          'coalesce',
+          ['get', 'name_ja'],
+          ['get', 'name:ja'],
+          ['get', 'name_en'],
+          ['get', 'name'],
+        ],
+      ],
+    ]);
+    expect(map.setStyle).not.toHaveBeenCalled();
+    expect(map.jumpTo).not.toHaveBeenCalled();
+  });
   it('starts with a tilted southwestern Japan camera before viewport framing', () => {
     expect(JAPAN_CAMERA).toEqual({
       center: [131.96, 32.58],

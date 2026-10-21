@@ -26,7 +26,11 @@
   published destinations. Choosing a result zooms there and opens its popup.
   Stable Places routes and the directory remain available from story links.
 - English, Canadian French (Montreal), and Japanese are selectable in the
-  visitor header, persisted in a validated HTTP-only same-site locale cookie.
+  visitor header. Language changes update client context immediately and persist
+  a validated, non-sensitive SameSite preference cookie (`visitor-locale-v2`).
+  The server accepts the previous HTTP-only cookie until a new choice is saved.
+  Changing language does not refresh private data or recreate the map; existing
+  map labels, controls and popups update in place.
   Interface text, dates, country names, and map controls are localized; authored
   stories/captions/poll text are preserved, not machine-translated.
 - Poll deadlines use Montreal time with daylight-saving transitions, even when

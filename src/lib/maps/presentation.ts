@@ -1,4 +1,9 @@
-import type { CameraOptions, Map, StyleSpecification } from 'maplibre-gl';
+import type {
+  CameraOptions,
+  ExpressionSpecification,
+  Map,
+  StyleSpecification,
+} from 'maplibre-gl';
 import type { VisitorLocale } from '@/lib/i18n/messages';
 
 // Keep the oblique view along western Japan. Desktop framing then brings
@@ -61,6 +66,35 @@ export const MAP_PALETTE = {
   waterLabel: '#a9d9e2',
 };
 
+function localizedMapTextField(locale: VisitorLocale): ExpressionSpecification {
+  const language = locale === 'fr-CA' ? 'fr' : locale;
+  return [
+    'coalesce',
+    ['get', `name_${language}`],
+    ['get', `name:${language}`],
+    ['get', 'name_en'],
+    ['get', 'name'],
+  ];
+}
+
+// Update label expressions in place; leave sources, camera and feature states
+// intact so a language change does not restart tiles or lose a selected trip.
+export function updateMapLocale(map: Map, locale: VisitorLocale) {
+  for (const layer of map.getStyle().layers) {
+    if (
+      layer.type === 'symbol' &&
+      layer.layout?.['text-field'] &&
+      layer['source-layer'] !== 'housenumber'
+    ) {
+      map.setLayoutProperty(
+        layer.id,
+        'text-field',
+        localizedMapTextField(locale),
+      );
+    }
+  }
+}
+
 // Preserve the provider's sources, attribution, glyphs, filters and zoom-dependent
 // detail. Only change presentation; basemap coordinates contain no private data.
 export function styleTravelMap(
@@ -68,7 +102,6 @@ export function styleTravelMap(
   locale: VisitorLocale,
 ): StyleSpecification {
   const style = structuredClone(original);
-  const language = locale === 'fr-CA' ? 'fr' : locale;
   for (const layer of style.layers) {
     const sourceLayer = 'source-layer' in layer ? layer['source-layer'] : '';
     if (layer.type === 'background') {
@@ -141,13 +174,7 @@ export function styleTravelMap(
       };
       layer.layout = {
         ...layer.layout,
-        'text-field': [
-          'coalesce',
-          ['get', `name_${language}`],
-          ['get', `name:${language}`],
-          ['get', 'name_en'],
-          ['get', 'name'],
-        ],
+        'text-field': localizedMapTextField(locale),
         // Keep names readable while the geography tilts underneath them.
         'text-pitch-alignment': 'viewport',
         'text-rotation-alignment':

@@ -1,3 +1,6 @@
+'use client';
+
+import { useVisitorLocale } from './visitor-locale';
 import { castPollVoteAction } from '@/app/(visitor)/polls/actions';
 import Link from 'next/link';
 import { pollResultPercentage } from '@/lib/polls/rules';
@@ -7,11 +10,12 @@ import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
 export function HomePoll({
   poll,
-  locale = 'en',
+  locale: initialLocale = 'en',
 }: {
   poll: VisitorPoll;
   locale?: VisitorLocale;
 }) {
+  const locale = useVisitorLocale(initialLocale);
   const open = poll.state === 'open';
   return (
     <article className="home-poll poll-card" id={`poll-${poll.id}`}>

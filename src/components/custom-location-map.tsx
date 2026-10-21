@@ -1,5 +1,7 @@
 'use client';
 
+import { MAP_WORKER_URL } from '@/lib/maps/worker-url';
+
 import { useEffect, useRef, useState } from 'react';
 import type { Map as TravelMap, Marker } from 'maplibre-gl';
 import { cartoResourceUrl, loadBasemapStyle } from '@/lib/maps/basemap';
@@ -33,7 +35,7 @@ export function CustomLocationMap({
     async function initialize() {
       try {
         const M = await import('maplibre-gl');
-        M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+        M.setWorkerUrl(MAP_WORKER_URL);
         const style = styleTravelMap(
           await loadBasemapStyle(controller.signal),
           'en',

@@ -1,7 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { LanguagePicker } from './visitor-locale';
+import { LanguagePicker, useVisitorLocale } from './visitor-locale';
 import { AdminEntryLink } from './admin-entry-link';
 import { VisitorHeaderSurface } from './visitor-header-surface';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
@@ -9,12 +11,13 @@ import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 export function VisitorHeader({
   role,
   signOutAction,
-  locale = 'en',
+  locale: initialLocale = 'en',
 }: {
   role: 'admin' | 'visitor';
   signOutAction: () => Promise<void>;
   locale?: VisitorLocale;
 }) {
+  const locale = useVisitorLocale(initialLocale);
   return (
     <VisitorHeaderSurface>
       <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
@@ -38,6 +41,15 @@ export function VisitorHeader({
         </form>
       </nav>
     </VisitorHeaderSurface>
+  );
+}
+
+export function VisitorSkipLink() {
+  const locale = useVisitorLocale();
+  return (
+    <a className="skip-link" href="#main-content">
+      {translate(locale, 'skip')}
+    </a>
   );
 }
 

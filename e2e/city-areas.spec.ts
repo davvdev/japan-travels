@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 import type { Database } from '../src/lib/supabase/database.types';
 import { installLocalMapStyle } from './map-fixture';
+import { translate } from '../src/lib/i18n/messages';
 
 // This exercises three close, real cities against the actual bundled boundaries.
 test('Kyoto, Nara and Osaka have separate filled areas and usable labels at every zoom', async ({
@@ -142,6 +143,53 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
         );
       })
       .toBe(true);
+    // Translation must work without an application request, preserve the
+    // actual map engine, and keep the current camera, popup and trip selection.
+    await page.waitForLoadState('networkidle');
+    const languageCanvas = page.locator('.travel-map__canvas canvas');
+    await languageCanvas.evaluate((node) =>
+      node.setAttribute('data-instance', 'original'),
+    );
+    const camera = await map.getAttribute('data-center');
+    const requests: string[] = [];
+    const blockApplicationRequest = async (
+      route: import('@playwright/test').Route,
+    ) => {
+      if (
+        route.request().method() === 'POST' ||
+        route.request().headers().rsc === '1'
+      ) {
+        requests.push(route.request().method());
+        await route.abort();
+      } else await route.continue();
+    };
+    await page.route('**/*', blockApplicationRequest);
+    try {
+      for (const locale of ['ja', 'fr-CA', 'en'] as const) {
+        await page.locator('.language-picker').selectOption(locale);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        await expect(page.locator('.map-place-popup > a').last()).toHaveText(
+          translate(locale, 'viewStories', { place: 'Kyoto' }),
+        );
+        await expect(
+          page.getByRole('button', {
+            name: translate(locale, 'resetMapView'),
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(languageCanvas).toHaveAttribute(
+          'data-instance',
+          'original',
+        );
+        await expect(map).toHaveAttribute('data-center', camera!);
+        await expect(map).toHaveAttribute('data-selected-trip', postId!);
+        await expect(page.locator('.travel-marker--related')).toHaveCount(3);
+        await expect(search).toHaveValue('Kyoto');
+      }
+      expect(requests).toEqual([]);
+    } finally {
+      await page.unroute('**/*', blockApplicationRequest);
+    }
     await page.locator('.maplibregl-popup-close-button').click();
     for (let i = 0; i < 3; i++) {
       await page.getByRole('button', { name: 'Zoom out', exact: true }).click();

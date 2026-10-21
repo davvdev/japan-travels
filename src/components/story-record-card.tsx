@@ -1,3 +1,6 @@
+'use client';
+
+import { useVisitorLocale } from './visitor-locale';
 import Link from 'next/link';
 
 import {
@@ -10,12 +13,13 @@ import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 export function StoryRecordCard({
   index,
   story,
-  locale = 'en',
+  locale: initialLocale = 'en',
 }: {
   index: number;
   story: VisitorStorySummary;
   locale?: VisitorLocale;
 }) {
+  const locale = useVisitorLocale(initialLocale);
   const tripDates = formatTripDates(story.tripStart, story.tripEnd, locale);
 
   return (

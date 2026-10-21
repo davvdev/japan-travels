@@ -1,3 +1,6 @@
+'use client';
+
+import { useVisitorLocale } from './visitor-locale';
 import Image from 'next/image';
 
 import { youtubeEmbedUrl } from '@/lib/content/youtube';
@@ -6,11 +9,12 @@ import { translate, type VisitorLocale } from '@/lib/i18n/messages';
 
 export function StoryMedia({
   media,
-  locale = 'en',
+  locale: initialLocale = 'en',
 }: {
   media: VisitorMedia[];
   locale?: VisitorLocale;
 }) {
+  const locale = useVisitorLocale(initialLocale);
   if (media.length === 0) return null;
 
   return (

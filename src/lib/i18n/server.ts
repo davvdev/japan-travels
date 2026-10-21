@@ -1,8 +1,15 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { isVisitorLocale } from './messages';
+import {
+  LEGACY_LOCALE_COOKIE,
+  preferredLocale,
+  VISITOR_LOCALE_COOKIE,
+} from './preferences';
 
 export async function getVisitorLocale() {
-  const value = (await cookies()).get('visitor-locale')?.value;
-  return isVisitorLocale(value) ? value : 'en';
+  const stored = await cookies();
+  return preferredLocale(
+    stored.get(VISITOR_LOCALE_COOKIE)?.value,
+    stored.get(LEGACY_LOCALE_COOKIE)?.value,
+  );
 }

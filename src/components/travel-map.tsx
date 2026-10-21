@@ -12,6 +12,7 @@ import type {
   HomeLatestStory,
   HomeMapPlace,
   HomeMapTrip,
+  HomeJournalData,
 } from '@/lib/content/visitor-types';
 import { countryName, formatPublishedDate } from '@/lib/content/visitor-format';
 import { translate, type VisitorLocale } from '@/lib/i18n/messages';
@@ -20,12 +21,14 @@ import {
   frameSouthwestJapan,
   initialTravelCamera,
   styleTravelMap,
+  updateMapLocale,
 } from '@/lib/maps/presentation';
 import {
   addTripRoutes,
   TRIP_ROUTE_LINE,
   tripRoutePaint,
 } from '@/lib/maps/trip-routes';
+import { useVisitorLocale } from './visitor-locale';
 import { LoadingSpinner } from '@/components/loading-spinner';
 import { cartoResourceUrl, loadBasemapStyle } from '@/lib/maps/basemap';
 import {
@@ -36,6 +39,7 @@ import {
   CITY_AREA_SOURCE,
 } from '@/lib/maps/city-areas';
 import { placeCityLabel, type LabelBox } from '@/lib/maps/label-placement';
+import { MAP_WORKER_URL } from '@/lib/maps/worker-url';
 
 const EMPTY_TRIPS: HomeMapTrip[] = [];
 
@@ -43,13 +47,16 @@ export function TravelMap({
   places,
   trips = EMPTY_TRIPS,
   latestStory = null,
-  locale = 'en',
+  locale: initialLocale = 'en',
 }: {
   places: HomeMapPlace[];
   trips?: HomeMapTrip[];
   latestStory?: HomeLatestStory | null;
   locale?: VisitorLocale;
 }) {
+  const locale = useVisitorLocale(initialLocale);
+  const localeRef = useRef(locale);
+  const localizeRef = useRef<(() => void) | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const selectPlaceRef = useRef<((place: HomeMapPlace) => void) | null>(null);
@@ -65,6 +72,21 @@ export function TravelMap({
   );
 
   useEffect(() => {
+    localeRef.current = locale;
+    localizeRef.current?.();
+  }, [locale]);
+
+  // Server actions may return equal data in fresh arrays. Only rebuild the
+  // engine when map content changes, preserving the camera and selected trip.
+  const mapData = JSON.stringify({ places, trips, latestStory });
+  useEffect(() => {
+    const { places, trips, latestStory } = JSON.parse(
+      mapData,
+    ) as HomeJournalData;
+    const text = (
+      key: Parameters<typeof translate>[1],
+      values?: Record<string, string | number>,
+    ) => translate(localeRef.current, key, values);
     let cancelled = false;
     const controller = new AbortController();
     let dispose: (() => void) | undefined;
@@ -77,12 +99,15 @@ export function TravelMap({
           loadCityBoundaries(places, controller.signal),
         ]);
         if (cancelled || !container.current) return;
-        M.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs');
+        M.setWorkerUrl(MAP_WORKER_URL);
         const recentPlaceIds = new Set(
           latestStory?.places.map((place) => place.id),
         );
         const areas = buildVisitedCityAreas(places, boundaries, recentPlaceIds);
-        const style: StyleSpecification = styleTravelMap(basemap, locale);
+        const style: StyleSpecification = styleTravelMap(
+          basemap,
+          localeRef.current,
+        );
         addMapRelief(style);
         addVisitedCityAreas(style, areas);
         addTripRoutes(style, trips, places);
@@ -111,10 +136,10 @@ export function TravelMap({
           renderWorldCopies: false,
           pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
           locale: {
-            'Map.Title': translate(locale, 'map'),
-            'NavigationControl.ZoomIn': translate(locale, 'zoomIn'),
-            'NavigationControl.ZoomOut': translate(locale, 'zoomOut'),
-            'Popup.Close': translate(locale, 'closePopup'),
+            'Map.Title': text('map'),
+            'NavigationControl.ZoomIn': text('zoomIn'),
+            'NavigationControl.ZoomOut': text('zoomOut'),
+            'Popup.Close': text('closePopup'),
           },
         });
         const openingCamera = isPhone
@@ -123,6 +148,7 @@ export function TravelMap({
         mapRef.current = map;
         dispose = () => {
           map.remove();
+          localizeRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
           selectTripRef.current = null;
@@ -140,7 +166,7 @@ export function TravelMap({
                 'maplibregl-ctrl maplibregl-ctrl-group map-reset-control';
               const button = document.createElement('button');
               button.type = 'button';
-              button.title = translate(locale, 'resetMapView');
+              button.title = text('resetMapView');
               button.setAttribute('aria-label', button.title);
               button.innerHTML =
                 '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9a8 8 0 1 1-.2 5M4 4v5h5"/><path d="m12 7 3 8-3-2-3 2 3-8Z"/></svg>';
@@ -176,6 +202,7 @@ export function TravelMap({
           'bottom-right',
         );
 
+        let styleReady = false;
         const markers: Marker[] = [];
         let openPopup: Popup | undefined;
         let selectedPlaceId = '';
@@ -310,13 +337,12 @@ export function TravelMap({
           region.className = 'map-place-popup__region';
           region.textContent = [
             place.region,
-            countryName(place.countryCode, locale),
+            countryName(place.countryCode, localeRef.current),
           ]
             .filter(Boolean)
             .join(' / ');
           const count = document.createElement('p');
-          count.textContent = translate(
-            locale,
+          count.textContent = text(
             place.storyCount === 1 ? 'storyOne' : 'storyMany',
             { count: place.storyCount },
           );
@@ -327,9 +353,7 @@ export function TravelMap({
           if (relatedTrips.length > 1) {
             const tripLabel = document.createElement('label');
             tripLabel.className = 'map-place-popup__trip';
-            tripLabel.append(
-              document.createTextNode(translate(locale, 'mapTrip')),
-            );
+            tripLabel.append(document.createTextNode(text('mapTrip')));
             const picker = document.createElement('select');
             for (const trip of relatedTrips) {
               const option = document.createElement('option');
@@ -348,26 +372,26 @@ export function TravelMap({
             newest.href = `/journal/${encodeURIComponent(latestStory.slug)}`;
             const badge = document.createElement('span');
             badge.className = 'map-new-badge';
-            badge.textContent = translate(locale, 'newStoryBadge');
+            badge.textContent = text('newStoryBadge');
             const name = document.createElement('span');
             name.textContent = latestStory.title;
             const date = document.createElement('time');
             date.dateTime = latestStory.firstPublishedAt;
             date.textContent = formatPublishedDate(
               latestStory.firstPublishedAt,
-              locale,
+              localeRef.current,
             );
             name.append(date);
             newest.append(badge, name);
             newest.setAttribute(
               'aria-label',
-              translate(locale, 'readTitle', { title: latestStory.title }),
+              text('readTitle', { title: latestStory.title }),
             );
             content.append(newest);
           }
           const link = document.createElement('a');
           link.href = `/places/${encodeURIComponent(place.slug)}`;
-          link.textContent = translate(locale, 'viewStories', {
+          link.textContent = text('viewStories', {
             place: place.name,
           });
           content.append(link);
@@ -405,6 +429,7 @@ export function TravelMap({
             .setLngLat(coordinates)
             .setDOMContent(placePopup(place))
             .addTo(map);
+          localizePopupClose();
           openPopup.on('close', () => {
             openPopup = undefined;
             popupLabel = undefined;
@@ -473,7 +498,7 @@ export function TravelMap({
             icon.className = `travel-marker travel-area-marker ${isNew ? 'travel-marker--new' : ''}`;
             icon.setAttribute(
               'aria-label',
-              translate(locale, 'storiesFrom', { place: place.name }),
+              text('storiesFrom', { place: place.name }),
             );
             const color =
               areas.features.find(
@@ -505,7 +530,7 @@ export function TravelMap({
             if (isNew) {
               const badge = document.createElement('span');
               badge.className = 'travel-marker__new';
-              badge.textContent = translate(locale, 'newStoryBadge');
+              badge.textContent = text('newStoryBadge');
               label.append(badge);
             }
             icon.append(label);
@@ -571,6 +596,43 @@ export function TravelMap({
           openPopup?.setPadding(popupPadding());
           if (popupLabel) openPopup?.setOffset(labelPopupOffset());
         }
+        function localizePopupClose() {
+          const button = openPopup
+            ?.getElement()
+            ?.querySelector('button.maplibregl-popup-close-button');
+          button?.setAttribute('aria-label', text('closePopup'));
+          button?.setAttribute('title', text('closePopup'));
+        }
+        function localizeMap() {
+          if (styleReady) updateMapLocale(map, localeRef.current);
+          map.getCanvas().setAttribute('aria-label', text('map'));
+          for (const [selector, key] of [
+            ['.maplibregl-ctrl-zoom-in', 'zoomIn'],
+            ['.maplibregl-ctrl-zoom-out', 'zoomOut'],
+            ['.map-reset-control button', 'resetMapView'],
+          ] as const) {
+            const button = map.getContainer().querySelector(selector);
+            button?.setAttribute('title', text(key));
+            button?.setAttribute('aria-label', text(key));
+          }
+          for (const { place, icon } of labels) {
+            icon.setAttribute(
+              'aria-label',
+              text('storiesFrom', { place: place.name }),
+            );
+            const badge = icon.querySelector('.travel-marker__new');
+            if (badge) badge.textContent = text('newStoryBadge');
+          }
+          const place = places.find((place) => place.id === selectedPlaceId);
+          if (openPopup && place) openPopup.setDOMContent(placePopup(place));
+          localizePopupClose();
+          positionLabels();
+        }
+        localizeRef.current = localizeMap;
+        map.once('load', () => {
+          styleReady = true;
+          localizeMap();
+        });
         // Labels stay independent during zoom, pan, rotation and resizing.
         // Only their screen offsets move; municipal fills remain geographic.
         map.on('move', positionLabels);
@@ -620,6 +682,7 @@ export function TravelMap({
           openPopup?.remove();
           for (const marker of markers) marker.remove();
           map.remove();
+          localizeRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
           selectTripRef.current = null;
@@ -636,7 +699,7 @@ export function TravelMap({
       controller.abort();
       dispose?.();
     };
-  }, [places, trips, latestStory, locale]);
+  }, [mapData]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase(locale);
   const matches = places

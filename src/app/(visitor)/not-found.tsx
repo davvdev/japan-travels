@@ -1,9 +1,10 @@
+'use client';
 import Link from 'next/link';
-import { getVisitorLocale } from '@/lib/i18n/server';
+import { useVisitorLocale } from '@/components/visitor-locale';
 import { translate } from '@/lib/i18n/messages';
 
-export default async function VisitorNotFound() {
-  const locale = await getVisitorLocale();
+export default function VisitorNotFound() {
+  const locale = useVisitorLocale();
   return (
     <div className="route-message">
       <p className="eyebrow">{translate(locale, 'notFound')}</p>

@@ -53,6 +53,10 @@ the browser and CDN. Private pages and media remain uncached and access-checked.
 The home page shares one request-scoped published-content index for its places,
 latest story and routes. Map code, basemap style and municipal geography load
 in parallel, and label positioning batches layout reads while panning.
+Language changes update immediately in the browser, without refetching journal
+data or rebuilding the map. The camera, open popup, selected trip and unsaved
+inputs stay in place. Date/country formatters are reused, and versioned map-worker
+files can be cached across visits and safely replaced on package upgrades.
 Journal filters are All, Travels and Thoughts; the existing filter URLs remain
 compatible with bookmarks.
 
