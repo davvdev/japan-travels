@@ -59,6 +59,10 @@ inputs stay in place. Date/country formatters are reused, and versioned map-work
 files can be cached across visits and safely replaced on package upgrades.
 Journal filters are All, Travels and Thoughts; the existing filter URLs remain
 compatible with bookmarks.
+Phone navigation keeps language at the upper right and account actions in a
+compact menu. Trip selection expands on demand, map tools leave the center open,
+and portrait/landscape maps fit the viewport. City labels remain individual and
+use nearby free space instead of drifting into long stacks outside the map.
 
 Administration uses the same header style as the visitor site, with Stories,
 Polls, Invitations, and Email. Page titles and spacing follow Journal.

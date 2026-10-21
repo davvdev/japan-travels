@@ -100,6 +100,8 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
       .split(',')
       .map(Number);
     const tripPicker = page.locator('.map-trip-picker select');
+    if (await page.locator('.map-trip-toggle').isVisible())
+      await page.locator('.map-trip-toggle').click();
     await tripPicker.selectOption(postId!);
     await expect(map).toHaveAttribute('data-selected-trip', postId!);
     await expect(map).toHaveAttribute('data-trip-stop-count', '3');

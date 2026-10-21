@@ -5,6 +5,7 @@ export function isVisitorLocale(value: unknown): value is VisitorLocale {
 }
 
 const en = {
+  accountMenu: 'Account menu',
   passwordTitle: 'Optional password',
   passwordDescription: 'Use at least 6 characters.',
   newPassword: 'New password',
@@ -157,6 +158,7 @@ const fr: Messages = {
   journal: 'Journal',
   places: 'Lieux',
   settings: 'Paramètres',
+  accountMenu: 'Menu du compte',
   private: 'Privé',
   signOut: 'Se déconnecter',
   navigation: 'Navigation du journal',
@@ -292,6 +294,7 @@ const ja: Messages = {
   journal: '旅日記',
   places: '訪れた場所',
   settings: '設定',
+  accountMenu: 'アカウントメニュー',
   private: '非公開',
   signOut: 'ログアウト',
   navigation: '旅日記のナビゲーション',

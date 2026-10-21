@@ -11,6 +11,7 @@ import './journal.css';
 import './admin.css';
 import './japanese-fonts.css';
 import './japan-theme.css';
+import './mobile-map.css';
 
 export const metadata: Metadata = {
   title: 'Life in Japan',

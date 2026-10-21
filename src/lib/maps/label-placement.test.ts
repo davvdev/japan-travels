@@ -50,4 +50,50 @@ describe('individual city labels', () => {
       expect(box.y + box.height).toBeLessThanOrEqual(842);
     }
   });
+  it('packs a crowded view near the cities without scattering labels across the phone', () => {
+    const occupied: LabelBox[] = [
+      { x: 0, y: 0, width: 320, height: 154 },
+      { x: 264, y: 160, width: 44, height: 142 },
+      { x: 12, y: 570, width: 184, height: 32 },
+    ];
+    const controls = occupied.length;
+    const offsets = Array.from({ length: 15 }, (_, index) =>
+      placeCityLabel(
+        { x: 120 + (index % 3) * 12, y: 300 + Math.floor(index / 3) * 9 },
+        72,
+        44,
+        occupied,
+        { width: 320, height: 640 },
+      ),
+    );
+    for (const [index, box] of occupied.slice(controls).entries()) {
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.y).toBeGreaterThanOrEqual(154);
+      expect(box.x + box.width).toBeLessThanOrEqual(312);
+      expect(box.y + box.height).toBeLessThanOrEqual(632);
+      expect(Math.hypot(...offsets[index])).toBeLessThan(225);
+      for (const other of occupied.filter((other) => other !== box)) {
+        expect(
+          box.x + box.width <= other.x ||
+            other.x + other.width <= box.x ||
+            box.y + box.height <= other.y ||
+            other.y + other.height <= box.y,
+        ).toBe(true);
+      }
+    }
+  });
+  it('never falls back to placing labels below a full viewport', () => {
+    const occupied: LabelBox[] = [];
+    for (let index = 0; index < 50; index++)
+      placeCityLabel({ x: 160, y: 200 }, 100, 44, occupied, {
+        width: 320,
+        height: 400,
+      });
+    for (const box of occupied) {
+      expect(box.x).toBeGreaterThanOrEqual(8);
+      expect(box.y).toBeGreaterThanOrEqual(8);
+      expect(box.x + box.width).toBeLessThanOrEqual(312);
+      expect(box.y + box.height).toBeLessThanOrEqual(392);
+    }
+  });
 });

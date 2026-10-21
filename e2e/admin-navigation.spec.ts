@@ -59,6 +59,11 @@ test('admin sections share navigation and return to the home page', async ({
 
   for (const origin of ['/', '/journal']) {
     await page.goto(origin);
+    const accountMenu = page.getByRole('button', {
+      name: 'Account menu',
+      exact: true,
+    });
+    if (await accountMenu.isVisible()) await accountMenu.click();
     await page.getByRole('link', { name: 'Admin', exact: true }).click();
     await expect(page).toHaveURL('/admin/posts');
     const navigation = page.getByRole('navigation', {

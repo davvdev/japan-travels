@@ -43,8 +43,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       await page.goto('/');
       await page.locator('.language-picker').selectOption(locale);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
-      // Verify the saved preference and measure a settled page rather than
-      // both Suspense trees during the server-action/router refresh transition.
+      // Verify the saved preference and measure the settled responsive page.
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('.travel-map__canvas')).toHaveAttribute(
@@ -56,15 +55,49 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       expect(map!.height).toBeGreaterThanOrEqual(260);
       const search = await page.locator('.map-search input').boundingBox();
       const header = await page.locator('.site-header').boundingBox();
+      expect(header!.height).toBeLessThanOrEqual(106);
       expect(search!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
       const counter = await page.locator('.travel-map__counter').boundingBox();
-      expect(search!.width).toBeGreaterThanOrEqual(width - 54);
-      expect(counter!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
+      const language = (await page.locator('.language-picker').boundingBox())!;
+      expect(language.y).toBeLessThan(12);
+      expect(language.x + language.width).toBeGreaterThanOrEqual(width - 14);
+      const navText = await page
+        .locator('.account-nav > a')
+        .evaluateAll((links) =>
+          links.map((link) => {
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            const box = range.getBoundingClientRect();
+            return { left: box.left, right: box.right };
+          }),
+        );
+      for (let index = 1; index < navText.length; index++)
+        expect(
+          navText[index].left - navText[index - 1].right,
+        ).toBeGreaterThanOrEqual(6);
+      expect(search!.width).toBeGreaterThanOrEqual(width - 82);
+      expect(counter!.y).toBeGreaterThan(750);
+      expect(counter!.x).toBeLessThanOrEqual(14);
+      await expect
+        .poll(async () => {
+          const visitCount = (await page
+            .locator('.travel-map__counter')
+            .boundingBox())!;
+          const attribution = (await page
+            .locator('.maplibregl-ctrl-attrib')
+            .boundingBox())!;
+          return (
+            visitCount.y + visitCount.height <= attribution.y - 6 ||
+            visitCount.x + visitCount.width <= attribution.x
+          );
+        })
+        .toBe(true);
       const zoom = await page
         .locator('.maplibregl-ctrl-group:not(.map-reset-control)')
         .boundingBox();
-      expect(zoom!.height).toBeLessThanOrEqual(48);
-      expect(counter!.x).toBeGreaterThanOrEqual(zoom!.x + zoom!.width);
+      expect(zoom!.height).toBeLessThanOrEqual(92);
+      expect(zoom!.x).toBeGreaterThanOrEqual(width - 60);
+      expect(zoom!.y).toBeGreaterThanOrEqual(search!.y + search!.height);
       for (const selector of [
         '.account-nav > a',
         '.account-nav button',
@@ -72,11 +105,19 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
         '.maplibregl-ctrl-group button',
       ]) {
         for (const target of await page.locator(selector).all()) {
+          if (!(await target.isVisible())) continue;
           expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(
             44,
           );
         }
       }
+      const accountMenu = page.locator('.header-account__toggle');
+      await accountMenu.click();
+      await expect(page.locator('.header-account__items')).toBeVisible();
+      await expect(accountMenu).toHaveAttribute('aria-expanded', 'true');
+      await accountMenu.press('Escape');
+      await expect(page.locator('.header-account__items')).toBeHidden();
+      await expect(accountMenu).toBeFocused();
       await page.goto('/journal');
       await expect(page.locator('.page-intro')).toBeVisible();
       await expectNoPageOverflow(page);
@@ -201,7 +242,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
     const frame = (await page.locator('.travel-map').boundingBox())!;
     expect(compact.height).toBeLessThanOrEqual(64);
     expect(frame.x + frame.width - compact.x - compact.width).toBeCloseTo(
-      20,
+      12,
       0,
     );
     expect(
@@ -223,6 +264,25 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
       path: testInfo.outputPath('phone-active-poll.png'),
       fullPage: true,
     });
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.reload();
+    await expect(dock).toHaveAttribute('data-ready', 'true');
+    await dock.locator('summary').click();
+    await expect(card).toBeVisible();
+    await expect
+      .poll(async () => {
+        const pollBox = (await dock.boundingBox())!;
+        const searchBox = (await page
+          .locator('.map-search input')
+          .boundingBox())!;
+        return pollBox.y >= searchBox.y + searchBox.height + 6;
+      })
+      .toBe(true);
+    await card.getByRole('button').scrollIntoViewIfNeeded();
+    await expect(card.getByRole('button')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBeLessThanOrEqual(361);
   } finally {
     const { error: cleanupError } = await admin
       .from('polls')

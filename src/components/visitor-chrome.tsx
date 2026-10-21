@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { LanguagePicker, useVisitorLocale } from './visitor-locale';
 import { AdminEntryLink } from './admin-entry-link';
@@ -18,6 +18,22 @@ export function VisitorHeader({
   locale?: VisitorLocale;
 }) {
   const locale = useVisitorLocale(initialLocale);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountId = useId();
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!accountOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !accountRef.current?.contains(event.target)
+      )
+        setAccountOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [accountOpen]);
   return (
     <VisitorHeaderSurface>
       <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
@@ -28,18 +44,62 @@ export function VisitorHeader({
           <span>LIFE IN</span> <span>JAPAN</span>
         </strong>
       </Link>
-      <nav className="account-nav" aria-label={translate(locale, 'navigation')}>
+      <nav
+        className="account-nav"
+        aria-label={translate(locale, 'navigation')}
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest('a'))
+            setAccountOpen(false);
+        }}
+      >
         <Link href="/">{translate(locale, 'map')}</Link>
         <Link href="/journal">{translate(locale, 'journal')}</Link>
         <Link href="/settings">{translate(locale, 'settings')}</Link>
-        <LanguagePicker locale={locale} />
-        {role === 'admin' ? <AdminEntryLink /> : null}
-        <form action={signOutAction}>
-          <button className="text-button" type="submit">
-            {translate(locale, 'signOut')}
+        <div
+          className="header-account"
+          ref={accountRef}
+          data-open={accountOpen}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setAccountOpen(false);
+              accountButton.current?.focus();
+            }
+          }}
+        >
+          <button
+            type="button"
+            className="header-account__toggle"
+            ref={accountButton}
+            aria-label={translate(locale, 'accountMenu')}
+            aria-expanded={accountOpen}
+            aria-controls={accountId}
+            onClick={() => setAccountOpen((open) => !open)}
+          >
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <circle cx="5" cy="12" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="19" cy="12" r="1.5" />
+            </svg>
           </button>
-        </form>
+          <div className="header-account__items" id={accountId}>
+            {role === 'admin' ? <AdminEntryLink /> : null}
+            <form action={signOutAction}>
+              <button className="text-button" type="submit">
+                {translate(locale, 'signOut')}
+              </button>
+            </form>
+          </div>
+        </div>
       </nav>
+      <div className="header-language">
+        <LanguagePicker locale={locale} />
+      </div>
     </VisitorHeaderSurface>
   );
 }

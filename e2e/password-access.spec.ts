@@ -77,6 +77,8 @@ test('invited accounts can choose a password without losing email-link access; r
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze())
         .violations,
     ).toEqual([]);
+    if (await page.locator('.header-account__toggle').isVisible())
+      await page.locator('.header-account__toggle').click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page).toHaveURL(/\/login\?signed-out=1/);
     await passwordLogin('not the correct password');
@@ -85,9 +87,13 @@ test('invited accounts can choose a password without losing email-link access; r
     );
     await passwordLogin(password);
     await expect(page).toHaveURL('/');
+    if (await page.locator('.header-account__toggle').isVisible())
+      await page.locator('.header-account__toggle').click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page).toHaveURL(/\/login\?signed-out=1/);
     await signInByLink();
+    if (await page.locator('.header-account__toggle').isVisible())
+      await page.locator('.header-account__toggle').click();
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page).toHaveURL(/\/login\?signed-out=1/);
     const { error: revokeError } = await admin

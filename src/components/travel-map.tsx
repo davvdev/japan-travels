@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type {
   Map as MapLibreMap,
   Marker,
@@ -67,6 +67,9 @@ export function TravelMap({
   const [selectedTripId, setSelectedTripId] = useState('');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [tripPickerOpen, setTripPickerOpen] = useState(false);
+  const tripPickerId = useId();
+  const tripToggleRef = useRef<HTMLButtonElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading',
   );
@@ -194,7 +197,7 @@ export function TravelMap({
         );
         map.addControl(
           new M.AttributionControl({
-            compact: false,
+            compact: undefined,
             customAttribution: style.sources.countries
               ? 'Natural Earth'
               : undefined,
@@ -205,6 +208,7 @@ export function TravelMap({
         let styleReady = false;
         const markers: Marker[] = [];
         let openPopup: Popup | undefined;
+        let popupLocale: VisitorLocale | undefined;
         let selectedPlaceId = '';
         let popupLabel: { icon: HTMLButtonElement; marker: Marker } | undefined;
         function updateHighlights() {
@@ -424,14 +428,23 @@ export function TravelMap({
             padding: popupPadding(),
             anchor: isPhone ? 'top' : undefined,
             maxWidth: '300px',
-            focusAfterOpen,
+            // Focus once when opening from a label. Updating translated popup
+            // content later must not steal focus from search or navigation.
+            focusAfterOpen: false,
           })
             .setLngLat(coordinates)
             .setDOMContent(placePopup(place))
             .addTo(map);
+          popupLocale = localeRef.current;
           localizePopupClose();
+          if (focusAfterOpen)
+            openPopup
+              .getElement()
+              .querySelector<HTMLElement>('a, select, button')
+              ?.focus({ preventScroll: true });
           openPopup.on('close', () => {
             openPopup = undefined;
+            popupLocale = undefined;
             popupLabel = undefined;
             selectedPlaceId = '';
             updateHighlights();
@@ -556,9 +569,10 @@ export function TravelMap({
           const occupied: LabelBox[] = [];
           const shell = container.current.closest('.journal-site');
           for (const element of shell?.querySelectorAll(
-            '.site-header, .map-search, .map-trip-picker, .travel-map__counter, .maplibregl-ctrl-group, .home-polls',
+            '.site-header, .header-account__items, .home-notice, .map-search, .map-search__results, .map-trip-picker, .travel-map__counter, .maplibregl-ctrl-group, .maplibregl-ctrl-attrib, .home-polls',
           ) ?? []) {
             const box = element.getBoundingClientRect();
+            if (!box.width || !box.height) continue;
             occupied.push({
               x: box.x - frame.x,
               y: box.y - frame.y,
@@ -574,12 +588,21 @@ export function TravelMap({
             height: label.icon.offsetHeight,
             point: map.project([label.place.longitude, label.place.latitude]),
           }));
-          for (const { width, height, point, leader, marker } of measured) {
+          for (const {
+            width,
+            height,
+            point,
+            leader,
+            marker,
+            icon,
+          } of measured) {
             const visible =
-              point.x > -100 &&
-              point.x < frame.width + 100 &&
-              point.y > -100 &&
-              point.y < frame.height + 100;
+              point.x >= 0 &&
+              point.x <= frame.width &&
+              point.y >= 0 &&
+              point.y <= frame.height;
+            icon.style.visibility = visible ? '' : 'hidden';
+            icon.inert = !visible;
             const [x, y] = visible
               ? placeCityLabel(point, width, height, occupied, {
                   width: frame.width,
@@ -624,7 +647,10 @@ export function TravelMap({
             if (badge) badge.textContent = text('newStoryBadge');
           }
           const place = places.find((place) => place.id === selectedPlaceId);
-          if (openPopup && place) openPopup.setDOMContent(placePopup(place));
+          if (openPopup && place && popupLocale !== localeRef.current) {
+            openPopup.setDOMContent(placePopup(place));
+            popupLocale = localeRef.current;
+          }
           localizePopupClose();
           positionLabels();
         }
@@ -664,6 +690,15 @@ export function TravelMap({
         recordCamera();
         positionLabels();
         const observer = new ResizeObserver(() => {
+          const attribution = container.current?.querySelector(
+            '.maplibregl-ctrl-attrib',
+          );
+          container.current
+            ?.closest<HTMLElement>('.travel-map')
+            ?.style.setProperty(
+              '--map-attribution-height',
+              `${attribution?.getBoundingClientRect().height ?? 28}px`,
+            );
           map.resize();
           positionLabels();
         });
@@ -676,6 +711,12 @@ export function TravelMap({
           .closest('.home-screen')
           ?.querySelector('.home-polls');
         if (pollDock) observer.observe(pollDock);
+        for (const tool of container.current
+          .closest('.journal-site')
+          ?.querySelectorAll(
+            '.map-search, .map-trip-picker, .header-account__items, .travel-map__counter, .maplibregl-ctrl-attrib',
+          ) ?? [])
+          observer.observe(tool);
         dispose = () => {
           document.fonts?.removeEventListener('loadingdone', positionLabels);
           observer.disconnect();
@@ -727,9 +768,18 @@ export function TravelMap({
       </div>
       <div
         className="map-search"
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget))
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
             setSearchOpen(false);
+            setTripPickerOpen(false);
+            if (tripPickerOpen) tripToggleRef.current?.focus();
+          }
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setSearchOpen(false);
+            setTripPickerOpen(false);
+          }
         }}
       >
         <input
@@ -737,7 +787,10 @@ export function TravelMap({
           aria-label={translate(locale, 'searchPlaces')}
           placeholder={translate(locale, 'searchCity')}
           value={query}
-          onFocus={() => setSearchOpen(true)}
+          onFocus={() => {
+            setSearchOpen(true);
+            setTripPickerOpen(false);
+          }}
           onChange={(event) => {
             setQuery(event.target.value);
             setSearchOpen(true);
@@ -777,31 +830,64 @@ export function TravelMap({
           </div>
         ) : null}
         {trips.length > 0 ? (
-          <label className="map-trip-picker">
-            <span className="sr-only">{translate(locale, 'mapTrip')}</span>
-            <select
-              value={selectedTripId}
-              onChange={(event) =>
-                selectTripRef.current?.(event.target.value, true)
-              }
+          <>
+            <button
+              type="button"
+              className="map-trip-toggle"
+              ref={tripToggleRef}
+              aria-label={translate(locale, 'mapTrip')}
+              aria-expanded={tripPickerOpen}
+              aria-controls={tripPickerId}
+              onClick={() => {
+                setTripPickerOpen((open) => !open);
+                setSearchOpen(false);
+              }}
             >
-              <option value="">{translate(locale, 'allMapTrips')}</option>
-              {trips.map((trip) => (
-                <option key={trip.id} value={trip.id}>
-                  {trip.title}
-                </option>
-              ))}
-            </select>
-            {selectedTripId ? (
-              <small>
-                {translate(locale, 'mapTripStops', {
-                  count: new Set(
-                    trips.find((trip) => trip.id === selectedTripId)?.stops,
-                  ).size,
-                })}
-              </small>
-            ) : null}
-          </label>
+              <svg
+                aria-hidden="true"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <circle cx="6" cy="5" r="2" />
+                <circle cx="18" cy="19" r="2" />
+                <path d="M6 7v7a5 5 0 0 0 5 5h5M18 17V10a5 5 0 0 0-5-5h-2" />
+              </svg>
+            </button>
+            <label
+              className="map-trip-picker"
+              id={tripPickerId}
+              data-open={tripPickerOpen}
+            >
+              <span className="sr-only">{translate(locale, 'mapTrip')}</span>
+              <select
+                value={selectedTripId}
+                onChange={(event) => {
+                  selectTripRef.current?.(event.target.value, true);
+                  setTripPickerOpen(false);
+                }}
+              >
+                <option value="">{translate(locale, 'allMapTrips')}</option>
+                {trips.map((trip) => (
+                  <option key={trip.id} value={trip.id}>
+                    {trip.title}
+                  </option>
+                ))}
+              </select>
+              {selectedTripId ? (
+                <small>
+                  {translate(locale, 'mapTripStops', {
+                    count: new Set(
+                      trips.find((trip) => trip.id === selectedTripId)?.stops,
+                    ).size,
+                  })}
+                </small>
+              ) : null}
+            </label>
+          </>
         ) : null}
       </div>
       <div
