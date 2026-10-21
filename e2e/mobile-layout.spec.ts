@@ -1,3 +1,4 @@
+import { selectLanguage } from './language';
 import AxeBuilder from '@axe-core/playwright';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
@@ -41,7 +42,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
     await page.setViewportSize({ width, height: 850 });
     for (const locale of ['en', 'fr-CA', 'ja']) {
       await page.goto('/');
-      await page.locator('.language-picker').selectOption(locale);
+      await selectLanguage(page, locale);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       // Verify the saved preference and measure the settled responsive page.
       await page.reload();
@@ -76,7 +77,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
           navText[index].left - navText[index - 1].right,
         ).toBeGreaterThanOrEqual(6);
       expect(search!.width).toBeGreaterThanOrEqual(width - 82);
-      expect(counter!.y).toBeGreaterThan(740);
+      expect(counter!.y).toBeGreaterThan(850 * 0.8);
       expect(counter!.x).toBeLessThanOrEqual(14);
       await expect
         .poll(async () => {
@@ -198,7 +199,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
     }
   }
   await page.goto('/');
-  await page.locator('.language-picker').selectOption('en');
+  await selectLanguage(page, 'en');
   await page.setViewportSize({ width: 740, height: 360 });
   await page.reload();
   await expect(page.locator('.travel-map__canvas')).toHaveAttribute(

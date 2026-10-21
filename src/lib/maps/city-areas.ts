@@ -194,7 +194,7 @@ export function addVisitedCityAreas(
           0.3,
           ['boolean', ['feature-state', 'hover'], false],
           0.62,
-          ['get', 'recent'],
+          ['boolean', ['feature-state', 'recent'], ['get', 'recent']],
           0.58,
           0.5,
         ],

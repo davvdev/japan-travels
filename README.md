@@ -30,10 +30,13 @@ publication email consent, and cast or change one choice in an open destination
 poll alongside the home-page map. Closed polls remain visible with totals
 for invited visitors until archived. The home page contains only the current
 unarchived poll, if one exists, map, and header;
-the newest story's city labels have a localized NEW indicator. The visited counter
+the newest unseen story's city labels have a localized NEW indicator. The visited counter
 frames that story's locations, or opens the story if it has no mapped locations.
-A gentle, reduced-motion-aware hint clears after using the shortcut or reading
-the story; seen story IDs are saved per account in this browser. There is never a story panel
+A warm outer glow and an explicit new-stop link clear after using the shortcut,
+selecting one of its cities, or reading the story. The city's NEW labels clear
+at the same time and stay cleared across reloads. Seen story IDs are saved per
+account in this browser. Reduced-motion preferences keep a static glow.
+There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
@@ -56,14 +59,24 @@ the browser and CDN. Private pages and media remain uncached and access-checked.
 The home page shares one request-scoped published-content index for its places,
 latest story and routes. Map code, basemap style and municipal geography load
 in parallel, and label positioning batches layout reads while panning.
+Phone maps cap their WebGL resolution at 1.5x while controls and city-name buttons
+stay at native resolution. Label collisions run at most once per animation frame.
+Terrain rasters reuse zoom-10 detail at closer zooms; vector roads and buildings
+retain their normal detail. Successful public basemap styles are reused in memory
+for five minutes, and an unresponsive provider falls back after five seconds.
 Language changes update immediately in the browser, without refetching journal
 data or rebuilding the map. The camera, open popup, selected trip and unsaved
 inputs stay in place. Date/country formatters are reused, and versioned map-worker
 files can be cached across visits and safely replaced on package upgrades.
 Journal filters are All, Travels and Thoughts; the existing filter URLs remain
-compatible with bookmarks.
+compatible with bookmarks. Filters update the loaded stories and browser history
+without another server request. The three main navigation links fully prefetch
+their authorized pages in the browser; private HTTP responses remain uncached.
 Phone navigation keeps language at the upper right and account actions in a
 compact menu. Trip selection expands on demand, map tools leave the center open,
+and the language selector opens an anchored, keyboard-accessible menu on every
+device. Phone headers use a dark surface for consistent readability. City
+selection and search animate the camera before opening the popup,
 and portrait/landscape maps fit the viewport. Wide phone views show a small,
 geographically spread selection of city names, prioritizing the selected city,
 trip and latest story. More names appear as the visitor zooms in; every filled

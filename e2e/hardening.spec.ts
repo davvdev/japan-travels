@@ -1,3 +1,4 @@
+import { selectLanguage } from './language';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
@@ -233,11 +234,11 @@ test('invited mobile and desktop visitors have an accessible interactive map and
       const icon = map.locator(
         `.maplibregl-ctrl-${control} .maplibregl-ctrl-icon`,
       );
-      expect(
-        await icon.evaluate(
-          (element) => getComputedStyle(element).backgroundImage,
-        ),
-      ).toContain('linear-gradient');
+      await expect(icon.locator('svg')).toHaveCSS(
+        'stroke',
+        'rgb(255, 243, 220)',
+      );
+      await expect(icon).toHaveCSS('background-image', 'none');
     }
     const search = page.getByRole('searchbox', {
       name: 'Search published places',
@@ -458,16 +459,14 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
     await page.locator('.settings-panel__preference button').hover();
     expect((await accessibilityAudit(page).analyze()).violations).toEqual([]);
-    await page
-      .getByRole('combobox', { name: 'Language' })
-      .selectOption('fr-CA');
+    await selectLanguage(page, 'fr-CA');
     await expect(
       page.getByRole('heading', { name: 'Paramètres', exact: true }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr-CA');
     await page.reload();
-    await expect(page.getByRole('combobox', { name: 'Langue' })).toHaveValue(
-      'fr-CA',
+    await expect(page.getByRole('combobox', { name: 'Langue' })).toHaveText(
+      'Français',
     );
     await page.goto('/journal');
     await expect(
@@ -477,7 +476,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     await expect(
       page.getByRole('heading', { name: 'Trouvez un lieu dans les archives.' }),
     ).toBeVisible();
-    await page.getByRole('combobox', { name: 'Langue' }).selectOption('ja');
+    await selectLanguage(page, 'ja');
     await expect(
       page.getByRole('heading', { name: '訪れた場所を探す。' }),
     ).toBeVisible();
@@ -488,7 +487,7 @@ test('invited mobile and desktop visitors have an accessible interactive map and
     await expect(
       page.getByRole('button', { name: '拡大', exact: true }),
     ).toBeVisible();
-    await page.getByRole('combobox', { name: '言語' }).selectOption('en');
+    await selectLanguage(page, 'en');
     await expect(
       page.getByRole('region', { name: 'Travel map', exact: true }),
     ).toBeVisible();

@@ -210,6 +210,87 @@ describe('travel map presentation', () => {
     ]);
   });
 
+  it('styles the live CARTO schema and preserves actual house-number text', () => {
+    const style: StyleSpecification = {
+      ...providerStyle(),
+      layers: [
+        {
+          id: 'landcover',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'landuse',
+        },
+        {
+          id: 'park_nature_reserve',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'landuse',
+        },
+        {
+          id: 'building',
+          type: 'fill',
+          source: 'carto',
+          'source-layer': 'buildings',
+        },
+        {
+          id: 'road_mot_fill',
+          type: 'line',
+          source: 'carto',
+          'source-layer': 'roads',
+        },
+        {
+          id: 'road_minor_fill',
+          type: 'line',
+          source: 'carto',
+          'source-layer': 'roads',
+        },
+        {
+          id: 'boundary_country',
+          type: 'line',
+          source: 'carto',
+          'source-layer': 'boundaries',
+        },
+        {
+          id: 'housenumber',
+          type: 'symbol',
+          source: 'carto',
+          'source-layer': 'buildings',
+          layout: { 'text-field': '{housenumber}' },
+        },
+      ],
+    };
+    const styled = styleTravelMap(style, 'ja');
+    expect(styled.layers).toMatchObject([
+      { paint: { 'fill-color': MAP_PALETTE.park } },
+      { paint: { 'fill-color': MAP_PALETTE.park } },
+      { paint: { 'fill-color': MAP_PALETTE.building } },
+      { paint: { 'line-color': MAP_PALETTE.highway } },
+      {
+        paint: {
+          'line-color': MAP_PALETTE.road,
+          'line-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            7,
+            0.2,
+            10,
+            0.45,
+            13,
+            0.85,
+            15,
+            1,
+          ],
+        },
+      },
+      { paint: { 'line-color': MAP_PALETTE.boundary } },
+      { layout: { 'text-field': '{housenumber}' } },
+    ]);
+    const map = { getStyle: () => styled, setLayoutProperty: vi.fn() };
+    updateMapLocale(map as unknown as Map, 'fr-CA');
+    expect(map.setLayoutProperty).not.toHaveBeenCalled();
+  });
+
   it('adds terrain below roads while keeping the offline fallback independent', () => {
     const style = styleTravelMap(providerStyle(), 'en');
     addMapRelief(style);

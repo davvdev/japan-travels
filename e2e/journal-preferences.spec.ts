@@ -1,3 +1,4 @@
+import { selectLanguage } from './language';
 import AxeBuilder from '@axe-core/playwright';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
@@ -129,7 +130,7 @@ test('story and poll settings save independently and Journal filters include ent
       ['fr-CA', 'Paramètres'],
       ['en', 'Settings'],
     ]) {
-      await page.locator('.language-picker').selectOption(locale);
+      await selectLanguage(page, locale);
       await expect(page.locator('h1')).toHaveText(title);
       await expect(page.locator('input[name="stories"]')).toBeChecked();
       await expect(page.locator('#new-password')).toHaveValue(
@@ -222,6 +223,16 @@ test('story and poll settings save independently and Journal filters include ent
     });
     await expect(travel).toBeVisible();
     await expect(entry).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const filterRequests: string[] = [];
+    const trackFilterRequest = (
+      request: import('@playwright/test').Request,
+    ) => {
+      const url = new URL(request.url());
+      if (url.pathname === '/journal' && request.headers().rsc === '1')
+        filterRequests.push(url.search);
+    };
+    page.on('request', trackFilterRequest);
     await filters.getByRole('link', { name: 'Travels', exact: true }).click();
     await expect(page).toHaveURL('/journal?filter=travels');
     await expect(travel).toBeVisible();
@@ -230,6 +241,8 @@ test('story and poll settings save independently and Journal filters include ent
     await expect(page).toHaveURL('/journal?filter=entries');
     await expect(entry).toBeVisible();
     await expect(travel).toHaveCount(0);
+    expect(filterRequests).toEqual([]);
+    page.off('request', trackFilterRequest);
     await page.reload();
     await expect(
       filters.getByRole('link', { name: 'Thoughts', exact: true }),

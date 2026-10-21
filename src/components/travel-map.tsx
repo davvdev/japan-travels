@@ -42,6 +42,7 @@ import { placeCityLabel, type LabelBox } from '@/lib/maps/label-placement';
 import { MAP_WORKER_URL } from '@/lib/maps/worker-url';
 import { visibleCityLabelIds } from '@/lib/maps/label-visibility';
 import { MapVisitCounter } from './map-visit-counter';
+import { useHasSeenStory, useMarkStorySeen } from './visitor-reading';
 
 const EMPTY_TRIPS: HomeMapTrip[] = [];
 
@@ -57,6 +58,11 @@ export function TravelMap({
   locale?: VisitorLocale;
 }) {
   const locale = useVisitorLocale(initialLocale);
+  const unread = !useHasSeenStory(latestStory?.id);
+  const markSeen = useMarkStorySeen();
+  const unreadRef = useRef(unread);
+  const markSeenRef = useRef(markSeen);
+  const updateReadingRef = useRef<(() => void) | null>(null);
   const localeRef = useRef(locale);
   const localizeRef = useRef<(() => void) | null>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -81,6 +87,11 @@ export function TravelMap({
     localeRef.current = locale;
     localizeRef.current?.();
   }, [locale]);
+  useEffect(() => {
+    unreadRef.current = unread;
+    markSeenRef.current = markSeen;
+    updateReadingRef.current?.();
+  }, [unread, markSeen]);
 
   // Server actions may return equal data in fresh arrays. Only rebuild the
   // engine when map content changes, preserving the camera and selected trip.
@@ -140,7 +151,11 @@ export function TravelMap({
           dragRotate: true,
           pitchWithRotate: true,
           renderWorldCopies: false,
-          pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+          // City labels and controls remain native-resolution DOM; reduce the
+          // expensive WebGL surface on high-density phones by 44% versus 2x.
+          pixelRatio: Math.min(window.devicePixelRatio || 1, isPhone ? 1.5 : 2),
+          fadeDuration: 150,
+          maxTileCacheZoomLevels: isPhone ? 3 : 5,
           locale: {
             'Map.Title': text('map'),
             'NavigationControl.ZoomIn': text('zoomIn'),
@@ -155,6 +170,7 @@ export function TravelMap({
         dispose = () => {
           map.remove();
           localizeRef.current = null;
+          updateReadingRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
           showLatestRef.current = null;
@@ -164,6 +180,16 @@ export function TravelMap({
           new M.NavigationControl({ showCompass: false }),
           'top-left',
         );
+        for (const [selector, path] of [
+          ['.maplibregl-ctrl-zoom-in', '<path d="M5 12h14M12 5v14"/>'],
+          ['.maplibregl-ctrl-zoom-out', '<path d="M5 12h14"/>'],
+        ]) {
+          const icon = map
+            .getContainer()
+            .querySelector(`${selector} .maplibregl-ctrl-icon`);
+          if (icon)
+            icon.innerHTML = `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2">${path}</svg>`;
+        }
         let resetControl: HTMLDivElement | undefined;
         map.addControl(
           {
@@ -178,6 +204,7 @@ export function TravelMap({
               button.innerHTML =
                 '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9a8 8 0 1 1-.2 5M4 4v5h5"/><path d="m12 7 3 8-3-2-3 2 3-8Z"/></svg>';
               button.addEventListener('click', () => {
+                cancelArrival();
                 openPopup?.remove();
                 selectedPlaceId = '';
                 selectTrip('', false);
@@ -215,6 +242,12 @@ export function TravelMap({
         let popupLocale: VisitorLocale | undefined;
         let selectedPlaceId = '';
         let popupLabel: { icon: HTMLButtonElement; marker: Marker } | undefined;
+        let arrival: (() => void) | undefined;
+        let labelFrame = 0;
+        function cancelArrival() {
+          if (arrival) map.off('moveend', arrival);
+          arrival = undefined;
+        }
         function updateHighlights() {
           const trip = trips.find(
             (trip) => trip.id === selectedTripRef.current,
@@ -240,6 +273,9 @@ export function TravelMap({
                 { source: CITY_AREA_SOURCE, id: feature.id },
                 {
                   active: feature.id === selectedPlaceId,
+                  recent:
+                    unreadRef.current &&
+                    recentPlaceIds.has(feature.properties.placeId),
                   related: related.has(feature.properties.placeId),
                   muted:
                     Boolean(trip) && !related.has(feature.properties.placeId),
@@ -270,6 +306,7 @@ export function TravelMap({
           }
         }
         function framePlaces(targets: HomeMapPlace[]) {
+          cancelArrival();
           openPopup?.remove();
           const bounds = new M.LngLatBounds();
           for (const place of targets)
@@ -394,7 +431,8 @@ export function TravelMap({
               localeRef.current,
             );
             name.append(date);
-            newest.append(badge, name);
+            if (unreadRef.current) newest.append(badge);
+            newest.append(name);
             newest.setAttribute(
               'aria-label',
               text('readTitle', { title: latestStory.title }),
@@ -429,8 +467,6 @@ export function TravelMap({
             selectTrip(related[0]?.id ?? '');
           updateHighlights();
           popupLabel = label;
-          if (isPhone && focusAfterOpen)
-            map.panTo(coordinates, { duration: 0 });
           openPopup = new M.Popup({
             offset: labelPopupOffset(),
             padding: popupPadding(),
@@ -459,23 +495,38 @@ export function TravelMap({
             requestAnimationFrame(positionLabels);
           });
         }
-        selectPlaceRef.current = (place) => {
-          const camera = {
-            center: [place.longitude, place.latitude] as [number, number],
-            zoom: Math.max(map.getZoom(), 9),
+        function travelToPlace(
+          place: HomeMapPlace,
+          zoomIn: boolean,
+          focus: boolean,
+        ) {
+          cancelArrival();
+          map.stop();
+          openPopup?.remove();
+          if (latestStory && recentPlaceIds.has(place.id))
+            markSeenRef.current(latestStory.id);
+          arrival = () => {
+            arrival = undefined;
+            openPlacePopup(
+              place,
+              focus,
+              undefined,
+              labels.find((label) => label.place.id === place.id),
+            );
           };
-          if (isPhone) map.jumpTo(camera);
-          else
-            map.flyTo({
-              ...camera,
-              essential: false,
-            });
-          openPlacePopup(
-            place,
-            false,
-            undefined,
-            labels.find((label) => label.place.id === place.id),
-          );
+          map.once('moveend', arrival);
+          map.easeTo({
+            center: [place.longitude, place.latitude],
+            zoom: zoomIn ? Math.max(map.getZoom(), 9) : map.getZoom(),
+            duration: window.matchMedia('(prefers-reduced-motion: reduce)')
+              .matches
+              ? 0
+              : 650,
+            essential: false,
+          });
+        }
+        selectPlaceRef.current = (place) => {
+          travelToPlace(place, true, false);
         };
         showLatestRef.current = () => {
           const latestPlaces = places.filter((place) =>
@@ -505,8 +556,7 @@ export function TravelMap({
             const place = places.find(
               (place) => place.id === event.features?.[0].properties?.placeId,
             );
-            if (place)
-              openPlacePopup(place, true, [event.lngLat.lng, event.lngLat.lat]);
+            if (place) travelToPlace(place, false, true);
           });
           let hovered: string | undefined;
           map.on('mousemove', VISITED_CITY_FILL, (event) => {
@@ -537,10 +587,11 @@ export function TravelMap({
         const labels = [...places]
           .sort((a, b) => b.latitude - a.latitude || a.longitude - b.longitude)
           .map((place) => {
-            const isNew = recentPlaceIds.has(place.id);
+            const isNew = unreadRef.current && recentPlaceIds.has(place.id);
             const icon = document.createElement('button');
             icon.type = 'button';
             icon.className = `travel-marker travel-area-marker ${isNew ? 'travel-marker--new' : ''}`;
+            icon.dataset.latestLocation = String(recentPlaceIds.has(place.id));
             icon.setAttribute(
               'aria-label',
               text('storiesFrom', { place: place.name }),
@@ -581,7 +632,7 @@ export function TravelMap({
             icon.append(label);
             icon.addEventListener('click', (event) => {
               event.stopPropagation();
-              openPlacePopup(place, true, undefined, { icon, marker });
+              travelToPlace(place, false, true);
             });
             const marker = new M.Marker({
               element: icon,
@@ -595,13 +646,47 @@ export function TravelMap({
             return { place, icon, leader, marker };
           });
 
+        function updateReading() {
+          for (const { place, icon } of labels) {
+            const isNew = unreadRef.current && recentPlaceIds.has(place.id);
+            icon.classList.toggle('travel-marker--new', isNew);
+            const existing = icon.querySelector('.travel-marker__new');
+            if (isNew && !existing) {
+              const badge = document.createElement('span');
+              badge.className = 'travel-marker__new';
+              badge.textContent = text('newStoryBadge');
+              icon.querySelector('.travel-marker__label')?.append(badge);
+            } else if (!isNew) existing?.remove();
+          }
+          const newest = openPopup
+            ?.getElement()
+            .querySelector('.map-place-popup__new');
+          const badge = newest?.querySelector('.map-new-badge');
+          if (!unreadRef.current) badge?.remove();
+          else if (newest && !badge) {
+            const added = document.createElement('span');
+            added.className = 'map-new-badge';
+            added.textContent = text('newStoryBadge');
+            newest.prepend(added);
+          }
+          updateHighlights();
+          positionLabels();
+        }
+        updateReadingRef.current = updateReading;
         function positionLabels() {
+          if (labelFrame) return;
+          labelFrame = requestAnimationFrame(() => {
+            labelFrame = 0;
+            layoutLabels();
+          });
+        }
+        function layoutLabels() {
           if (!container.current) return;
           const frame = container.current.getBoundingClientRect();
           const occupied: LabelBox[] = [];
           const shell = container.current.closest('.journal-site');
           for (const element of shell?.querySelectorAll(
-            '.site-header, .header-account__items, .home-notice, .map-search, .map-search__results, .map-trip-picker, .travel-map__counter, .maplibregl-ctrl-group, .maplibregl-ctrl-attrib, .home-polls',
+            '.site-header, .header-account__items, .language-menu__options, .home-notice, .map-search, .map-search__results, .map-trip-picker, .travel-map__counter, .maplibregl-ctrl-group, .maplibregl-ctrl-attrib, .home-polls',
           ) ?? []) {
             const box = element.getBoundingClientRect();
             if (!box.width || !box.height) continue;
@@ -639,7 +724,7 @@ export function TravelMap({
                 storyCount: place.storyCount,
                 selected: place.id === selectedPlaceId,
                 related: related.has(place.id),
-                recent: recentPlaceIds.has(place.id),
+                recent: unreadRef.current && recentPlaceIds.has(place.id),
               })),
             {
               width: frame.width,
@@ -737,6 +822,7 @@ export function TravelMap({
         }
         function recordCamera() {
           if (container.current) {
+            container.current.dataset.moving = 'false';
             container.current.dataset.center = map
               .getCenter()
               .toArray()
@@ -746,6 +832,9 @@ export function TravelMap({
             container.current.dataset.bearing = String(map.getBearing());
           }
         }
+        map.on('movestart', () => {
+          if (container.current) container.current.dataset.moving = 'true';
+        });
         map.on('moveend', recordCamera);
         recordCamera();
         positionLabels();
@@ -787,12 +876,15 @@ export function TravelMap({
           ) ?? [])
           observer.observe(tool);
         dispose = () => {
+          cancelArrival();
+          cancelAnimationFrame(labelFrame);
           document.fonts?.removeEventListener('loadingdone', positionLabels);
           observer.disconnect();
           openPopup?.remove();
           for (const marker of markers) marker.remove();
           map.remove();
           localizeRef.current = null;
+          updateReadingRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
           showLatestRef.current = null;

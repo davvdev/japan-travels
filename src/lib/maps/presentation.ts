@@ -50,14 +50,14 @@ export function frameSouthwestJapan(map: Map): CameraOptions {
 }
 
 export const MAP_PALETTE = {
-  land: '#617c78',
-  water: '#32576a',
-  park: '#3e6b60',
-  residential: '#7b8b81',
-  building: '#92a297',
-  buildingTop: '#aeb9a4',
-  boundary: '#9eb1ab',
-  road: '#c0c5ac',
+  land: '#708778',
+  water: '#365d6a',
+  park: '#486e5c',
+  residential: '#859182',
+  building: '#a0ab95',
+  buildingTop: '#bcc4ac',
+  boundary: '#aebbad',
+  road: '#cecbb3',
   highway: '#dfc18d',
   roadEdge: '#496662',
   rail: '#dfdbc1',
@@ -84,7 +84,8 @@ export function updateMapLocale(map: Map, locale: VisitorLocale) {
     if (
       layer.type === 'symbol' &&
       layer.layout?.['text-field'] &&
-      layer['source-layer'] !== 'housenumber'
+      layer['source-layer'] !== 'housenumber' &&
+      layer.id !== 'housenumber'
     ) {
       map.setLayoutProperty(
         layer.id,
@@ -118,11 +119,14 @@ export function styleTravelMap(
           ? MAP_PALETTE.land
           : layer.id === 'water' || sourceLayer === 'water'
             ? MAP_PALETTE.water
-            : sourceLayer === 'landcover' || sourceLayer === 'park'
+            : sourceLayer === 'landcover' ||
+                sourceLayer === 'park' ||
+                layer.id === 'landcover' ||
+                layer.id.startsWith('park_')
               ? MAP_PALETTE.park
               : sourceLayer === 'landuse'
                 ? MAP_PALETTE.residential
-                : sourceLayer === 'building'
+                : sourceLayer === 'building' || sourceLayer === 'buildings'
                   ? layer.id === 'building-top'
                     ? MAP_PALETTE.buildingTop
                     : MAP_PALETTE.building
@@ -137,11 +141,11 @@ export function styleTravelMap(
     }
     if (layer.type === 'line') {
       const color =
-        sourceLayer === 'waterway'
+        sourceLayer === 'waterway' || sourceLayer === 'water'
           ? MAP_PALETTE.water
-          : sourceLayer === 'boundary'
+          : sourceLayer === 'boundary' || sourceLayer === 'boundaries'
             ? MAP_PALETTE.boundary
-            : sourceLayer === 'transportation'
+            : sourceLayer === 'transportation' || sourceLayer === 'roads'
               ? layer.id.includes('rail')
                 ? layer.id.includes('dash')
                   ? MAP_PALETTE.roadEdge
@@ -153,20 +157,45 @@ export function styleTravelMap(
                     : MAP_PALETTE.road
               : undefined;
       if (color) layer.paint = { ...layer.paint, 'line-color': color };
+      if (
+        (sourceLayer === 'transportation' || sourceLayer === 'roads') &&
+        /minor|service|path/.test(layer.id)
+      ) {
+        layer.paint = {
+          ...layer.paint,
+          'line-opacity': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            7,
+            0.2,
+            10,
+            0.45,
+            13,
+            0.85,
+            15,
+            1,
+          ],
+        };
+      }
       if (layer.id === 'rail') layer.minzoom = 12;
     }
     if (
       layer.type === 'symbol' &&
       layer.layout?.['text-field'] &&
-      sourceLayer !== 'housenumber'
+      sourceLayer !== 'housenumber' &&
+      layer.id !== 'housenumber'
     ) {
       const isWater =
-        sourceLayer === 'water_name' || sourceLayer === 'waterway';
+        sourceLayer === 'water_name' ||
+        sourceLayer === 'waterway' ||
+        sourceLayer === 'water' ||
+        layer.id.startsWith('watername_');
       layer.paint = {
         ...layer.paint,
         'text-color': isWater
           ? MAP_PALETTE.waterLabel
-          : sourceLayer === 'place'
+          : sourceLayer === 'place' || sourceLayer === 'places'
             ? MAP_PALETTE.secondaryLabel
             : MAP_PALETTE.label,
         'text-halo-color': isWater ? MAP_PALETTE.water : MAP_PALETTE.land,
@@ -180,12 +209,15 @@ export function styleTravelMap(
         'text-rotation-alignment':
           layer.layout['symbol-placement'] === 'line' ? 'auto' : 'viewport',
       };
-      if (sourceLayer === 'poi') {
+      if ((sourceLayer === 'poi' || sourceLayer === 'pois') && !isWater) {
         layer.minzoom = Math.max(14, (layer.minzoom ?? 15) - 1);
         layer.layout['text-transform'] = 'none';
       }
     }
-    if (layer.type === 'symbol' && sourceLayer === 'housenumber') {
+    if (
+      layer.type === 'symbol' &&
+      (sourceLayer === 'housenumber' || layer.id === 'housenumber')
+    ) {
       layer.paint = {
         ...layer.paint,
         'text-color': MAP_PALETTE.label,
@@ -205,7 +237,9 @@ export function addMapRelief(style: StyleSpecification) {
       'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png',
     ],
     tileSize: 256,
-    maxzoom: 12,
+    // Soft relief can reuse these tiles at street zooms; roads/buildings keep
+    // their full vector detail without fetching finer elevation rasters.
+    maxzoom: 10,
     encoding: 'terrarium',
     attribution:
       '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain: Mapzen · USGS · NOAA</a>',

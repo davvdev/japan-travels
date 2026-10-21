@@ -70,9 +70,11 @@ describe('visited counter latest-story hint', () => {
     render(<App />);
     const counter = screen.getByRole('button');
     expect(counter).toHaveAttribute('data-unread', 'true');
+    expect(counter).toHaveTextContent('New stop · View');
     fireEvent.click(counter);
     expect(showLatest).toHaveBeenCalledOnce();
     expect(counter).toHaveAttribute('data-unread', 'false');
+    expect(counter).not.toHaveTextContent('New stop');
     fireEvent.click(counter);
     expect(showLatest).toHaveBeenCalledTimes(2);
     cleanup();

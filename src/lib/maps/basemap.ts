@@ -2,6 +2,8 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 export const CARTO_STYLE_URL =
   'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+let cachedStyle:
+  { key: string; expires: number; style: StyleSpecification } | undefined;
 
 // CARTO keys are browser-visible, restricted basemap keys, not database secrets.
 // Never append them to a URL belonging to another provider.
@@ -53,17 +55,29 @@ export async function loadBasemapStyle(signal: AbortSignal) {
   // Do not use unlicensed keyless CARTO requests. Local geography is a safe
   // fallback when a key is absent, revoked, out of quota or the network fails.
   if (!key?.trim()) return localBasemapStyle();
+  if (signal.aborted) throw new Error('Map initialization cancelled');
+  if (cachedStyle?.key === key && cachedStyle.expires > Date.now())
+    return cachedStyle.style;
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  signal.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 5000);
   try {
     const response = await fetch(cartoResourceUrl(CARTO_STYLE_URL, key), {
-      signal,
+      signal: request.signal,
       credentials: 'omit',
       // Restricted keys need the website origin, never a private journal path.
       referrerPolicy: 'origin',
     });
     if (!response.ok) throw new Error('Basemap unavailable');
-    return (await response.json()) as StyleSpecification;
+    const style = (await response.json()) as StyleSpecification;
+    cachedStyle = { key, expires: Date.now() + 5 * 60 * 1000, style };
+    return style;
   } catch {
     if (signal.aborted) throw new Error('Map initialization cancelled');
     return localBasemapStyle();
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', cancel);
   }
 }

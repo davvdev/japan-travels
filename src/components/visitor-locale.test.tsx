@@ -43,7 +43,17 @@ describe('instant visitor translation', () => {
       ['fr-CA', 'Paramètres'],
       ['en', 'Settings'],
     ]) {
-      fireEvent.change(picker, { target: { value: locale } });
+      fireEvent.click(picker);
+      fireEvent.click(
+        screen.getByRole('option', {
+          name:
+            locale === 'ja'
+              ? '日本語'
+              : locale === 'fr-CA'
+                ? 'Français'
+                : 'English',
+        }),
+      );
       expect(screen.getByRole('heading')).toHaveTextContent(heading);
       expect(document.documentElement.lang).toBe(locale);
       expect(document.cookie).toContain(`${VISITOR_LOCALE_COOKIE}=${locale}`);
@@ -64,7 +74,31 @@ describe('instant visitor translation', () => {
         <Example />
       </VisitorLocaleProvider>,
     );
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'ja' } });
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByRole('option', { name: '日本語' }));
     expect(screen.getByRole('heading')).toHaveTextContent('設定');
+  });
+
+  it('opens below the trigger with keyboard selection, Escape and outside dismissal', () => {
+    render(
+      <VisitorLocaleProvider locale="en">
+        <Example />
+      </VisitorLocaleProvider>,
+    );
+    const picker = screen.getByRole('combobox');
+    fireEvent.keyDown(picker, { key: 'ArrowDown' });
+    expect(picker).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.keyDown(picker, { key: 'End' });
+    fireEvent.keyDown(picker, { key: 'Enter' });
+    expect(screen.getByRole('heading')).toHaveTextContent('設定');
+    expect(picker).toHaveFocus();
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(picker);
+    fireEvent.keyDown(picker, { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.click(picker);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });

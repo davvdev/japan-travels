@@ -26,9 +26,11 @@ while all municipal fills, trip stops and search results stay available.
 
 The visited counter doubles as the latest-story shortcut. It frames all mapped
 stops, opens the popup for a single stop, or links directly to a story without
-mapped places. An unread dot and three gentle pulses announce an unseen latest
-story; reduced-motion preferences disable the pulses. Using the shortcut or
-opening the actual story clears the hint. Seen IDs are bounded to 100 and stored
+mapped places. The counter includes a localized new-stop caption and a continuous
+outer glow animated through opacity; reduced-motion preferences keep a static
+glow. Using the shortcut or opening the actual story clears the hint. Selecting a
+latest-story city also acknowledges it and removes the city's NEW indicators.
+Seen IDs are bounded to 100 and stored
 per account in localStorage, with same-tab/cross-tab updates and an in-memory
 fallback when storage is blocked. This is a browser preference, not a server-side
 reading history or a cross-device synchronization feature.

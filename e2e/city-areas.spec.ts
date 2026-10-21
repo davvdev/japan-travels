@@ -1,3 +1,4 @@
+import { selectLanguage } from './language';
 import AxeBuilder from '@axe-core/playwright';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
@@ -94,7 +95,9 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     await expect(page.locator('.maplibregl-ctrl-attrib')).toContainText(
       'geoBoundaries',
     );
-    const labels = page.locator('.travel-area-marker.travel-marker--new');
+    const labels = page.locator(
+      '.travel-area-marker[data-latest-location="true"]',
+    );
     await expect(labels).toHaveCount(3);
     const initialCenter = (await map.getAttribute('data-center'))!
       .split(',')
@@ -102,14 +105,24 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     const counter = page.locator('.travel-map__counter');
     await expect(counter).toHaveAttribute('data-unread', 'true');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(counter).toHaveCSS('animation-name', 'none');
+    expect(
+      await counter.evaluate(
+        (node) => getComputedStyle(node, '::after').animationName,
+      ),
+    ).toBe('none');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await counter.click();
     await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(
+      page.locator('.travel-marker--new, .map-new-badge'),
+    ).toHaveCount(0);
     await expect(map).toHaveAttribute('data-selected-trip', postId!);
     await expect(map).toHaveAttribute('data-trip-stop-count', '3');
     await page.reload();
     await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(
+      page.locator('.travel-marker--new, .map-new-badge'),
+    ).toHaveCount(0);
     await expect(counter).toBeEnabled();
     const tripPicker = page.locator('.map-trip-picker select');
     if (await page.locator('.map-trip-toggle').isVisible())
@@ -139,9 +152,11 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     const search = page.locator('.map-search input');
     await search.fill('Kyoto');
     await search.press('Enter');
+    await expect(map).toHaveAttribute('data-moving', 'true');
     await expect
       .poll(async () => Number(await map.getAttribute('data-zoom')))
       .toBeGreaterThanOrEqual(9);
+    await expect(map).toHaveAttribute('data-moving', 'false');
     // Search must respect the label's collision offset, just like a label click.
     await expect
       .poll(async () => {
@@ -180,7 +195,7 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     await page.route('**/*', blockApplicationRequest);
     try {
       for (const locale of ['ja', 'fr-CA', 'en'] as const) {
-        await page.locator('.language-picker').selectOption(locale);
+        await selectLanguage(page, locale);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('.map-place-popup > a').last()).toHaveText(
           translate(locale, 'viewStories', { place: 'Kyoto' }),
@@ -317,12 +332,32 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     }, actor);
     await page.goto('/');
     await expect(counter).toHaveAttribute('data-unread', 'true');
+    await expect(page.locator('.travel-marker--new')).toHaveCount(3);
+    await search.fill('Kyoto');
+    await search.press('Enter');
+    await expect(page.locator('.map-place-popup > strong')).toHaveText('Kyoto');
+    await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(
+      page.locator('.travel-marker--new, .map-new-badge'),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(page.locator('.travel-marker--new')).toHaveCount(0);
+    await page.evaluate(
+      (viewer) =>
+        localStorage.removeItem(`life-in-japan:seen-stories:${viewer}`),
+      actor,
+    );
+    await page.goto('/');
     await page.goto(`/journal/city-area-check-${suffix}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       `City area check ${suffix}`,
     );
     await page.goto('/');
     await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(
+      page.locator('.travel-marker--new, .map-new-badge'),
+    ).toHaveCount(0);
   } finally {
     if (postId)
       expect(

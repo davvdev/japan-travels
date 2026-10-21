@@ -36,7 +36,12 @@ export function VisitorHeader({
   }, [accountOpen]);
   return (
     <VisitorHeaderSurface>
-      <Link className="brand" href="/" aria-label={translate(locale, 'home')}>
+      <Link
+        className="brand"
+        href="/"
+        prefetch={true}
+        aria-label={translate(locale, 'home')}
+      >
         <span className="brand-seal" aria-hidden="true">
           栞
         </span>
@@ -52,9 +57,15 @@ export function VisitorHeader({
             setAccountOpen(false);
         }}
       >
-        <Link href="/">{translate(locale, 'map')}</Link>
-        <Link href="/journal">{translate(locale, 'journal')}</Link>
-        <Link href="/settings">{translate(locale, 'settings')}</Link>
+        <Link href="/" prefetch={true}>
+          {translate(locale, 'map')}
+        </Link>
+        <Link href="/journal" prefetch={true}>
+          {translate(locale, 'journal')}
+        </Link>
+        <Link href="/settings" prefetch={true}>
+          {translate(locale, 'settings')}
+        </Link>
         <div
           className="header-account"
           ref={accountRef}

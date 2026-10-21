@@ -101,7 +101,7 @@ test('crowded phone maps keep individual labels on screen through trips, pan, zo
       .click();
     await expect(page).toHaveURL('/');
     const tokyo = page
-      .locator('.travel-area-marker.travel-marker--new')
+      .locator('.travel-area-marker[data-latest-location="true"]')
       .filter({ hasText: 'Tokyo' });
     await tokyo.focus();
     await tokyo.press('Enter');
@@ -116,7 +116,7 @@ test('crowded phone maps keep individual labels on screen through trips, pan, zo
     await expect(page.locator('.map-place-popup > strong')).toHaveText('Tokyo');
     const map = page.locator('.travel-map__canvas');
     const visibleLabels = page.locator(
-      '.travel-area-marker.travel-marker--new:visible',
+      '.travel-area-marker[data-latest-location="true"]:visible',
     );
     const inspectLabels = async () => {
       const geometry = await visibleLabels.evaluateAll((nodes) =>

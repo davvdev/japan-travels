@@ -32,7 +32,17 @@ export function MapVisitCounter({
     <>
       {visited[0] ? <span>{visited[0]}</span> : null}
       <strong>{count}</strong>
-      <span>{visited[1]}</span>
+      <span className="map-counter__copy">
+        <span>{visited[1]}</span>
+        {unread ? (
+          <span className="map-counter__hint">
+            {translate(
+              locale,
+              hasLocations ? 'newLocationHint' : 'newStoryHint',
+            )}
+          </span>
+        ) : null}
+      </span>
       {unread ? <span className="map-counter__new" aria-hidden="true" /> : null}
     </>
   );

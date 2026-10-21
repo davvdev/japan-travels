@@ -1,9 +1,15 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CARTO_STYLE_URL, cartoResourceUrl, loadBasemapStyle } from './basemap';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CARTO_STYLE_URL, cartoResourceUrl } from './basemap';
+let loadBasemapStyle: typeof import('./basemap').loadBasemapStyle;
+beforeEach(async () => {
+  vi.resetModules();
+  ({ loadBasemapStyle } = await import('./basemap'));
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('restricted CARTO basemap configuration', () => {
@@ -41,10 +47,38 @@ describe('restricted CARTO basemap configuration', () => {
     const signal = new AbortController().signal;
     expect(await loadBasemapStyle(signal)).toBe(detailedStyle);
     expect(fetchMock).toHaveBeenCalledWith(`${CARTO_STYLE_URL}?key=synthetic`, {
-      signal,
+      signal: expect.any(AbortSignal),
       credentials: 'omit',
       referrerPolicy: 'origin',
     });
+    expect(await loadBasemapStyle(signal)).toBe(detailedStyle);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the local map when the provider stalls and forwards cancellation', async () => {
+    vi.useFakeTimers();
+    vi.stubEnv('NEXT_PUBLIC_CARTO_BASEMAP_KEY', 'synthetic');
+    let requested: AbortSignal | undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url, options) => {
+        requested = options.signal;
+        return new Promise((_resolve, reject) =>
+          requested?.addEventListener('abort', () =>
+            reject(new Error('Aborted')),
+          ),
+        );
+      }),
+    );
+    const fallback = loadBasemapStyle(new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect((await fallback).sources.countries).toBeDefined();
+    expect(requested?.aborted).toBe(true);
+    const controller = new AbortController();
+    const cancelled = loadBasemapStyle(controller.signal);
+    const rejected = expect(cancelled).rejects.toThrow('cancelled');
+    controller.abort();
+    await rejected;
   });
 
   it('retains a local interactive fallback on provider failure', async () => {

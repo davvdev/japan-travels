@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { StoryRecordCard } from './story-record-card';
 import { useVisitorLocale } from './visitor-locale';
 import { translate } from '@/lib/i18n/messages';
@@ -7,12 +7,14 @@ import type { VisitorStorySummary } from '@/lib/content/visitor-types';
 
 export function JournalContent({
   stories: allStories,
-  filter,
 }: {
   stories: VisitorStorySummary[];
-  filter: 'all' | 'travels' | 'entries';
 }) {
   const locale = useVisitorLocale();
+  const parameters = useSearchParams();
+  const requested = parameters.get('filter');
+  const filter =
+    requested === 'travels' || requested === 'entries' ? requested : 'all';
   const stories = allStories.filter((story) =>
     filter === 'all'
       ? true
@@ -36,14 +38,32 @@ export function JournalContent({
             aria-label={translate(locale, 'filterJournal')}
           >
             {filters.map(({ value, label }) => (
-              <Link
+              <a
                 key={value}
                 href={value === 'all' ? '/journal' : `/journal?filter=${value}`}
                 aria-current={filter === value ? 'page' : undefined}
-                scroll={false}
+                onClick={(event) => {
+                  // Preserve normal links for new tabs and copying. Filtering
+                  // the data already on this page needs no server round trip.
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  event.preventDefault();
+                  if (filter !== value)
+                    window.history.pushState(
+                      null,
+                      '',
+                      event.currentTarget.href,
+                    );
+                }}
               >
                 {translate(locale, label)}
-              </Link>
+              </a>
             ))}
           </nav>
         </div>
