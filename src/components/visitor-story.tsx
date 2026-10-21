@@ -1,5 +1,7 @@
 'use client';
 import Link from 'next/link';
+import { useEffect } from 'react';
+import { useMarkStorySeen } from './visitor-reading';
 import { StoryMedia } from './story-media';
 import { useVisitorLocale } from './visitor-locale';
 import { translate } from '@/lib/i18n/messages';
@@ -11,6 +13,10 @@ import type { VisitorStory as Story } from '@/lib/content/visitor-types';
 
 export function VisitorStory({ story }: { story: Story }) {
   const locale = useVisitorLocale();
+  const markSeen = useMarkStorySeen();
+  useEffect(() => {
+    markSeen(story.post.id);
+  }, [markSeen, story.post.id]);
   const tripDates = formatTripDates(
     story.post.tripStart,
     story.post.tripEnd,

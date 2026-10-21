@@ -40,6 +40,8 @@ import {
 } from '@/lib/maps/city-areas';
 import { placeCityLabel, type LabelBox } from '@/lib/maps/label-placement';
 import { MAP_WORKER_URL } from '@/lib/maps/worker-url';
+import { visibleCityLabelIds } from '@/lib/maps/label-visibility';
+import { MapVisitCounter } from './map-visit-counter';
 
 const EMPTY_TRIPS: HomeMapTrip[] = [];
 
@@ -60,6 +62,7 @@ export function TravelMap({
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const selectPlaceRef = useRef<((place: HomeMapPlace) => void) | null>(null);
+  const showLatestRef = useRef<(() => void) | null>(null);
   const selectTripRef = useRef<((id: string, fit?: boolean) => void) | null>(
     null,
   );
@@ -154,6 +157,7 @@ export function TravelMap({
           localizeRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
+          showLatestRef.current = null;
           selectTripRef.current = null;
         };
         map.addControl(
@@ -265,37 +269,41 @@ export function TravelMap({
             container.current.dataset.tripStopCount = String(related.size);
           }
         }
+        function framePlaces(targets: HomeMapPlace[]) {
+          openPopup?.remove();
+          const bounds = new M.LngLatBounds();
+          for (const place of targets)
+            bounds.extend([place.longitude, place.latitude]);
+          if (!bounds.isEmpty())
+            map.fitBounds(bounds, {
+              padding: {
+                top: Math.min(
+                  (container.current?.clientHeight ?? 800) * 0.45,
+                  popupPadding().top + 150,
+                ),
+                bottom: 50,
+                left: isPhone ? 35 : 100,
+                right: isPhone ? 35 : 100,
+              },
+              maxZoom: 9,
+              duration: window.matchMedia('(prefers-reduced-motion: reduce)')
+                .matches
+                ? 0
+                : 450,
+            });
+        }
         function selectTrip(id: string, fit = false) {
           const trip = trips.find((trip) => trip.id === id);
           selectedTripRef.current = trip?.id ?? '';
           setSelectedTripId(selectedTripRef.current);
           updateHighlights();
           requestAnimationFrame(positionLabels);
-          if (fit && trip) {
-            openPopup?.remove();
-            const bounds = new M.LngLatBounds();
-            for (const id of trip.stops) {
-              const place = places.find((place) => place.id === id);
-              if (place) bounds.extend([place.longitude, place.latitude]);
-            }
-            if (!bounds.isEmpty())
-              map.fitBounds(bounds, {
-                padding: {
-                  top: Math.min(
-                    (container.current?.clientHeight ?? 800) * 0.45,
-                    popupPadding().top + 150,
-                  ),
-                  bottom: 50,
-                  left: isPhone ? 35 : 100,
-                  right: isPhone ? 35 : 100,
-                },
-                maxZoom: 9,
-                duration: window.matchMedia('(prefers-reduced-motion: reduce)')
-                  .matches
-                  ? 0
-                  : 450,
-              });
-          }
+          if (fit && trip)
+            framePlaces(
+              trip.stops.flatMap(
+                (id) => places.find((place) => place.id === id) ?? [],
+              ),
+            );
         }
         selectTripRef.current = selectTrip;
         function popupPadding() {
@@ -448,6 +456,7 @@ export function TravelMap({
             popupLabel = undefined;
             selectedPlaceId = '';
             updateHighlights();
+            requestAnimationFrame(positionLabels);
           });
         }
         selectPlaceRef.current = (place) => {
@@ -467,6 +476,29 @@ export function TravelMap({
             undefined,
             labels.find((label) => label.place.id === place.id),
           );
+        };
+        showLatestRef.current = () => {
+          const latestPlaces = places.filter((place) =>
+            recentPlaceIds.has(place.id),
+          );
+          if (isPhone) {
+            const poll = container.current
+              ?.closest('.home-screen')
+              ?.querySelector<HTMLDetailsElement>('.home-polls');
+            if (poll) poll.open = false;
+          }
+          if (latestPlaces.length === 1) {
+            selectPlaceRef.current?.(latestPlaces[0]);
+            selectTrip('', false);
+          } else if (
+            latestStory &&
+            trips.some((trip) => trip.id === latestStory.id)
+          ) {
+            selectTrip(latestStory.id, true);
+          } else if (latestPlaces.length) {
+            selectTrip('', false);
+            framePlaces(latestPlaces);
+          }
         };
         if (areas.features.length) {
           map.on('click', VISITED_CITY_FILL, (event) => {
@@ -588,6 +620,37 @@ export function TravelMap({
             height: label.icon.offsetHeight,
             point: map.project([label.place.longitude, label.place.latitude]),
           }));
+          const related = new Set(
+            trips.find((trip) => trip.id === selectedTripRef.current)?.stops ??
+              [],
+          );
+          const visibleIds = visibleCityLabelIds(
+            measured
+              .filter(
+                ({ point }) =>
+                  point.x >= 0 &&
+                  point.x <= frame.width &&
+                  point.y >= 0 &&
+                  point.y <= frame.height,
+              )
+              .map(({ place, point }) => ({
+                id: place.id,
+                point,
+                storyCount: place.storyCount,
+                selected: place.id === selectedPlaceId,
+                related: related.has(place.id),
+                recent: recentPlaceIds.has(place.id),
+              })),
+            {
+              width: frame.width,
+              height: frame.height,
+              compact:
+                frame.width <= 620 ||
+                window.matchMedia('(pointer: coarse) and (max-height: 620px)')
+                  .matches,
+              zoom: map.getZoom(),
+            },
+          );
           for (const {
             width,
             height,
@@ -595,12 +658,9 @@ export function TravelMap({
             leader,
             marker,
             icon,
+            place,
           } of measured) {
-            const visible =
-              point.x >= 0 &&
-              point.x <= frame.width &&
-              point.y >= 0 &&
-              point.y <= frame.height;
+            const visible = visibleIds.has(place.id);
             icon.style.visibility = visible ? '' : 'hidden';
             icon.inert = !visible;
             const [x, y] = visible
@@ -694,10 +754,19 @@ export function TravelMap({
             '.maplibregl-ctrl-attrib',
           );
           container.current
-            ?.closest<HTMLElement>('.travel-map')
+            ?.closest<HTMLElement>('.home-screen')
             ?.style.setProperty(
               '--map-attribution-height',
               `${attribution?.getBoundingClientRect().height ?? 28}px`,
+            );
+          const counter = container.current
+            ?.closest('.travel-map')
+            ?.querySelector('.travel-map__counter');
+          container.current
+            ?.closest<HTMLElement>('.home-screen')
+            ?.style.setProperty(
+              '--map-counter-height',
+              `${counter?.getBoundingClientRect().height ?? 44}px`,
             );
           map.resize();
           positionLabels();
@@ -726,6 +795,7 @@ export function TravelMap({
           localizeRef.current = null;
           mapRef.current = null;
           selectPlaceRef.current = null;
+          showLatestRef.current = null;
           selectTripRef.current = null;
         };
         setStatus('ready');
@@ -750,22 +820,30 @@ export function TravelMap({
       ),
     )
     .slice(0, 8);
-  const visitedLabel = translate(
-    locale,
-    places.length === 1 ? 'visitedOne' : 'visitedMany',
-    { count: '{count}' },
-  ).split('{count}');
+  const hasLatestLocations = Boolean(
+    latestStory?.places.some((latestPlace) =>
+      places.some((place) => place.id === latestPlace.id),
+    ),
+  );
 
   return (
     <section
       className="travel-map"
       aria-label={translate(locale, 'interactiveMap')}
     >
-      <div className="travel-map__counter">
-        {visitedLabel[0] ? <span>{visitedLabel[0]}</span> : null}
-        <strong>{places.length}</strong>
-        <span>{visitedLabel[1]}</span>
-      </div>
+      <MapVisitCounter
+        count={places.length}
+        locale={locale}
+        latestStory={latestStory}
+        hasLocations={hasLatestLocations && status !== 'failed'}
+        ready={status === 'ready'}
+        onShowLatest={() => {
+          showLatestRef.current?.();
+          setSearchOpen(false);
+          setTripPickerOpen(false);
+          setQuery('');
+        }}
+      />
       <div
         className="map-search"
         onKeyDown={(event) => {

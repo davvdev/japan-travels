@@ -8,7 +8,7 @@ are no numbered clusters or cluster popups. The map fills its Japanese municipal
 area with a muted translucent colour and an outline, below roads and labels.
 Clicking an area opens that city's existing story links.
 
-Persistent city-name buttons replace circle icons. Each label retains a full
+City-name buttons replace circle icons. Each visible label retains a full
 44-pixel target, keyboard activation and localized NEW indicator. Screen-space
 collision placement keeps close labels apart and away from navigation, search,
 controls and polls. Thin leader lines connect displaced labels to their actual
@@ -17,6 +17,21 @@ updated during pan, zoom, rotation and resize, without recreating focused button
 Labels are offset away from area centres so the fill stays visible. On phones,
 selection centres the location and opens its popup underneath, clear of the
 header and search controls.
+
+Wide phone views limit text names to a small, geographically spread selection.
+Selected places, trip stops and the newest story take priority. Zooming in
+reveals more names, with all on-screen names available from zoom 6.5; desktop
+names remain unrestricted. Hidden names are removed from keyboard navigation,
+while all municipal fills, trip stops and search results stay available.
+
+The visited counter doubles as the latest-story shortcut. It frames all mapped
+stops, opens the popup for a single stop, or links directly to a story without
+mapped places. An unread dot and three gentle pulses announce an unseen latest
+story; reduced-motion preferences disable the pulses. Using the shortcut or
+opening the actual story clears the hint. Seen IDs are bounded to 100 and stored
+per account in localStorage, with same-tab/cross-tab updates and an in-memory
+fallback when storage is blocked. This is a browser preference, not a server-side
+reading history or a cross-device synchronization feature.
 
 Public, generalized geoBoundaries Japan municipal data is bundled in 64-feature
 chunks. Matching happens locally using names and point-in-polygon tests,

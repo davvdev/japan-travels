@@ -257,7 +257,8 @@
     width: min(300px, calc(100% - 24px));
     margin: 12px max(12px, env(safe-area-inset-right))
       calc(
-        var(--map-attribution-height, 28px) + 52px + env(safe-area-inset-bottom)
+        var(--map-attribution-height, 28px) + var(--map-counter-height, 44px) +
+          20px + env(safe-area-inset-bottom)
       );
   }
   .journal-site .home-polls__body {
@@ -265,10 +266,45 @@
       300px,
       calc(
         100dvh - var(--journal-header-height) -
-          var(--map-attribution-height, 28px) - 164px -
-          env(safe-area-inset-bottom)
+          var(--map-attribution-height, 28px) -
+          var(--map-counter-height, 44px) - 132px - env(safe-area-inset-bottom)
       )
     );
+  }
+}
+
+.japan-theme .journal-site .travel-map :is(button, a).travel-map__counter {
+  min-height: 44px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.japan-theme .journal-site button.travel-map__counter:disabled {
+  cursor: wait;
+}
+.japan-theme .journal-site .travel-map__counter.travel-map__counter--unread {
+  border-color: var(--gold);
+  animation: map-story-hint 2.8s ease-in-out 3;
+}
+.map-counter__new {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #102733;
+  border-radius: 50%;
+  background: var(--gold);
+}
+@keyframes map-story-hint {
+  50% {
+    box-shadow: 0 0 0 4px #dfc38d30;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .japan-theme .journal-site .travel-map__counter.travel-map__counter--unread {
+    animation: none;
   }
 }
 

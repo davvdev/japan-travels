@@ -160,13 +160,20 @@ test('crowded phone maps keep individual labels on screen through trips, pan, zo
       await expect(page.locator('.map-trip-picker')).toBeHidden();
       await expect(map).toHaveAttribute('data-selected-trip', postId!);
       await expect(map).toHaveAttribute('data-trip-stop-count', '15');
-      await expect(visibleLabels).toHaveCount(15);
+      await expect
+        .poll(async () => visibleLabels.count())
+        .toBeGreaterThanOrEqual(3);
+      await expect.poll(async () => visibleLabels.count()).toBeLessThan(15);
+      await expect(page.locator('.travel-marker--related')).toHaveCount(15);
+      await expect
+        .poll(async () => Number(await map.getAttribute('data-area-count')))
+        .toBeGreaterThanOrEqual(15);
       await page.waitForTimeout(500);
       const labels = await inspectLabels();
       await page.screenshot({
         path: testInfo.outputPath(`crowded-map-${viewport.width}.png`),
       });
-      // Portrait screens can fit all fifteen independent touch targets.
+      // Visible names stay separate; all fifteen filled areas remain tappable.
       if (viewport.height > 620) {
         for (const [index, a] of labels.entries())
           for (const b of labels.slice(index + 1))

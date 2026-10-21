@@ -9,6 +9,7 @@ import { signOut } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/dal';
 import { getVisitorLocale } from '@/lib/i18n/server';
 import { VisitorLocaleProvider } from '@/components/visitor-locale';
+import { VisitorReadingProvider } from '@/components/visitor-reading';
 
 export default async function VisitorLayout({
   children,
@@ -18,15 +19,17 @@ export default async function VisitorLayout({
 
   return (
     <VisitorLocaleProvider locale={locale}>
-      <div className="site-shell journal-site">
-        <VisitorSkipLink />
-        <VisitorHeader
-          role={profile.role}
-          signOutAction={signOut}
-          locale={locale}
-        />
-        <VisitorFrame>{children}</VisitorFrame>
-      </div>
+      <VisitorReadingProvider viewerId={profile.id}>
+        <div className="site-shell journal-site">
+          <VisitorSkipLink />
+          <VisitorHeader
+            role={profile.role}
+            signOutAction={signOut}
+            locale={locale}
+          />
+          <VisitorFrame>{children}</VisitorFrame>
+        </div>
+      </VisitorReadingProvider>
     </VisitorLocaleProvider>
   );
 }

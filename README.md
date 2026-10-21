@@ -30,7 +30,10 @@ publication email consent, and cast or change one choice in an open destination
 poll alongside the home-page map. Closed polls remain visible with totals
 for invited visitors until archived. The home page contains only the current
 unarchived poll, if one exists, map, and header;
-the newest story's city labels have a localized NEW indicator. There is never a story panel
+the newest story's city labels have a localized NEW indicator. The visited counter
+frames that story's locations, or opens the story if it has no mapped locations.
+A gentle, reduced-motion-aware hint clears after using the shortcut or reading
+the story; seen story IDs are saved per account in this browser. There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
 and current database state.
@@ -61,8 +64,10 @@ Journal filters are All, Travels and Thoughts; the existing filter URLs remain
 compatible with bookmarks.
 Phone navigation keeps language at the upper right and account actions in a
 compact menu. Trip selection expands on demand, map tools leave the center open,
-and portrait/landscape maps fit the viewport. City labels remain individual and
-use nearby free space instead of drifting into long stacks outside the map.
+and portrait/landscape maps fit the viewport. Wide phone views show a small,
+geographically spread selection of city names, prioritizing the selected city,
+trip and latest story. More names appear as the visitor zooms in; every filled
+area stays individually selectable. Visible labels use nearby free space.
 
 Administration uses the same header style as the visitor site, with Stories,
 Polls, Invitations, and Email. Page titles and spacing follow Journal.
@@ -74,8 +79,8 @@ On phones, navigation and forms use larger touch targets, less panel spacing,
 and stacked invitation/delivery records. The map starts at Tokyo on phones;
 desktop opening views place Gotō near the left edge and Yakushima near the
 bottom, with modest coastal margins and Okinawa outside the initial view.
-Mobile map controls use
-one search row and a compact zoom/counter row, preserving visible attribution.
+Mobile map controls use one search row, a vertical zoom/reset group at the right,
+and the visited counter at the bottom left, preserving visible attribution.
 
 The map uses blue-teal water, green land, jade woodland and coordinated city
 fills. Mapzen terrain tiles provide subtle hillshading, with attribution.

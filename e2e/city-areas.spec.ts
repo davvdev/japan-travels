@@ -99,6 +99,18 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
     const initialCenter = (await map.getAttribute('data-center'))!
       .split(',')
       .map(Number);
+    const counter = page.locator('.travel-map__counter');
+    await expect(counter).toHaveAttribute('data-unread', 'true');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(counter).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await counter.click();
+    await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(map).toHaveAttribute('data-selected-trip', postId!);
+    await expect(map).toHaveAttribute('data-trip-stop-count', '3');
+    await page.reload();
+    await expect(counter).toHaveAttribute('data-unread', 'false');
+    await expect(counter).toBeEnabled();
     const tripPicker = page.locator('.map-trip-picker select');
     if (await page.locator('.map-trip-toggle').isVisible())
       await page.locator('.map-trip-toggle').click();
@@ -299,6 +311,18 @@ test('Kyoto, Nara and Osaka have separate filled areas and usable labels at ever
       position: { x: bounds.width / 2 + 80, y: bounds.height / 2 },
     });
     await expect(page.locator('.map-place-popup > strong')).toHaveText('Kyoto');
+    // Reading through Journal must dismiss the hint without using its shortcut.
+    await page.evaluate((viewer) => {
+      localStorage.removeItem(`life-in-japan:seen-stories:${viewer}`);
+    }, actor);
+    await page.goto('/');
+    await expect(counter).toHaveAttribute('data-unread', 'true');
+    await page.goto(`/journal/city-area-check-${suffix}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      `City area check ${suffix}`,
+    );
+    await page.goto('/');
+    await expect(counter).toHaveAttribute('data-unread', 'false');
   } finally {
     if (postId)
       expect(

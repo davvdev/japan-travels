@@ -76,7 +76,7 @@ test('phone layouts keep navigation, map controls and admin forms usable', async
           navText[index].left - navText[index - 1].right,
         ).toBeGreaterThanOrEqual(6);
       expect(search!.width).toBeGreaterThanOrEqual(width - 82);
-      expect(counter!.y).toBeGreaterThan(750);
+      expect(counter!.y).toBeGreaterThan(740);
       expect(counter!.x).toBeLessThanOrEqual(14);
       await expect
         .poll(async () => {
