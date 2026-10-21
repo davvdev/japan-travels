@@ -30,16 +30,32 @@ export function MapVisitCounter({
   ).split('{count}');
   const content = (
     <>
-      {visited[0] ? <span>{visited[0]}</span> : null}
+      {visited[0] ? (
+        <span className="map-counter__full">{visited[0]}</span>
+      ) : null}
       <strong>{count}</strong>
       <span className="map-counter__copy">
-        <span>{visited[1]}</span>
+        <span className="map-counter__full">{visited[1]}</span>
+        <span className="map-counter__compact">
+          {translate(
+            locale,
+            count === 1 ? 'visitedOneShort' : 'visitedManyShort',
+          )}
+        </span>
         {unread ? (
           <span className="map-counter__hint">
-            {translate(
-              locale,
-              hasLocations ? 'newLocationHint' : 'newStoryHint',
-            )}
+            <span className="map-counter__full">
+              {translate(
+                locale,
+                hasLocations ? 'newLocationHint' : 'newStoryHint',
+              )}
+            </span>
+            <span className="map-counter__compact">
+              {translate(
+                locale,
+                hasLocations ? 'newLocationShort' : 'newStoryShort',
+              )}
+            </span>
           </span>
         ) : null}
       </span>

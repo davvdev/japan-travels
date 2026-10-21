@@ -41,17 +41,6 @@ type SectionRow = Pick<
   Tables<'post_sections'>,
   'id' | 'post_id' | 'place_id' | 'heading' | 'body' | 'position' | 'anchor'
 >;
-type MediaRow = Pick<
-  Tables<'media'>,
-  | 'id'
-  | 'section_id'
-  | 'kind'
-  | 'position'
-  | 'caption'
-  | 'alt_text'
-  | 'captured_at'
->;
-
 function visitorReadError(message: string): never {
   throw new Error(message);
 }
@@ -147,7 +136,9 @@ async function loadMediaBySection(
 
   const { data: mediaData, error: mediaError } = await supabase
     .from('media')
-    .select('id, section_id, kind, position, caption, alt_text, captured_at')
+    .select(
+      'id, section_id, kind, position, caption, alt_text, captured_at, photo_assets(media_id, width, height), video_assets(external_id, start_seconds)',
+    )
     .in('section_id', sectionIds)
     .order('position');
 
@@ -155,50 +146,9 @@ async function loadMediaBySection(
     visitorReadError('Published story media could not be loaded.');
   }
 
-  const mediaRows = mediaData as MediaRow[];
-  const mediaIds = mediaRows.map((item) => item.id);
-  const photoByMedia = new Map<
-    string,
-    { mediaId: string; width: number; height: number }
-  >();
-  const videoByMedia = new Map<
-    string,
-    { externalId: string; startSeconds: number }
-  >();
-
-  if (mediaIds.length > 0) {
-    const [photoResult, videoResult] = await Promise.all([
-      supabase
-        .from('photo_assets')
-        .select('media_id, width, height')
-        .in('media_id', mediaIds),
-      supabase
-        .from('video_assets')
-        .select('media_id, external_id, start_seconds')
-        .in('media_id', mediaIds),
-    ]);
-
-    if (photoResult.error || videoResult.error) {
-      visitorReadError('Published story assets could not be loaded.');
-    }
-
-    for (const photo of photoResult.data) {
-      photoByMedia.set(photo.media_id, {
-        mediaId: photo.media_id,
-        width: photo.width,
-        height: photo.height,
-      });
-    }
-
-    for (const video of videoResult.data) {
-      videoByMedia.set(video.media_id, {
-        externalId: video.external_id,
-        startSeconds: video.start_seconds,
-      });
-    }
-  }
-
-  for (const item of mediaRows) {
+  // Left joins retain photos/videos without an asset and avoid two subsequent
+  // round trips. Select only display metadata, never private storage paths.
+  for (const item of mediaData) {
     const collection = mediaBySection.get(item.section_id) ?? [];
     collection.push({
       id: item.id,
@@ -207,8 +157,19 @@ async function loadMediaBySection(
       caption: item.caption,
       altText: item.alt_text,
       capturedAt: item.captured_at,
-      photo: photoByMedia.get(item.id) ?? null,
-      video: videoByMedia.get(item.id) ?? null,
+      photo: item.photo_assets
+        ? {
+            mediaId: item.photo_assets.media_id,
+            width: item.photo_assets.width,
+            height: item.photo_assets.height,
+          }
+        : null,
+      video: item.video_assets
+        ? {
+            externalId: item.video_assets.external_id,
+            startSeconds: item.video_assets.start_seconds,
+          }
+        : null,
     });
     mediaBySection.set(item.section_id, collection);
   }

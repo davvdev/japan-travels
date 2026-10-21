@@ -361,6 +361,9 @@
   gap: 2px;
   padding: 6px 0;
 }
+.map-counter__compact {
+  display: none;
+}
 .map-counter__hint {
   color: #f5d59e;
   font-size: 11px;
@@ -426,5 +429,42 @@
   }
   .japan-theme .journal-site .brand strong {
     font-size: 1rem;
+  }
+}
+
+/* One small row leaves more of the phone map visible, including while unread. */
+@media (max-width: 620px), (max-width: 1000px) and (max-height: 620px) {
+  .japan-theme .journal-site:has(.home-screen) .travel-map__counter {
+    gap: 6px;
+    padding-right: 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .japan-theme .journal-site .travel-map__counter strong {
+    min-width: 30px;
+    padding-inline: 7px;
+  }
+  .japan-theme .journal-site .travel-map__counter .map-counter__full {
+    display: none;
+  }
+  .japan-theme .journal-site .travel-map__counter .map-counter__compact {
+    display: inline;
+  }
+  .japan-theme .journal-site .travel-map__counter .map-counter__copy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+  .japan-theme .journal-site .travel-map__counter .map-counter__hint {
+    padding-left: 8px;
+    border-left: 1px solid #e1c18b60;
+    white-space: nowrap;
+  }
+  .travel-map__counter--unread::after {
+    box-shadow:
+      0 0 8px 2px #e1c18b70,
+      0 0 18px 5px #e1c18b30;
   }
 }

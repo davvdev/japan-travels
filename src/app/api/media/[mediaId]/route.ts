@@ -28,36 +28,16 @@ export async function GET(
   const supabase = await createServerSupabaseClient();
   const { data: asset, error: assetError } = await supabase
     .from('photo_assets')
-    .select('media_id, display_storage_path, thumbnail_storage_path')
+    .select(
+      'media_id, display_storage_path, thumbnail_storage_path, media!inner(post_sections!inner(posts!inner(id)))',
+    )
     .eq('media_id', parsedId.data)
+    // Keep an explicit publication check even for administrators. Inner joins
+    // at every level exclude detached, draft and archived photos in one read.
+    .eq('media.post_sections.posts.state', 'published')
     .maybeSingle();
 
   if (assetError || !asset) {
-    return NextResponse.json({ error: 'Media not found.' }, { status: 404 });
-  }
-
-  const { data: media } = await supabase
-    .from('media')
-    .select('section_id')
-    .eq('id', asset.media_id)
-    .maybeSingle();
-  const { data: section } = media
-    ? await supabase
-        .from('post_sections')
-        .select('post_id')
-        .eq('id', media.section_id)
-        .maybeSingle()
-    : { data: null };
-  const { data: publishedPost } = section
-    ? await supabase
-        .from('posts')
-        .select('id')
-        .eq('id', section.post_id)
-        .eq('state', 'published')
-        .maybeSingle()
-    : { data: null };
-
-  if (!publishedPost) {
     return NextResponse.json({ error: 'Media not found.' }, { status: 404 });
   }
 

@@ -36,6 +36,8 @@ A warm outer glow and an explicit new-stop link clear after using the shortcut,
 selecting one of its cities, or reading the story. The city's NEW labels clear
 at the same time and stay cleared across reloads. Seen story IDs are saved per
 account in this browser. Reduced-motion preferences keep a static glow.
+On phones the counter uses a compact single row, with a short new-stop hint and
+the same touch target and shortcut, leaving more of the map visible.
 There is never a story panel
 or placeholder below the map. The administrator can create, close, archive, and inspect polls. Private
 content, photos, results, and mutations are checked against the active session
@@ -56,6 +58,9 @@ Japanese font subsets load only when their characters are needed; their SIL
 Open Font License is included with the font files.
 Licensed fonts and public geography bypass authentication and can be cached by
 the browser and CDN. Private pages and media remain uncached and access-checked.
+Photo delivery checks its published story in one joined, session-scoped database
+read before downloading the sanitized image. Story media and display metadata
+also load in one read, including captions and videos, without exposing storage paths.
 The home page shares one request-scoped published-content index for its places,
 latest story and routes. Map code, basemap style and municipal geography load
 in parallel, and label positioning batches layout reads while panning.

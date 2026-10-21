@@ -12,6 +12,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 import {
   getHomeJournalData,
+  getPublishedStoryBySlug,
   listPublishedPlaces,
   listPublishedStories,
 } from './visitor-dal';
@@ -55,6 +56,7 @@ beforeEach(() => {
     { post_id: 'trip', place_id: 'Kyoto', position: 3 },
     { post_id: 'trip', place_id: 'inactive', position: 4 },
   ];
+  rows.media = [];
   from.mockImplementation((table: string) => {
     const query = {
       select: vi.fn(() => query),
@@ -62,6 +64,10 @@ beforeEach(() => {
       not: vi.fn(() => query),
       in: vi.fn(() => query),
       order: vi.fn(() => query),
+      maybeSingle: async () => ({
+        data: rows[table]?.[0] ?? null,
+        error: errors[table] ?? null,
+      }),
       then: (resolve: (value: unknown) => unknown) =>
         Promise.resolve({
           data: rows[table],
@@ -136,5 +142,76 @@ describe('published journal data', () => {
     expect((await getHomeJournalData()).latestStory?.title).toBe(
       'new thoughts',
     );
+  });
+
+  it('loads photos, video metadata and assetless captions together without dropping media', async () => {
+    rows.posts = [post('trip')];
+    rows.post_sections = [
+      {
+        id: 'section',
+        post_id: 'trip',
+        place_id: 'Kyoto',
+        position: 0,
+        heading: 'A walk',
+        body: 'Words',
+        anchor: 'a-walk',
+      },
+    ];
+    rows.media = [
+      {
+        id: 'photo',
+        section_id: 'section',
+        kind: 'photo',
+        position: 0,
+        caption: 'A photo',
+        alt_text: 'Trees',
+        captured_at: null,
+        photo_assets: { media_id: 'photo', width: 1200, height: 800 },
+        video_assets: null,
+      },
+      {
+        id: 'video',
+        section_id: 'section',
+        kind: 'video',
+        position: 1,
+        caption: null,
+        alt_text: 'A video',
+        captured_at: null,
+        photo_assets: null,
+        video_assets: { external_id: 'aqz-KE-bpKQ', start_seconds: 12 },
+      },
+      {
+        id: 'missing',
+        section_id: 'section',
+        kind: 'photo',
+        position: 2,
+        caption: 'Keep this caption',
+        alt_text: '',
+        captured_at: null,
+        photo_assets: null,
+        video_assets: null,
+      },
+    ];
+    const story = await getPublishedStoryBySlug('trip');
+    expect(from.mock.calls.map(([table]) => table)).toEqual([
+      'posts',
+      'post_sections',
+      'places',
+      'media',
+    ]);
+    expect(story?.sections[0].media).toMatchObject([
+      {
+        id: 'photo',
+        caption: 'A photo',
+        photo: { mediaId: 'photo', width: 1200, height: 800 },
+        video: null,
+      },
+      {
+        id: 'video',
+        photo: null,
+        video: { externalId: 'aqz-KE-bpKQ', startSeconds: 12 },
+      },
+      { id: 'missing', caption: 'Keep this caption', photo: null, video: null },
+    ]);
   });
 });
