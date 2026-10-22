@@ -222,7 +222,39 @@ test('joined photo reads preserve published bytes and deny draft, archived and r
     adminContext = await browser.newContext();
     await installLocalMapStyle(adminContext);
     const adminPage = await adminContext.newPage();
+    await adminContext.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ body: '' }),
+    );
     await signIn(adminPage, owner!.email);
+    await adminPage.goto(`/admin/posts/${posts[0]}`);
+    await expect(adminPage.getByLabel('Story title')).toHaveValue(
+      'Media check published',
+    );
+    const attached = adminPage.locator('.attached-media-card');
+    await expect(attached).toHaveCount(3);
+    await expect(
+      attached.nth(0).locator('textarea[name="caption"]'),
+    ).toHaveValue('Photo caption remains intact.');
+    await expect(attached.nth(0).locator('img')).toHaveAttribute('width', '16');
+    await expect(attached.nth(1).locator('iframe')).toHaveAttribute(
+      'src',
+      /aqz-KE-bpKQ.*start=12/,
+    );
+    await expect(attached.nth(2)).toContainText('Incomplete');
+    await adminPage.goto(`/admin/posts/${posts[0]}/preview`);
+    for (const caption of [
+      'Photo caption remains intact.',
+      'Video caption remains intact.',
+      'An assetless caption remains intact.',
+    ])
+      await expect(adminPage.getByText(caption)).toBeVisible();
+    await expect(
+      adminPage.getByRole('img', { name: 'A green test photograph' }),
+    ).toBeVisible();
+    await expect(adminPage.locator('iframe')).toHaveAttribute(
+      'src',
+      /aqz-KE-bpKQ.*start=12/,
+    );
     expect(
       (
         await adminPage.request.get(`/api/media/${draftMedia}?size=display`)

@@ -30,15 +30,17 @@ const resultMessages: Record<string, string> = {
     'Email-link access is disabled in Supabase. Check the Email provider settings.',
 };
 
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
 function formatDate(value: string | null) {
   if (!value) {
     return 'Not yet';
   }
 
-  return new Intl.DateTimeFormat('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+  return dateFormatter.format(new Date(value));
 }
 
 export default async function InvitationsPage({

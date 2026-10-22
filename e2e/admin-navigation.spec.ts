@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createClient } from '@supabase/supabase-js';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Request } from '@playwright/test';
 
 import { installLocalMapStyle } from './map-fixture';
 
@@ -105,6 +105,47 @@ test('admin sections share navigation and return to the home page', async ({
       const title = page.locator('.admin-page-heading h1');
       await expect(title).toHaveText(section.title ?? section.name);
       await expect(title).toBeVisible();
+      if (section.name === 'Stories' || section.name === 'Polls') {
+        // Archive visibility changes the loaded list without a server fetch,
+        // keeps browser history useful and preserves an unsaved poll draft.
+        await page.waitForLoadState('networkidle');
+        const requests: Request[] = [];
+        const collect = (request: Request) => {
+          if (request.url().includes('_rsc=')) requests.push(request);
+        };
+        if (section.name === 'Polls')
+          await page
+            .getByLabel('Question', { exact: true })
+            .fill('Keep this unsaved question');
+        page.on('request', collect);
+        await page
+          .getByRole('link', { name: 'Show archives', exact: true })
+          .click();
+        await expect(
+          page.getByRole('link', { name: 'Hide archives', exact: true }),
+        ).toHaveAttribute('aria-expanded', 'true');
+        await expect(page).toHaveURL(`${section.path}?archives=1`);
+        await page.goBack();
+        await expect(
+          page.getByRole('link', { name: 'Show archives', exact: true }),
+        ).toBeVisible();
+        await page.goForward();
+        await expect(
+          page.getByRole('link', { name: 'Hide archives', exact: true }),
+        ).toBeVisible();
+        await page
+          .getByRole('link', { name: 'Hide archives', exact: true })
+          .click();
+        await expect(page).toHaveURL(section.path);
+        page.off('request', collect);
+        expect(requests).toHaveLength(0);
+        if (section.name === 'Polls') {
+          await expect(
+            page.getByLabel('Question', { exact: true }),
+          ).toHaveValue('Keep this unsaved question');
+          await page.getByLabel('Question', { exact: true }).fill('');
+        }
+      }
       await expect(title).toHaveCSS('text-transform', 'none');
       await expect(page.locator('.admin-page-heading')).toHaveCount(1);
       await expect(page.locator('main .eyebrow')).toHaveCount(0);

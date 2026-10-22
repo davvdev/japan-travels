@@ -89,6 +89,15 @@ area stays individually selectable. Visible labels use nearby free space.
 
 Administration uses the same header style as the visitor site, with Stories,
 Polls, Invitations, and Email. Page titles and spacing follow Journal.
+Admin section links fully prefetch their authorized pages. Story editor and
+preview links warm on pointer, keyboard focus or touch intent, avoiding loads
+for every story at once. Show/hide archives filters the loaded stories and polls
+immediately, with bookmarkable URLs and browser history; unsaved poll inputs stay
+in place. Mutations still validate on the server and refresh the affected pages.
+The editor loads its story, sections, locations and media in one joined read,
+alongside its photo library and publication record. Preview skips those two
+unused reads, and poll options, linked locations and votes load together.
+Dates in story, invitation, delivery and poll lists reuse their formatters.
 Photo uploads, metadata review, correction,
 and processing retries are available directly in the story editor; there is no
 separate Photo Intake page. `/admin` opens Stories rather than a

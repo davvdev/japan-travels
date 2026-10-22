@@ -18,7 +18,12 @@ export default async function AdminLayout({
         Skip to content
       </a>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Life in Japan home">
+        <Link
+          className="brand"
+          href="/"
+          prefetch={true}
+          aria-label="Life in Japan home"
+        >
           <span className="brand-seal" aria-hidden="true">
             栞
           </span>

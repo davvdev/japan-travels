@@ -1,14 +1,21 @@
 export const POLL_TIME_ZONE = 'America/Toronto';
 
+const deadlineFormatters = new Map<string, Intl.DateTimeFormat>();
+
 export function formatPollDeadline(value: string, locale = 'en-US') {
-  return new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: POLL_TIME_ZONE,
-    timeZoneName: 'short',
-  }).format(new Date(value));
+  let formatter = deadlineFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZone: POLL_TIME_ZONE,
+      timeZoneName: 'short',
+    });
+    deadlineFormatters.set(locale, formatter);
+  }
+  return formatter.format(new Date(value));
 }
 
 // A datetime-local field has no timezone. Interpret it as Montreal wall time

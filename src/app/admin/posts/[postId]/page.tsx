@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { AdminContentLink as Link } from '@/components/admin-content-link';
 import { notFound } from 'next/navigation';
 
 import {

@@ -4,7 +4,7 @@ import {
   publishPostAction,
   unarchivePostAction,
 } from '@/app/admin/posts/actions';
-import Link from 'next/link';
+import { AdminContentLink } from './admin-content-link';
 import type { AdminPostSummary } from '@/lib/content/admin-dal';
 import { storyStatus } from '@/lib/content/story-status';
 import { ConfirmDeleteForm } from './confirm-delete-form';
@@ -28,12 +28,12 @@ export function StoryActions({
   return (
     <div className="story-actions">
       {returnToList ? (
-        <Link
+        <AdminContentLink
           className="secondary-button button-link"
           href={`/admin/posts/${post.id}/preview`}
         >
           Preview
-        </Link>
+        </AdminContentLink>
       ) : null}
       {status === 'archived' ? (
         <form action={unarchivePostAction}>

@@ -8,12 +8,14 @@ type NotificationsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
+const dateFormatter = new Intl.DateTimeFormat('en-CA', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
 function displayDate(value: string | null) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('en-CA', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
+  return dateFormatter.format(new Date(value));
 }
 
 export default async function NotificationsPage({

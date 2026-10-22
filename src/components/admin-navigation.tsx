@@ -23,6 +23,7 @@ export function AdminNavigation({ children }: { children?: ReactNode }) {
         <Link
           key={href}
           href={href}
+          prefetch={true}
           aria-current={
             pathname === href || pathname.startsWith(`${href}/`)
               ? 'page'
@@ -32,7 +33,7 @@ export function AdminNavigation({ children }: { children?: ReactNode }) {
           {label}
         </Link>
       ))}
-      <Link className="text-button" href="/">
+      <Link className="text-button" href="/" prefetch={true}>
         BACK
       </Link>
       {children}

@@ -756,168 +756,83 @@ export async function unpublishPost(input: {
   }
 }
 
-export async function getPostEditorDTO(
-  postId: string,
-): Promise<AdminPostEditor | null> {
+// Load the story graph in one read. Left joins retain sections without places
+// and media awaiting an asset; no storage paths or original GPS are selected.
+async function loadPostEditorContent(postId: string) {
   const admin = createAdminSupabaseClient();
-  const [postResult, sectionsResult, placesResult, photosResult, eventResult] =
-    await Promise.all([
-      admin
-        .from('posts')
-        .select(
-          'id, title, slug, summary, state, archived_at, trip_start, trip_end, first_published_at, updated_at',
-        )
-        .eq('id', postId)
-        .maybeSingle(),
-      admin
-        .from('post_sections')
-        .select(
-          'id, post_id, place_id, heading, body, position, anchor, created_at, updated_at',
-        )
-        .eq('post_id', postId)
-        .order('position'),
-      admin
-        .from('places')
-        .select(
-          'id, name, slug, country_code, region, summary, active, updated_at',
-        )
-        .order('name'),
-      admin
-        .from('media_ingests')
-        .select(
-          'id, original_filename, captured_local_at, suggested_city, suggested_region, suggested_country_code, suggestion_source',
-        )
-        .eq('state', 'ready')
-        .is('attached_media_id', null)
-        .order('captured_at', { ascending: true, nullsFirst: false })
-        .order('created_at', { ascending: true }),
-      admin
-        .from('publication_events')
-        .select('created_at')
-        .eq('post_id', postId)
-        .maybeSingle(),
-    ]);
+  const { data, error } = await admin
+    .from('posts')
+    .select(
+      'id, title, slug, summary, state, archived_at, trip_start, trip_end, first_published_at, updated_at, post_sections(id, place_id, heading, body, position, anchor, places(id, name, slug, country_code, region), media(id, kind, position, caption, alt_text, captured_at, photo_assets(ingest_id, width, height), video_assets(external_id, start_seconds)))',
+    )
+    .eq('id', postId)
+    .order('position', { referencedTable: 'post_sections' })
+    .order('position', { referencedTable: 'post_sections.media' })
+    .maybeSingle();
 
-  if (postResult.error) {
-    fail('post-read-failed', 'The story could not be loaded.');
-  }
-
-  if (!postResult.data) {
-    return null;
-  }
-
-  if (
-    sectionsResult.error ||
-    placesResult.error ||
-    photosResult.error ||
-    eventResult.error
-  ) {
+  if (error)
     fail('editor-read-failed', 'The story editor could not be loaded.');
-  }
-
-  const sectionRows = sectionsResult.data;
-  const sectionIds = sectionRows.map((section) => section.id);
-  let mediaRows: MediaRow[] = [];
-
-  if (sectionIds.length > 0) {
-    const { data, error } = await admin
-      .from('media')
-      .select('*')
-      .in('section_id', sectionIds)
-      .order('position');
-
-    if (error) {
-      fail('media-read-failed', 'The story media could not be loaded.');
-    }
-
-    mediaRows = data;
-  }
-
-  const mediaIds = mediaRows.map((item) => item.id);
-  const photoByMedia = new Map<
-    string,
-    { ingestId: string; width: number; height: number }
-  >();
-  const videoByMedia = new Map<string, YouTubeReference>();
-
-  if (mediaIds.length > 0) {
-    const [photoAssetResult, videoAssetResult] = await Promise.all([
-      admin
-        .from('photo_assets')
-        .select('media_id, ingest_id, width, height')
-        .in('media_id', mediaIds),
-      admin
-        .from('video_assets')
-        .select('media_id, external_id, start_seconds')
-        .in('media_id', mediaIds),
-    ]);
-
-    if (photoAssetResult.error || videoAssetResult.error) {
-      fail('assets-read-failed', 'The story assets could not be loaded.');
-    }
-
-    for (const asset of photoAssetResult.data) {
-      photoByMedia.set(asset.media_id, {
-        ingestId: asset.ingest_id,
-        width: asset.width,
-        height: asset.height,
-      });
-    }
-
-    for (const asset of videoAssetResult.data) {
-      videoByMedia.set(asset.media_id, {
-        externalId: asset.external_id,
-        startSeconds: asset.start_seconds,
-      });
-    }
-  }
-
-  const placeById = new Map(
-    placesResult.data.map((place) => [place.id, place]),
-  );
-  const mediaBySection = new Map<string, EditorMedia[]>();
-
-  for (const item of mediaRows) {
-    const collection = mediaBySection.get(item.section_id) ?? [];
-    collection.push({
+  if (!data) return null;
+  const { post_sections, ...post } = data;
+  const sections: EditorSection[] = post_sections.map((section) => ({
+    id: section.id,
+    heading: section.heading,
+    body: section.body,
+    position: section.position,
+    anchor: section.anchor,
+    place_id: section.place_id,
+    place: section.places,
+    media: section.media.map((item) => ({
       id: item.id,
       kind: item.kind,
       position: item.position,
       caption: item.caption,
       alt_text: item.alt_text,
       captured_at: item.captured_at,
-      photo: photoByMedia.get(item.id) ?? null,
-      video: videoByMedia.get(item.id) ?? null,
-    });
-    mediaBySection.set(item.section_id, collection);
-  }
+      photo: item.photo_assets
+        ? {
+            ingestId: item.photo_assets.ingest_id,
+            width: item.photo_assets.width,
+            height: item.photo_assets.height,
+          }
+        : null,
+      video: item.video_assets
+        ? {
+            externalId: item.video_assets.external_id,
+            startSeconds: item.video_assets.start_seconds,
+          }
+        : null,
+    })),
+  }));
+  return { post, sections };
+}
 
+export async function getPostEditorDTO(
+  postId: string,
+): Promise<AdminPostEditor | null> {
+  const admin = createAdminSupabaseClient();
+  const [content, photosResult, eventResult] = await Promise.all([
+    loadPostEditorContent(postId),
+    admin
+      .from('media_ingests')
+      .select(
+        'id, original_filename, captured_local_at, suggested_city, suggested_region, suggested_country_code, suggestion_source',
+      )
+      .eq('state', 'ready')
+      .is('attached_media_id', null)
+      .order('captured_at', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: true }),
+    admin
+      .from('publication_events')
+      .select('created_at')
+      .eq('post_id', postId)
+      .maybeSingle(),
+  ]);
+  if (!content) return null;
+  if (photosResult.error || eventResult.error)
+    fail('editor-read-failed', 'The story editor could not be loaded.');
   return {
-    post: postResult.data,
-    sections: sectionRows.map((section) => {
-      const place = section.place_id
-        ? (placeById.get(section.place_id) ?? null)
-        : null;
-
-      return {
-        id: section.id,
-        heading: section.heading,
-        body: section.body,
-        position: section.position,
-        anchor: section.anchor,
-        place_id: section.place_id,
-        place: place
-          ? {
-              id: place.id,
-              name: place.name,
-              slug: place.slug,
-              country_code: place.country_code,
-              region: place.region,
-            }
-          : null,
-        media: mediaBySection.get(section.id) ?? [],
-      };
-    }),
+    ...content,
     availablePhotos: photosResult.data.map((photo) => ({
       id: photo.id,
       originalFilename: photo.original_filename,
@@ -932,14 +847,6 @@ export async function getPostEditorDTO(
 }
 
 export async function getPostPreviewDTO(postId: string) {
-  const editor = await getPostEditorDTO(postId);
-
-  if (!editor) {
-    return null;
-  }
-
-  return {
-    post: editor.post,
-    sections: editor.sections,
-  };
+  // Preview does not need the unattached-photo library or publication history.
+  return loadPostEditorContent(postId);
 }
